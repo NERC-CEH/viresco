@@ -72,3 +72,22 @@ def test_documented_recipes_match_the_docs_nav():
 
     assert exported == linked
     assert exported <= set(DIRECTORY_RECIPES)
+
+
+def _script_metadata(notebook: Path) -> dict:
+    """The notebook's inline script metadata (PEP 723), parsed."""
+    block = re.search(
+        r"^# /// script$\n(.+?)^# ///$", notebook.read_text(), re.MULTILINE | re.DOTALL
+    )
+    assert block, notebook
+    lines = (line.removeprefix("#").removeprefix(" ") for line in block[1].splitlines())
+    return tomllib.loads("\n".join(lines))
+
+
+@pytest.mark.parametrize("notebook", sorted(RECIPES.glob("*/demo.py")), ids=str)
+def test_notebook_runs_on_the_catena_the_package_pins(notebook):
+    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    pinned = pyproject["tool"]["uv"]["sources"]["ukceh-catena"]
+    script = _script_metadata(notebook)
+    sources = script.get("tool", {}).get("uv", {}).get("sources", {})
+    assert sources.get("ukceh-catena") == pinned
