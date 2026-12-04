@@ -15,7 +15,7 @@ license-files = ["LICENSE"]
 classifiers = ["Development Status :: 2 - Pre-Alpha"]
 requires-python = ">=3.13"
 dependencies = [
-    "ukceh-catena[cli,viz]",
+    "ukceh-catena[cli,viz]>=0.5.0rc1",
     "numpy>=2.4.2",
     "xarray>=2026.2.0",
     "xarray-annotated>=0.8.0",
@@ -86,8 +86,7 @@ exclude-newer-package = { marimo-md-export = false , xarray-annotated = false , 
 [tool.uv.sources]
 rothc-py = { git = "https://github.com/SatTerC/rothc_py.git" }
 sgam = { git = "https://github.com/SatTerC/sgam.git" }
-# TODO: pin to a catena release tag once catena and viresco stop changing in step.
-ukceh-catena = { git = "https://github.com/NERC-CEH/catena", branch = "main" }
+ukceh-catena = { git = "https://github.com/NERC-CEH/catena", tag = "v0.5.0rc1" }
 xharvest = { git = "https://github.com/NERC-CEH/xharvest", branch = "main" }
 
 [tool.pyright]

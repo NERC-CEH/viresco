@@ -2450,10 +2450,11 @@ wheels = [
 
 [[package]]
 name = "ukceh-catena"
-version = "0.5.0.dev0"
-source = { git = "https://github.com/NERC-CEH/catena?branch=main#b82f292cc82836b6770aac4cad7ef5bef4096ff9" }
+version = "0.5.0rc1"
+source = { git = "https://github.com/NERC-CEH/catena?tag=v0.5.0rc1#4613ff6af21e2ae902619562f5f8257b0ea7b629" }
 dependencies = [
     { name = "apache-hamilton" },
+    { name = "cloudpickle" },
     { name = "dask" },
     { name = "netcdf4" },
     { name = "numpy" },
@@ -2528,7 +2529,7 @@ requires-dist = [
     { name = "pyrealm", specifier = ">=2.0.0,<3" },
     { name = "rothc-py", git = "https://github.com/SatTerC/rothc_py.git" },
     { name = "sgam", git = "https://github.com/SatTerC/sgam.git" },
-    { name = "ukceh-catena", extras = ["cli", "viz"], git = "https://github.com/NERC-CEH/catena?branch=main" },
+    { name = "ukceh-catena", extras = ["cli", "viz"], git = "https://github.com/NERC-CEH/catena?tag=v0.5.0rc1" },
     { name = "xarray", specifier = ">=2026.2.0" },
     { name = "xarray-annotated", specifier = ">=0.8.0" },
 ]

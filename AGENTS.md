@@ -17,8 +17,10 @@ developers, not for users.
 catena passes inputs to nodes with the dimensions their files have (its ADR
 0003): it does not stack a grid, add `latitude`/`longitude`, or check that
 gridded inputs share a grid unless a config's `[validation]` asks it to.
-catena's **`main` branch is the source of truth** — read it (or the local
-checkout, if present) rather than guessing at its API.
+The **catena tag pinned in `pyproject.toml`** (`[tool.uv.sources]`) is the source
+of truth — read catena at that tag (or the local checkout, if present) rather
+than guessing at its API. The recipe notebooks' inline metadata pins the same
+tag; `tests/test_recipes.py` checks they agree, so a catena bump updates both.
 
 ## Gotchas
 

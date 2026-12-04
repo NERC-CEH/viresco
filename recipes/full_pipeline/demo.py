@@ -9,8 +9,7 @@
 #
 # [tool.uv.sources]
 # ukceh-viresco = { path = "../.." }
-# # TODO: pin to a catena release tag once catena and viresco stop changing in step.
-# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", branch = "main" }
+# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", tag = "v0.5.0rc1" }
 # ///
 
 import marimo
