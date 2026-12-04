@@ -257,7 +257,7 @@ The required tests are the ones that run once the module is registered, with not
 | Test | Checks |
 | --- | --- |
 | `test_model_conformance.py` | Units on every data input and output, `check_annotations` on every node that declares any, settings with defaults under `Other Parameters`, bare docstring names, docstrings on output fields |
-| `test_model_conformance.py` | The model alone, on the config and synthetic data `viresco.testing` writes, with every contract enforced, on a grid, on sites and with renamed dimensions |
+| `test_model_conformance.py` | The model alone, on the config and synthetic data `viresco.testing` writes, with every contract enforced, on a grid, on sites and with renamed dimensions; and once more for each value a `@config.when` decorator names, so every variant runs |
 | `test_module_frequency.py` | One frequency per model module |
 | `test_dims.py` | No dimension name in the source |
 | `test_registry.py` | Docs and reference pages, nav entries, `__all__` |

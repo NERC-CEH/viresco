@@ -28,6 +28,8 @@ class TestInferKind:
             ("sunshine_fraction", "bounded"),
             ("dpm_rpm_ratio", "bounded"),
             ("fapar_weekly", "bounded"),
+            ("rootzonestress", "bounded"),
+            ("initial_soil_moisture", "positive"),
             ("precipitation", "positive"),
             ("lai", "positive"),
             ("gpp_monthly", "positive"),

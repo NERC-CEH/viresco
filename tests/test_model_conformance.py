@@ -10,7 +10,8 @@ check:
   `viresco.testing` writes, filled with its synthetic data, executed with
   every contract enforced, on a grid, on the same data stacked to sites, and with
   every dimension renamed. A model that runs only inside the four-model example
-  pipeline, or only on ``(time, y, x)``, fails here.
+  pipeline, or only on ``(time, y, x)``, fails here. Each `@config.when*` variant
+  also runs alone, on a grid, with the setting that selects it.
 
 The conventions themselves are in ``AGENTS.md``; the frequency rule has its own
 test, `test_module_frequency`.
@@ -30,6 +31,7 @@ import toy_subpackage
 import xarray as xr
 import xarray_annotated as xra
 from catena import get_final_vars, load_config, load_inputs
+from catena.scaffold import ANY_OTHER, variant_inputs
 from conftest import RENAMED, driver_from_config, rename_dims, to_sites
 from hamilton.graph_utils import find_functions
 from xarray_annotated import declaration_from_hint, declarations_from_signature
@@ -282,23 +284,73 @@ def _run(config, reshape=lambda da: da) -> dict[str, xr.DataArray]:
         return driver_from_config(config).execute(final_vars, inputs=inputs)
 
 
-@pytest.fixture(scope="module", params=get_builtin_models())
-def alone(request, tmp_path_factory):
-    """One model's or driver's generated config and synthetic data, and its run."""
-    model = request.param
-    data_dir = tmp_path_factory.mktemp(f"alone_{model}")
+def _alone(model, data_dir, settings=None):
+    """``model``'s generated config, filled with synthetic data, and its run."""
     paths = {section: str(data_dir / f"{section}.nc") for section in SECTIONS}
-    generate_config([model], [], paths).dump(data_dir / "config.toml")
+    generate_config([model], [], paths, settings=settings).dump(
+        data_dir / "config.toml"
+    )
     config = load_config(data_dir / "config.toml")
     generate_synthetic_data(config=config, grid=GRID, n_days=N_DAYS, seed=7)
     return config, _run(config)
 
 
-def test_model_runs_alone_with_contracts_enforced(alone):
-    config, results = alone
+@pytest.fixture(scope="module", params=get_builtin_models())
+def alone(request, tmp_path_factory):
+    """One model's or driver's generated config and synthetic data, and its run."""
+    model = request.param
+    return _alone(model, tmp_path_factory.mktemp(f"alone_{model}"))
+
+
+def _assert_runs(config, results):
     assert set(results) == set(get_final_vars(config.output_specs))
     for name, result in results.items():
         assert {"y", "x"} <= set(result.dims), name
+
+
+def test_model_runs_alone_with_contracts_enforced(alone):
+    _assert_runs(*alone)
+
+
+#: Every value a `@config.when*` decorator names, for each setting of each
+#: module, as (module, setting, value). catena lists them; every other value
+#: selects the defaults the runs above cover.
+VARIANTS = [
+    (model, setting, value)
+    for model in get_builtin_models()
+    for setting, values in variant_inputs([model]).items()
+    for value in values
+    if value is not ANY_OTHER
+]
+
+#: Variants that fail for a reason outside viresco, each with that reason. The
+#: marks are strict, so a fix upstream fails the test until its entry goes.
+KNOWN_FAILURES = {
+    ("pmodel", "method_optchi", "c4_no_gamma_rootzonestress"): (
+        "pyrealm 2.0.0 raises where rootzonestress is 0: its mc is 0, so mjoc is "
+        "infinite and A_c is NaN. The synthetic data has exact zeros."
+    ),
+}
+
+
+def _variant_param(variant):
+    reason = KNOWN_FAILURES.get(variant)
+    marks = [pytest.mark.xfail(reason=reason, strict=True)] if reason else []
+    model, setting, value = variant
+    return pytest.param(*variant, marks=marks, id=f"{model}-{setting}={value}")
+
+
+def test_every_known_failure_is_a_variant():
+    assert set(KNOWN_FAILURES) <= set(VARIANTS)
+
+
+@pytest.mark.parametrize(
+    ("model", "setting", "value"), [_variant_param(v) for v in VARIANTS]
+)
+def test_every_variant_runs_alone_with_contracts_enforced(
+    model, setting, value, tmp_path
+):
+    _assert_runs(*_alone(model, tmp_path, settings={model: {setting: value}}))
 
 
 def test_model_runs_on_sites(alone):

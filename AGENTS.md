@@ -94,7 +94,10 @@ tag; `tests/test_recipes.py` checks they agree, so a catena bump updates both.
   adding one. `tests/test_registry.py` checks the `__all__` lists, docs pages,
   nav and the lists of modules in `docs/index.md` and `python-api.md` against it, and `tests/test_model_conformance.py` checks every registered
   module's signatures and docstrings, and runs each model alone on synthetic data
-  with contracts enforced.
+  with contracts enforced, once with the defaults and once for every value a
+  `@config.when*` decorator names (`catena.scaffold.variant_inputs`). A variant
+  that fails for a reason outside viresco goes in `KNOWN_FAILURES` there, with
+  the reason.
 - `docs/contributing/models.md` is the contributor-facing account of the
   conventions in this file; change it when they change.
 - A model's required tests are the ones that run with nothing written: the
