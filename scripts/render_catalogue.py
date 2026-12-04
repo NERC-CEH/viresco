@@ -1,4 +1,4 @@
-"""Render the documentation's generated tables and graph from the registry.
+"""Render the documentation's generated tables from the registry.
 
 The snippets, each read from the code so that it cannot drift from it:
 
@@ -6,8 +6,6 @@ The snippets, each read from the code so that it cannot drift from it:
   time behaviour and alternatives;
 - ``variables.md``: every node a registered module reads or writes, with its unit,
   frequency, and the modules that produce and consume it;
-- ``components.svg``: one box per model and driver, joined where one consumes what
-  another produces, directly or through a coupling;
 - ``couplings.md``: each coupling, the key that selects it, and the modules on
   either side;
 - ``reference/<model>.md``: each model page's Reference section, from the
@@ -32,7 +30,6 @@ from functools import cache
 from pathlib import Path
 from types import ModuleType, UnionType
 
-import graphviz
 import griffe
 import tomli_w
 from catena.build import build_driver
@@ -275,62 +272,6 @@ def _base(name: str) -> str:
     return re.sub(r"_(weekly|monthly)$", "", name)
 
 
-def as_inline_html(svg: str) -> str:
-    """Strip the SVG down to something markdown will pass through untouched.
-
-    The XML prolog and doctype go because the fragment is inlined into a page
-    rather than served as a document. The fixed ``width``/``height`` go too, so
-    the ``viewBox`` scales the drawing to its container. A blank line anywhere
-    inside would end the raw-HTML block and leave the remainder as literal
-    text, so those are collapsed as well.
-    """
-    svg = svg[svg.index("<svg") :]
-    svg = re.sub(r'<svg width="[^"]*" height="[^"]*"', "<svg", svg, count=1)
-    return re.sub(r"\n\s*\n+", "\n", svg).strip()
-
-
-def components_graph(modules: list[Module], found: dict[str, Variable]) -> str:
-    """One box per model and driver, an edge wherever one feeds another."""
-    graph = graphviz.Digraph(
-        graph_attr={"rankdir": "LR", "bgcolor": "transparent", "fontsize": "11"},
-        node_attr={"shape": "box", "style": "rounded", "fontsize": "11"},
-        edge_attr={"fontsize": "9"},
-    )
-    components = [entry for entry in modules if entry.kind != COUPLINGS]
-    for entry in components:
-        behaviour = (
-            time_behaviour_of(getattr(entry.module, entry.name))
-            if entry.kind == MODELS
-            else _behaviour(entry.module)
-        )
-        style = "rounded,bold" if behaviour == "stateful" else "rounded"
-        graph.node(entry.name, f"{entry.name}\n({behaviour})", style=style)
-
-    produced = defaultdict(set)
-    consumed = defaultdict(set)
-    for name, var in found.items():
-        for producer in var.producers:
-            produced[producer].add(_base(name))
-        for consumer in var.consumers:
-            consumed[consumer].add(_base(name))
-
-    labels: dict[tuple[str, str], set[str]] = defaultdict(set)
-    for source in components:
-        for target in components:
-            if source.name != target.name:
-                for name in produced[source.name] & consumed[target.name]:
-                    labels[(source.name, target.name)].add(name)
-    coupling_module = import_registered(COUPLINGS)["couplings"]
-    for function_name, _ in find_functions(coupling_module):
-        made, _, source = function_name.partition("__")
-        for target in components:
-            if target.name != source and _base(made) in consumed[target.name]:
-                labels[(source, target.name)].add(f"{_base(made)} (coupling)")
-    for (source, target), names in sorted(labels.items()):
-        graph.edge(source, target, label="\n".join(sorted(names)))
-    return as_inline_html(graph.pipe(format="svg", encoding="utf-8")) + "\n"
-
-
 @cache
 def _griffe_module(name: str) -> griffe.Object | griffe.Alias:
     return griffe.load(name, docstring_parser="numpy")
@@ -570,7 +511,6 @@ def main() -> None:
     found = variables(modules)
     (args.output / "models.md").write_text(models_table(modules, found))
     (args.output / "variables.md").write_text(variables_table(modules, found))
-    (args.output / "components.svg").write_text(components_graph(modules, found))
     (args.output / "couplings.md").write_text(couplings_table(modules, found))
     models = [entry for entry in modules if entry.kind == MODELS]
     for directory in ("reference", "guides"):

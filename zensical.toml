@@ -78,7 +78,6 @@ extra_javascript = [
     "assets/termynal.js",
 ]
 extra_css = [
-    "_static/css/extra.css",
     "https://unpkg.com/katex@0/dist/katex.min.css",
     "assets/termynal.css",
 ]
