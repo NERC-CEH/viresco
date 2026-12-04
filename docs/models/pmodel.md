@@ -92,7 +92,12 @@ The implementation in `pyrealm` uses the soil moisture parameter $\theta$ (volum
 
 ### Soil moisture
 
-In viresco, $\theta$ reaches `pyrealm` only with the `lavergne20` optimal $\chi$ methods; see [soil moisture inputs](#inputs-soil-moisture).
+In viresco, $\theta$ reaches `pyrealm` only with the `lavergne20` optimal $\chi$ methods; see [their inputs](#inputs-method-optchi-lavergne20-c3).
+
+### Inputs of other methods
+
+The `sandoval` quantum yield takes an aridity index whose PET comes from [SPLASH](splash.md), through the coupling `aridity_index__splash`, selected by `aridity_index_from = "splash"`; see [Couplings](../couplings.md).
+Both it and `kattge_knorr` Arrhenius scaling also take `mean_growth_temperature`, which this module derives from the daily temperature it already takes, so it is never loaded.
 
 ### Daily drivers
 
@@ -109,92 +114,3 @@ iWUE needs no coupling, because `pyrealm` and SGAM agree on µmol mol⁻¹.
 ## Reference
 
 --8<-- "docs_tools/_generated/reference/pmodel.md"
-
-### Inputs for other methods
-
-The inputs above are those of the default methods.
-Each subsection below applies only when its method is configured, and a run without that method never asks for those inputs.
-
-#### Soil moisture, for `lavergne20` optimal χ { #inputs-soil-moisture }
-
-Required when `method_optchi` is `lavergne20_c3` or `lavergne20_c4`.
-
-::: viresco.models.pmodel.optchi_inputs__theta
-    options:
-      show_root_full_path: false
-      separate_signature: false
-      heading_level: 4
-      show_root_heading: false
-      show_root_toc_entry: false
-      show_signature: false
-      show_docstring_description: false
-      show_docstring_returns: false
-      docstring_section_style: spacy
-
-#### Root zone stress, for `rootzonestress` optimal χ
-
-Required when `method_optchi` is `prentice14_rootzonestress`, `c4_rootzonestress` or `c4_no_gamma_rootzonestress`.
-
-::: viresco.models.pmodel.optchi_inputs__rootzonestress
-    options:
-      show_root_full_path: false
-      separate_signature: false
-      heading_level: 4
-      show_root_heading: false
-      show_root_toc_entry: false
-      show_signature: false
-      show_docstring_description: false
-      show_docstring_returns: false
-      docstring_section_style: spacy
-
-#### Climatology, for `sandoval` quantum yield
-
-Required when `method_kphio = "sandoval"`.
-
-::: viresco.models.pmodel.kphio_inputs__sandoval
-    options:
-      show_root_full_path: false
-      separate_signature: false
-      heading_level: 4
-      show_root_heading: false
-      show_root_toc_entry: false
-      show_signature: false
-      show_docstring_description: false
-      show_docstring_returns: false
-      docstring_section_style: spacy
-
-The PET in `aridity_index` comes from [SPLASH](splash.md).
-The coupling `aridity_index__splash`, selected by `aridity_index_from = "splash"`, derives it, rather than a wrapper hiding the choice of PET; see [Couplings](../couplings.md).
-`mean_growth_temperature` is derived for you; see [below](#inputs-mean-growth-temperature).
-
-#### Growth temperature, for `kattge_knorr` Arrhenius scaling
-
-Required when `method_arrhenius = "kattge_knorr"`.
-`mean_growth_temperature` is derived for you; see [below](#inputs-mean-growth-temperature).
-
-::: viresco.models.pmodel.arrhenius_inputs__kattge_knorr
-    options:
-      show_root_full_path: false
-      separate_signature: false
-      heading_level: 4
-      show_root_heading: false
-      show_root_toc_entry: false
-      show_signature: false
-      show_docstring_description: false
-      show_docstring_returns: false
-      docstring_section_style: spacy
-
-#### Mean growth temperature { #inputs-mean-growth-temperature }
-
-`mean_growth_temperature` is not loaded but derived by this module from the daily temperature it already takes, so a run using `sandoval` or `kattge_knorr` needs no extra input for it.
-
-::: viresco.models.pmodel.mean_growth_temperature
-    options:
-      show_root_full_path: false
-      separate_signature: false
-      heading_level: 4
-      show_root_heading: false
-      show_root_toc_entry: false
-      show_signature: false
-      show_docstring_returns: false
-      docstring_section_style: spacy
