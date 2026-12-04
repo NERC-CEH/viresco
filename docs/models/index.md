@@ -35,12 +35,8 @@ Calibrating one against an observation that also drives the pipeline is not an i
 
 ## How the models connect { #connections }
 
-Each box is a model or a driver, with its time behaviour; stateful ones are drawn in bold.
-An edge is a variable one produces and the other consumes, directly or, where marked, through a coupling.
-
-<div class="model-graph">
---8<-- "docs_tools/_generated/components.svg"
-</div>
+[Couplings](../couplings.md#connections) draws the path between each pair of models where one feeds the other.
+The [variable catalogue](../reference/variables.md) gives the modules that produce and consume each variable, drivers included.
 
 ## Node names { #node-names }
 

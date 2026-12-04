@@ -27,6 +27,14 @@ A coupling with a physical constant in it takes the constant as a setting, under
 
 --8<-- "docs_tools/_generated/couplings.md"
 
+## How the models connect { #connections }
+
+A graph for each pair of models where one feeds the other, through a coupling or a node one produces and the other reads as it is.
+Each draws only the path from one model to the other, so it leaves out each model's other inputs and outputs, which its own page lists.
+A coupling that only a non-default setting brings into play is drawn with that setting, named under its graph.
+
+--8<-- "docs_tools/_generated/coupling_graphs.md"
+
 ## The couplings
 
 ::: viresco.couplings.volumetric_water_content__splash
