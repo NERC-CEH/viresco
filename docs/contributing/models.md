@@ -257,7 +257,7 @@ The required tests are the ones that run once the module is registered, with not
 | Test | Checks |
 | --- | --- |
 | `test_model_conformance.py` | Units on every data input and output, `check_annotations` on every node that declares any, settings with defaults under `Other Parameters`, bare docstring names, docstrings on output fields |
-| `test_model_conformance.py` | The model alone, on the config and synthetic data `viresco.testing` writes, with every contract enforced, on a grid, on sites and with renamed dimensions |
+| `test_model_conformance.py` | The model alone, on the config and synthetic data `viresco.testing` writes, with every contract enforced, on a grid, on sites and with renamed dimensions; and once more for each value a `@config.when` decorator names, so every variant runs |
 | `test_module_frequency.py` | One frequency per model module |
 | `test_dims.py` | No dimension name in the source |
 | `test_registry.py` | Docs and reference pages, nav entries, `__all__` |
@@ -360,8 +360,8 @@ Test anything the wrapper adds: spin-up, masked cells, a method choice, a conver
     The front matter gives a `title` and an `icon` from [Lucide](https://lucide.dev/icons/), as `lucide/<icon>`.
     `just docs` regenerates the DAG and the snippets; `just graph <name>` and `just catalogue` render them on their own.
 
-    - **Reference** comes from the config `catena init -m <name>` writes, so its tables cover the variants the settings select by default.
-      Until [NERC-CEH/catena#64](https://github.com/NERC-CEH/catena/issues/64), an input that only another variant needs gets a hand-written subsection after the snippet, with a `:::` block for the variant's node, as the [P-model](../models/pmodel.md) and [SPLASH](../models/splash.md) pages do.
+    - **Reference** comes from the config `catena init -m <name>` writes, so its main tables cover the variants the settings select by default.
+      A table follows for each other value a `@config.when` decorator names, listing the inputs it adds and any it replaces, so a variant needs nothing hand-written.
     - **The guide links** list the documented recipes and the quickstart that run the model, read from their configs; they render nothing until one does.
     - **Citations are inline links** to a DOI or URL, in Theory or Details, such as `([Williams et al., 1997](https://doi.org/...))`.
       There is no references list.

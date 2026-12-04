@@ -21,6 +21,7 @@ committed: the pages include the snippets with ``pymdownx.snippets``.
 
 import argparse
 import inspect
+import json
 import re
 import tomllib
 import typing
@@ -33,7 +34,7 @@ from types import ModuleType, UnionType
 import griffe
 import tomli_w
 from catena.build import build_driver
-from catena.scaffold import generate_config
+from catena.scaffold import ANY_OTHER, generate_config, variant_inputs
 from hamilton.graph_utils import find_functions
 from hamilton.node import DependencyType
 from xarray_annotated import declaration_from_hint
@@ -381,18 +382,8 @@ def _output_hint(func: typing.Any, node: str) -> tuple[typing.Any, str]:
     return returned, _returns(func)
 
 
-def reference(entry: Module) -> str:
-    """A model page's Reference section, relative to ``docs/models/``.
-
-    The inputs and outputs are those of the config ``catena init -m <model>``
-    writes, from the variants its settings select by default.
-    """
-    generated = generate_config([entry.name]).data
-    settings = generated.get(entry.name, {})
-    dr = build_driver([entry.module.__name__], settings, check_contracts=False)
-    nodes = {node.name: node for node in dr.graph.get_nodes()}
-    outputs = set(generated.get("outputs", {}).get("vars", []))
-
+def _input_rows(nodes: dict[str, typing.Any], only: set[str] | None = None) -> list:
+    """A row for each data input of the driver ``nodes``, or of those ``only``."""
     consumed: dict[str, list[tuple[typing.Any, typing.Any, DependencyType]]] = (
         defaultdict(list)
     )
@@ -406,6 +397,8 @@ def reference(entry: Module) -> str:
     input_rows = []
     for name, node in sorted(nodes.items()):
         uses = consumed.get(name, [])
+        if only is not None and name not in only:
+            continue
         if not node.user_defined or not any(_is_data(hint) for _, hint, _ in uses):
             continue
         # A consumer declaring a unit first: one that reads the input only for
@@ -428,6 +421,52 @@ def reference(entry: Module) -> str:
         label = f"`{name}`" + (" (optional)" if optional else "")
         users = _code_list(sorted({func.__name__ for func, _, _ in uses}))
         input_rows.append((label, unit, freq, users, description))
+    return input_rows
+
+
+def _nodes(entry: Module, settings: dict[str, typing.Any]) -> dict[str, typing.Any]:
+    dr = build_driver([entry.module.__name__], settings, check_contracts=False)
+    return {node.name: node for node in dr.graph.get_nodes()}
+
+
+def _variant_sections(entry: Module, settings: dict[str, typing.Any]) -> list[str]:
+    """A table of the inputs each non-default variant adds, as catena lists them.
+
+    Values that add and remove the same inputs share a table.
+    """
+    sections = []
+    for setting, values in variant_inputs([entry.name]).items():
+        alike: dict[tuple, list] = defaultdict(list)
+        for value, change in values.items():
+            if value is not ANY_OTHER and (change.added or change.removed):
+                alike[(change.added, change.removed)].append(value)
+        for (added, removed), named in alike.items():
+            choices = " or ".join(f"`{setting} = {json.dumps(v)}`" for v in named)
+            anchor = f"inputs-{setting}-{named[0]}".replace("_", "-")
+            text = f"#### {choices} {{ #{anchor} }}\n"
+            if removed:
+                text += f"\nIn place of {_code_list(removed)}.\n"
+            nodes = _nodes(entry, {**settings, setting: named[0]})
+            rows = _input_rows(nodes, set(added))
+            sections += [
+                text,
+                _table(("Input", "Unit", "Frequency", "Read by", "Description"), rows),
+            ]
+    return sections
+
+
+def reference(entry: Module) -> str:
+    """A model page's Reference section, relative to ``docs/models/``.
+
+    The inputs and outputs are those of the config ``catena init -m <model>``
+    writes, from the variants its settings select by default, followed by the
+    inputs each other variant adds.
+    """
+    generated = generate_config([entry.name]).data
+    settings = generated.get(entry.name, {})
+    nodes = _nodes(entry, settings)
+    outputs = set(generated.get("outputs", {}).get("vars", []))
+    input_rows = _input_rows(nodes)
 
     output_rows, intermediate_rows = [], []
     for name, node in nodes.items():
@@ -461,6 +500,13 @@ def reference(entry: Module) -> str:
         parts += [
             "#### Intermediate nodes\n",
             _table(("Node", *header, "Description"), intermediate_rows),
+        ]
+    if variants := _variant_sections(entry, settings):
+        parts += [
+            "### Inputs for other settings\n",
+            "The inputs above are those of the default settings; each table "
+            "below lists those a run with another setting also needs.\n",
+            *variants,
         ]
     return "\n".join(parts)
 

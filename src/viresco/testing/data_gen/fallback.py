@@ -21,8 +21,11 @@ logger = logging.getLogger(__name__)
 #: Name fragments mapped to a shape of distribution. First match wins, so more
 #: specific fragments must come first.
 _NAME_RULES: list[tuple[list[str], str]] = [
-    (["_fraction", "_ratio", "fapar", "sunshine"], "bounded"),
-    (["precipitation", "lai", "gpp", "ppfd", "vpd", "pressure"], "positive"),
+    (["_fraction", "_ratio", "fapar", "sunshine", "stress"], "bounded"),
+    (
+        ["precipitation", "lai", "gpp", "ppfd", "vpd", "pressure", "soil_moisture"],
+        "positive",
+    ),
     (["_type", "_class", "_flag"], "integer"),
 ]
 

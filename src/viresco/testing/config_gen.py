@@ -7,6 +7,7 @@ produces.
 
 import inspect
 import typing
+from collections.abc import Mapping
 from importlib import import_module
 from types import ModuleType
 from typing import Any
@@ -297,13 +298,21 @@ def _coupling_targets() -> dict[str, tuple[str, str, Freq | None]]:
     return targets
 
 
-def _infer_required_data(model_names: list[str]) -> dict[str, Any]:
+def _infer_required_data(
+    model_names: list[str], settings: Mapping[str, Mapping[str, Any]] | None = None
+) -> dict[str, Any]:
     """Infer required data using analyze_model_module.
 
     Uses data_inputs from each model to construct input lists,
-    filters out model outputs, and determines resample lists.
+    filters out model outputs, and determines resample lists. ``settings``, by
+    section, select the `@config.when` variants analysed, and a ``*_from`` key
+    under ``couplings`` selects that coupling.
     """
-    base_config = {ENABLE_POWER_USER_MODE: True}
+    settings = settings or {}
+    flat = {
+        key: value for section in settings.values() for key, value in section.items()
+    }
+    base_config = {ENABLE_POWER_USER_MODE: True, **flat}
 
     # Collect all model inputs and outputs
     all_data_inputs: set[str] = set()
@@ -380,7 +389,18 @@ def _infer_required_data(model_names: list[str]) -> dict[str, Any]:
     # until nothing new is selected. See `viresco.couplings`.
     coupling_targets = _coupling_targets()
     coupling_module = import_module(COUPLINGS)
-    couplings: dict[str, str] = {}
+    couplings: dict[str, str] = {
+        key: value
+        for key, value in settings.get("couplings", {}).items()
+        if key.endswith("_from")
+    }
+    if couplings:
+        data_inputs, _, data_outputs = _analyze_model_module(
+            coupling_module, {**base_config, **couplings}, declared
+        )
+        all_data_inputs.update(data_inputs)
+        for output in data_outputs:
+            produced_at.setdefault(_base(output), set()).add(_label(output))
     while True:
         selected = False
         for name in sorted(all_data_inputs):
@@ -522,6 +542,8 @@ def generate_config(
     builtin_models: list[str],
     custom_modules: list[str],
     paths: dict[str, str],
+    *,
+    settings: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> Config:
     """Generate a Config object.
 
@@ -533,13 +555,19 @@ def generate_config(
         List of custom module paths.
     paths : dict[str, str]
         Dictionary mapping path keys to file paths.
+    settings : Mapping[str, Mapping[str, Any]], optional
+        Settings by section, written over the defaults, such as
+        ``{"pmodel": {"method_kphio": "sandoval"}}``. They select the
+        `@config.when` variants whose inputs the config loads, and a ``*_from``
+        key under ``"couplings"`` selects that coupling.
 
     Returns
     -------
     Config
         Configuration object.
     """
-    required_data = _infer_required_data(builtin_models)
+    settings = settings or {}
+    required_data = _infer_required_data(builtin_models, settings)
 
     config_data: dict[str, Any] = {}
 
@@ -608,6 +636,9 @@ def generate_config(
             "_import_path": mod_path,
             **get_model_config(mod_path),
         }
+
+    for section, values in settings.items():
+        config_data.setdefault(section, {}).update(values)
 
     _drop_repeated_settings(
         config_data,

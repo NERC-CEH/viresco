@@ -49,9 +49,8 @@ tag; `tests/test_recipes.py` checks they agree, so a catena bump updates both.
   equations from which source, and where it departs from them) and Reference.
   Reference is the snippet `just catalogue` generates from the signatures,
   contracts and docstrings, and holds no prose; do not restate in prose anything
-  its tables say. Until NERC-CEH/catena#64, inputs that only a non-default
-  `@config.when` variant needs are hand-written `:::` blocks after the snippet,
-  as in `pmodel.md` and `splash.md`. Citations are inline links to a DOI or URL,
+  its tables say; that includes the inputs each non-default `@config.when`
+  variant adds, which it lists from `catena.scaffold.variant_inputs`. Citations are inline links to a DOI or URL,
   with no references list. Write numpydoc parameters as a bare name with no
   `: type`: griffe renders the docstring type in place of the annotation, which
   empties the Annotations column of the API reference.
@@ -94,7 +93,10 @@ tag; `tests/test_recipes.py` checks they agree, so a catena bump updates both.
   adding one. `tests/test_registry.py` checks the `__all__` lists, docs pages,
   nav and the lists of modules in `docs/index.md` and `python-api.md` against it, and `tests/test_model_conformance.py` checks every registered
   module's signatures and docstrings, and runs each model alone on synthetic data
-  with contracts enforced.
+  with contracts enforced, once with the defaults and once for every value a
+  `@config.when*` decorator names (`catena.scaffold.variant_inputs`). A variant
+  that fails for a reason outside viresco goes in `KNOWN_FAILURES` there, with
+  the reason.
 - `docs/contributing/models.md` is the contributor-facing account of the
   conventions in this file; change it when they change.
 - A model's required tests are the ones that run with nothing written: the
