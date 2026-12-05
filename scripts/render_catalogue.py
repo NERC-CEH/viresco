@@ -72,12 +72,12 @@ class Module:
 
     @property
     def link(self) -> str:
-        """Its documentation, relative to ``docs/reference/``."""
+        """Its documentation, relative to ``docs/models/``."""
         if self.kind == MODELS:
-            return f"../models/{self.name}.md"
+            return f"{self.name}.md"
         if self.kind == DRIVERS:
-            return f"../drivers/index.md#{self.name}"
-        return "../couplings.md"
+            return f"drivers.md#{self.name}"
+        return "couplings.md"
 
 
 def _modules() -> list[Module]:
@@ -218,7 +218,7 @@ def _links(names: set[str], by_name: dict[str, Module]) -> str:
 
 
 def variables_table(modules: list[Module], found: dict[str, Variable]) -> str:
-    """The variable catalogue, relative to ``docs/reference/``."""
+    """The variable catalogue, relative to ``docs/models/``."""
     by_name = {entry.name: entry for entry in modules}
     rows = [
         "| Variable | Units | Frequency | Produced by | Consumed by |",
@@ -241,7 +241,7 @@ def variables_table(modules: list[Module], found: dict[str, Variable]) -> str:
 
 
 def couplings_table(modules: list[Module], found: dict[str, Variable]) -> str:
-    """The couplings table, relative to ``docs/``."""
+    """The couplings table, relative to ``docs/models/``."""
     by_name = {entry.name: entry for entry in modules}
     coupling_module = import_registered(COUPLINGS)["couplings"]
     rows = [
@@ -256,12 +256,10 @@ def couplings_table(modules: list[Module], found: dict[str, Variable]) -> str:
             if _base(name) == _base(target)
             for consumer in var.consumers
         } - {"couplings"}
-        links = ", ".join(
-            f"[{n}]({by_name[n].link.removeprefix('../')})" for n in sorted(consumers)
-        )
+        links = ", ".join(f"[{n}]({by_name[n].link})" for n in sorted(consumers))
         rows.append(
             f"| [`{target}`](#viresco.couplings.{function_name}) "
-            f"| [{source}](models/{source}.md) "
+            f"| [{source}]({source}.md) "
             f'| `{target}_from = "{source}"` '
             f"| {links or '—'} "
             f"| {time_behaviour_of(func).capitalize()} |"
@@ -481,10 +479,7 @@ def reference(entry: Module) -> str:
         (output_rows if name in outputs else intermediate_rows).append(row)
 
     header = ("Unit", "Frequency")
-    parts = [
-        f"Python API: [`{entry.module.__name__}`](../reference/modules/"
-        f"viresco.models/{entry.name}.md)\n"
-    ]
+    parts = [f"Python API: [`{entry.module.__name__}`](api/{entry.name}.md)\n"]
     if rows := _settings_rows(entry.module):
         parts += [
             f"### Settings: `[{entry.name}]`\n",

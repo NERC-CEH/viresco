@@ -73,7 +73,7 @@ If you supply your own version of one of these nodes, it needs a time-bearing in
 
 - `inert_organic_matter` is read as data unless `inert_organic_matter_from = "falloon"` is set.
   The node `inert_organic_matter__falloon` then derives it from `organic_carbon_stocks`, total soil organic carbon, as $\text{IOM} = 0.049\,\text{SOC}^{1.139}$ ([Falloon et al., 1998](https://doi.org/10.1016/S0038-0717(97)00256-3)).
-- `soil_carbon_input_monthly` can come from SGAM's litter pool, by the coupling `soil_carbon_input_monthly__sgam`, selected by `soil_carbon_input_monthly_from = "sgam"`; see [Couplings](../couplings.md).
+- `soil_carbon_input_monthly` can come from SGAM's litter pool, by the coupling `soil_carbon_input_monthly__sgam`, selected by `soil_carbon_input_monthly_from = "sgam"`; see [Couplings](couplings.md).
 
 ## Reference
 

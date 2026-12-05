@@ -91,7 +91,7 @@ tag; `tests/test_recipes.py` checks they agree, so a catena bump updates both.
 - The `catena.modules` entry points in `pyproject.toml` are the one list of
   model, driver and coupling modules, read through `viresco.registry`; run `uv sync` after
   adding one. `tests/test_registry.py` checks the `__all__` lists, docs pages,
-  nav and the lists of modules in `docs/index.md` and `python-api.md` against it, and `tests/test_model_conformance.py` checks every registered
+  API pages (`docs/models/api/<name>.md`) and nav against it, and `tests/test_model_conformance.py` checks every registered
   module's signatures and docstrings, and runs each model alone on synthetic data
   with contracts enforced, once with the defaults and once for every value a
   `@config.when*` decorator names (`catena.scaffold.variant_inputs`). A variant

@@ -6,8 +6,8 @@ icon: lucide/git-merge
 # Drivers
 
 A driver derives a forcing variable from what datasets distribute.
-Its variants compute one quantity from different starting data, so the choice between them is set by the data you have, not by a scientific hypothesis; a choice of that kind is a [model](../models/index.md).
-No driver consumes a model's output: one that would is a [coupling](../couplings.md).
+Its variants compute one quantity from different starting data, so the choice between them is set by the data you have, not by a scientific hypothesis; a choice of that kind is a [model](index.md).
+No driver consumes a model's output: one that would is a [coupling](couplings.md).
 
 Datasets seldom distribute a model's forcing daily in the units it takes.
 fAPAR comes as 8- or 10-day composites, CO₂ as a monthly or annual record, humidity as dewpoint or specific humidity rather than VPD, and light as shortwave energy rather than a photon flux.
@@ -15,7 +15,7 @@ fAPAR comes as 8- or 10-day composites, CO₂ as a monthly or annual record, hum
 | Variable | Module | From | Key |
 | --- | --- | --- | --- |
 | [`vpd`](#humidity) | `humidity` | dewpoint temperature, specific humidity and pressure, or relative humidity | `vpd_from`: `dewpoint`, `specific_humidity`, `relative_humidity` |
-| [`ppfd`](#radiation) | `radiation` | downwelling shortwave | `ppfd_from`: `shortwave`; `splash` selects the [coupling](../couplings.md) instead |
+| [`ppfd`](#radiation) | `radiation` | downwelling shortwave | `ppfd_from`: `shortwave`; `splash` selects the [coupling](couplings.md) instead |
 | [`pressure`](#pressure) | `pressure` | elevation | |
 | [`fapar`, `co2`](#interpolate) | `interpolate` | composites or a record at any coarser step | |
 
@@ -106,4 +106,4 @@ Days outside the record take its first or last value, and a cell with no valid v
 
 ## Python API
 
-See the API documentation for [`humidity`](../reference/modules/viresco.drivers/humidity.md), [`radiation`](../reference/modules/viresco.drivers/radiation.md), [`pressure`](../reference/modules/viresco.drivers/pressure.md) and [`interpolate`](../reference/modules/viresco.drivers/interpolate.md).
+See the API documentation for [`humidity`](api/humidity.md), [`radiation`](api/radiation.md), [`pressure`](api/pressure.md) and [`interpolate`](api/interpolate.md).

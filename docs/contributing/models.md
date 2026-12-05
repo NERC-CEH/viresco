@@ -367,12 +367,11 @@ Test anything the wrapper adds: spin-up, masked cells, a method choice, a conver
       There is no references list.
     - **Do not restate in prose** anything the Reference tables say: a node's units and meaning belong in its docstring, where the table and the API reference both read them.
 
-2. **A reference page**, `docs/reference/modules/viresco.models/<name>.md`, whose body is a `:::` block for `viresco.models.<name>`, like `rothc.md` beside it.
+2. **An API page**, `docs/models/api/<name>.md`, whose body is a `:::` block for `viresco.models.<name>`, like `rothc.md` beside it.
 3. **Nav entries** for both, in `zensical.toml`: the model page under the Models section named for its `DOMAIN`, adding the section if it is the first model in that domain.
-4. **The lists of models**: a row in the table of model modules in `docs/reference/python-api.md`, and a link in the Models entry of `docs/index.md`.
-   The models overview table, the variable catalogue, and the couplings table are generated from the code by `just catalogue`, and the graphs of how models connect by `just graph-couplings`, so they need nothing.
+4. Nothing else: the models overview table, the variable catalogue and the couplings table are generated.
 
-A driver needs a section on `docs/drivers/index.md` with the anchor `{ #<module> }`, and a coupling a `:::` block on `docs/couplings.md`.
+A driver or coupling needs only its API page under `docs/models/api/`; the drivers and couplings pages are generated.
 
 `tests/test_registry.py` checks all of these.
 Build the site with `uv run just docs`, or `just docs` in an activated environment, to check it renders.

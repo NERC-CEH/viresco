@@ -96,19 +96,19 @@ In viresco, $\theta$ reaches `pyrealm` only with the `lavergne20` optimal $\chi$
 
 ### Inputs of other methods
 
-The `sandoval` quantum yield takes an aridity index whose PET comes from [SPLASH](splash.md), through the coupling `aridity_index__splash`, selected by `aridity_index_from = "splash"`; see [Couplings](../couplings.md).
+The `sandoval` quantum yield takes an aridity index whose PET comes from [SPLASH](splash.md), through the coupling `aridity_index__splash`, selected by `aridity_index_from = "splash"`; see [Couplings](couplings.md).
 Both it and `kattge_knorr` Arrhenius scaling also take `mean_growth_temperature`, which this module derives from the daily temperature it already takes, so it is never loaded.
 
 ### Daily drivers
 
 Every time-varying driver is daily.
-Few datasets distribute them daily in these units: the [drivers](../drivers/index.md) derive VPD from humidity, PPFD from shortwave radiation or SPLASH, pressure from elevation, and daily fAPAR and CO₂ from composites and monthly records.
+Few datasets distribute them daily in these units: the [drivers](drivers.md) derive VPD from humidity, PPFD from shortwave radiation or SPLASH, pressure from elevation, and daily fAPAR and CO₂ from composites and monthly records.
 
 ### Outputs for SGAM
 
 SGAM consumes GPP, LUE and iWUE as weekly means, which `recipes/config.toml` makes with a `[[resample]]` entry.
 GPP and LUE are not in the units SGAM consumes either.
-The couplings `gpp__pmodel` and `lue__pmodel` convert the daily values, where the conversion factor is visible rather than buried in a wrapper; see [Couplings](../couplings.md).
+The couplings `gpp__pmodel` and `lue__pmodel` convert the daily values, where the conversion factor is visible rather than buried in a wrapper; see [Couplings](couplings.md).
 iWUE needs no coupling, because `pyrealm` and SGAM agree on µmol mol⁻¹.
 
 ## Reference

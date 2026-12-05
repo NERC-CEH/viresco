@@ -33,7 +33,7 @@ DOCS = ROOT / "docs"
 #: it needs no check.
 PAGES = {
     MODELS: ("models/{name}.md", None, None),
-    DRIVERS: (None, "drivers/index.md", "{{ #{name} }}"),
+    DRIVERS: (None, "models/drivers.md", "{{ #{name} }}"),
 }
 
 
@@ -82,7 +82,7 @@ def test_section_name_is_the_module_name(package, name):
 
 @pytest.mark.parametrize(("package", "name"), _cases())
 def test_module_has_a_reference_page_in_the_nav(package, name):
-    page = f"reference/modules/{package}/{name}.md"
+    page = f"models/api/{name}.md"
     assert (DOCS / page).is_file(), f"docs/{page} is missing"
     assert f"::: {package}.{name}" in (DOCS / page).read_text()
     assert page in _nav_pages(), f"{page} is not in the zensical.toml nav"
@@ -99,21 +99,6 @@ def test_module_has_a_docs_page_in_the_nav(package, name):
         assert entry.format(name=name) in (DOCS / index).read_text(), (
             f"docs/{index} has no entry for {name}"
         )
-
-
-@pytest.mark.parametrize(("package", "name"), _cases())
-def test_module_is_listed_in_the_python_api_page(package, name):
-    link = f"(modules/{package}/{name}.md)"
-    assert link in (DOCS / "reference/python-api.md").read_text(), (
-        f"docs/reference/python-api.md has no row for {package}.{name}"
-    )
-
-
-@pytest.mark.parametrize("name", registered(MODELS))
-def test_model_is_listed_on_the_home_page(name):
-    assert f"(models/{name}.md)" in (DOCS / "index.md").read_text(), (
-        f"docs/index.md does not link the {name} page"
-    )
 
 
 def _models_nav() -> list:
@@ -140,7 +125,7 @@ def test_model_declares_a_domain_and_sits_under_it_in_the_nav(name, module):
 
 
 def test_couplings_have_their_pages():
-    for page in ("couplings.md", "reference/modules/viresco.couplings.md"):
+    for page in ("models/couplings.md", "models/api/couplings.md"):
         assert (DOCS / page).is_file(), f"docs/{page} is missing"
         assert page in _nav_pages(), f"{page} is not in the zensical.toml nav"
     assert registered(COUPLINGS) == {"couplings": COUPLINGS}
@@ -151,4 +136,6 @@ def test_couplings_have_their_pages():
     [name for name, _ in find_functions(import_registered(COUPLINGS)["couplings"])],
 )
 def test_each_coupling_is_rendered_on_the_couplings_page(name):
-    assert f"::: viresco.couplings.{name}\n" in (DOCS / "couplings.md").read_text()
+    assert (
+        f"::: viresco.couplings.{name}\n" in (DOCS / "models/couplings.md").read_text()
+    )

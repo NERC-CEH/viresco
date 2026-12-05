@@ -2,16 +2,13 @@
 
 use_directory_urls = false
 
-# Architecture decision records are for contributors, read on GitHub.
-exclude_docs = "adr/"
-
 site_name = "viresco"
 site_description = "Composable models of the terrestrial carbon and water cycles, for catena pipelines."
 site_author = "Joe Marsh Rossney"
-site_url = "https://nerc-ceh.github.io/viresco"
+site_url = "https://satterc.github.io/viresco"
 
-repo_name = "NERC-CEH/viresco"
-repo_url = "https://github.com/NERC-CEH/viresco"
+repo_name = "SatTerC/viresco"
+repo_url = "https://github.com/SatTerC/viresco"
 
 copyright = "Copyright &copy; 2026 The authors"
 
@@ -21,50 +18,48 @@ nav = [
       "guides/installation.md",
       "guides/quickstart.md",
   ]},
+  { "Recipes" = [
+      "recipes/my_first_pipeline.md",
+      "recipes/soil_moisture.md",
+  ]},
   { "Models" = [
       "models/index.md",
       { "Water" = ["models/splash.md"] },
       { "Photosynthesis" = ["models/pmodel.md", "models/acm.md"] },
       { "Vegetation" = ["models/sgam.md"] },
       { "Soil carbon" = ["models/rothc.md"] },
-  ]},
-  { "Drivers" = [
-      "drivers/index.md",
-  ]},
-  { "Couplings" = [
-      "couplings.md",
-  ]},
-  { "Recipes" = [
-      "recipes/my_first_pipeline.md",
-      "recipes/soil_moisture.md",
+      "models/drivers.md",
+      "models/couplings.md",
+      "models/variables.md",
+      { "API" = [
+          "models/api/splash.md",
+          "models/api/pmodel.md",
+          "models/api/acm.md",
+          "models/api/sgam.md",
+          "models/api/rothc.md",
+          "models/api/humidity.md",
+          "models/api/radiation.md",
+          "models/api/pressure.md",
+          "models/api/interpolate.md",
+          "models/api/couplings.md",
+      ]},
   ]},
   { "Contributing" = [
       "contributing/models.md",
-  ]},
-  { "Reference" = [
-      "reference/index.md",
-      "reference/cli.md",
-      "reference/python-api.md",
-      "reference/variables.md",
-      { "Modules" = [
-          "reference/modules/viresco.models/splash.md",
-          "reference/modules/viresco.models/pmodel.md",
-          "reference/modules/viresco.models/acm.md",
-          "reference/modules/viresco.models/sgam.md",
-          "reference/modules/viresco.models/rothc.md",
-          "reference/modules/viresco.drivers/humidity.md",
-          "reference/modules/viresco.drivers/radiation.md",
-          "reference/modules/viresco.drivers/pressure.md",
-          "reference/modules/viresco.drivers/interpolate.md",
-          "reference/modules/viresco.couplings.md",
-          "reference/modules/viresco.testing/config_gen.md",
-          "reference/modules/viresco.testing/aggregations.md",
-          "reference/modules/viresco.testing/data_gen/generate.md",
-          "reference/modules/viresco.testing/data_gen/spec.md",
-          "reference/modules/viresco.testing/data_gen/daily.md",
-          "reference/modules/viresco.testing/data_gen/static.md",
-          "reference/modules/viresco.testing/data_gen/fallback.md",
-          "reference/modules/viresco.temporal.md",
+      { "Testing tools" = [
+          "contributing/api/config_gen.md",
+          "contributing/api/aggregations.md",
+          "contributing/api/data_gen/generate.md",
+          "contributing/api/data_gen/spec.md",
+          "contributing/api/data_gen/daily.md",
+          "contributing/api/data_gen/static.md",
+          "contributing/api/data_gen/fallback.md",
+          "contributing/api/temporal.md",
+      ]},
+      { "Design decisions" = [
+          "adr/0001-node-names-and-module-frequency.md",
+          "adr/0002-driven-pipelines.md",
+          "adr/0003-component-kinds.md",
       ]},
   ]},
 ]

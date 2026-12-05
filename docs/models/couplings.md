@@ -81,4 +81,4 @@ A coupling that only a non-default setting brings into play is drawn with that s
 
 ## Python API
 
-See the [API documentation](reference/modules/viresco.couplings.md).
+See the [API documentation](api/couplings.md).

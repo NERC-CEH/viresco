@@ -136,7 +136,7 @@ Two of the `sgam` node's inputs are built by this module rather than loaded.
   They are not pipeline config: they come from the `sgam` package, keyed on each cell's `plant_type`.
 - `disturbances` is the daily disturbance severity, detected from daily `gpp_obs`, `lai_obs` and `temperature`.
   SGAM reads it as `disturbances_weekly`, the weekly *maximum* of the daily severity rather than the mean: a mean dilutes one short event by the quiet days around it, and SGAM under-responds.
-  The generated config makes it with a `[[resample]]` entry of its own, `aggfunc = "max"`, as [`testing.aggregations`](../reference/modules/viresco.testing/aggregations.md) lists.
+  The generated config makes it with a `[[resample]]` entry of its own, `aggfunc = "max"`, as [`testing.aggregations`](../contributing/api/aggregations.md) lists.
 
 ## Reference
 

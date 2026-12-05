@@ -6,7 +6,7 @@ icon: lucide/package
 # Built-in models
 
 `viresco` comes with the models below, which can be composed into a pipeline.
-A model is a scheme whose alternatives disagree about the science; the [drivers](../drivers/index.md) derive forcing variables from data, and the [couplings](../couplings.md) turn one model's outputs into another's inputs.
+A model is a scheme whose alternatives disagree about the science; the [drivers](drivers.md) derive forcing variables from data, and the [couplings](couplings.md) turn one model's outputs into another's inputs.
 
 Viresco registers every model with catena, so a config names one by its section alone.
 
@@ -35,8 +35,8 @@ Calibrating one against an observation that also drives the pipeline is not an i
 
 ## How the models connect { #connections }
 
-[Couplings](../couplings.md#connections) draws the path between each pair of models where one feeds the other.
-The [variable catalogue](../reference/variables.md) gives the modules that produce and consume each variable, drivers included.
+[Couplings](couplings.md#connections) draws the path between each pair of models where one feeds the other.
+The [variable catalogue](variables.md) gives the modules that produce and consume each variable, drivers included.
 
 ## Node names { #node-names }
 
