@@ -39,7 +39,7 @@ graph model:
 graph-all:
   @for m in $(uv run python -c 'from viresco.registry import MODELS, registered; print(*registered(MODELS))'); do just graph "$m"; done
 
-# Render the path between each pair of connected models for the combining-models guide (needs
+# Render the path between each pair of connected models for the couplings page (needs
 # Graphviz).
 graph-couplings:
   uv run python scripts/render_coupling_graphs.py docs_tools/_generated/coupling_graphs.md

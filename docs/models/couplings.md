@@ -13,9 +13,17 @@ icon: lucide/cable
 - A coupling runs at its source's frequency; a coarser consumer reads it through a `[[resample]]`.
 - Physical constants in a coupling are settings, under `[couplings]`.
 - Leave `ppfd_from` unset where radiation is measured: SPLASH's PPFD comes from sunshine fraction.
-- [Combining models](../guides/combining-models.md) draws the path between each pair of models.
+- [Combining models](../guides/combining-models.md) says how to join models in a config.
 
 --8<-- "docs_tools/_generated/couplings.md"
+
+## How the models connect { #connections }
+
+- One graph per pair of models where one feeds the other, drawn from the config viresco writes for the two.
+- Each shows only the path between them; the model pages list everything else.
+- A coupling selected only by a non-default setting is drawn with that setting, named under its graph.
+
+--8<-- "docs_tools/_generated/coupling_graphs.md"
 
 ## The couplings
 

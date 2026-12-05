@@ -9,6 +9,7 @@ icon: lucide/package
 - Models that produce the same variable are alternatives: a pipeline uses one.
 - Alternatives differ in the science; [drivers](drivers.md) differ only in the data they start from; [couplings](couplings.md) convert one model's output to another's input.
 - [Variables](variables.md) lists every node any module reads or writes.
+- [How the models connect](couplings.md#connections) draws the path between each pair of models where one feeds the other.
 
 --8<-- "docs_tools/_generated/models.md"
 
