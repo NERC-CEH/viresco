@@ -7,7 +7,7 @@ icon: lucide/workflow
 
 <!-- stub: when you would run more than one model, and that the models know nothing of each other; catena joins them by node name. -->
 
-- `catena init -m splash -m pmodel` writes one config for both models, but joins nothing between them.
+- `catena init -m splash -m sgam` writes one config for both models, but joins nothing between them: it lists `temperature_weekly` as an input to load, for instance, where a `[[resample]]` of `temperature` would make it.
 - Two models connect where one produces a node the other reads, in the same unit and at the same frequency.
 - Where they don't, add the joins by hand:
     - a key in `[couplings]` for each [coupling](../models/couplings.md) you want;

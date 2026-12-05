@@ -17,6 +17,7 @@ nav = [
   { "Guides" = [
       "guides/installation.md",
       "guides/quickstart.md",
+      "guides/own-data.md",
       "guides/combining-models.md",
   ]},
   { "Recipes" = [

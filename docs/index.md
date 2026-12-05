@@ -7,57 +7,51 @@ icon: lucide/house
 
 Composable models of the terrestrial carbon and water cycles, for [catena][catena] pipelines.
 
-Viresco is an experimental research project which aims to be a flexible framework for composing models of the terrestrial carbon and water cycles, driven by Earth Observation data, into a Directed Acyclic Graph (DAG).
-To achieve this, Viresco builds on [catena][catena] --- an opinionated integration of [Hamilton][hamilton] (the DAG engine) and [xarray][xarray] (the array library). 
-
-This documentation mainly focuses on the science, and the bare minimum technical know-how to assemble and run a pipeline.
-If you're interested in learning more about the underlying framework, go to [catena's documentation][catena-docs].
-
 !!! warning "Alpha status"
 
     `viresco` is an early-stage project under active development. Things will change without warning.
 
+<!-- stub: two or three sentences in your own words: what viresco is for, who it is for, and what it is not. -->
 
-## Navigating these docs
+## Where to start
 
-<div class="grid cards" markdown>
+- **Running models:** [Installation](guides/installation.md), then the [Quickstart](guides/quickstart.md).
+- **Worked examples:** the [Recipes](recipes/my_first_pipeline.md), as marimo notebooks.
+- **What a model does, and what it needs:** [Models](models/index.md).
+- **Adding a model:** [Contributing](contributing/models.md).
 
-- **[Guides](guides/installation.md)** — how-to guides. Start with [installation](guides/installation.md), then the [quickstart](guides/quickstart.md), which goes from an empty directory to a file of results with a few commands, without needing any data of your own, and then plots and changes the pipeline in Python.
-- **[Models](models/index.md)** — a page per model: [SPLASH](models/splash.md) for the water balance, the [P-model](models/pmodel.md) for photosynthesis, [SGAM](models/sgam.md) for vegetation carbon pools, [RothC](models/rothc.md) for soil carbon, and [ACM](models/acm.md), an alternative to the P-model for daily GPP. Each one gives the DAG, the theory, and tables of inputs, outputs and settings generated from the code.
-- **[Drivers](models/drivers.md)** — forcing variables derived from what datasets distribute: VPD from humidity, PPFD from shortwave radiation, pressure from elevation, and daily series from coarser ones.
-- **[Couplings](models/couplings.md)** — the conversions that turn one model's outputs into another's inputs, each selected by a key in the config.
-- **[Recipes](recipes/my_first_pipeline.md)** — complete pipelines as executable [marimo](https://marimo.io) notebooks. [My first pipeline](recipes/my_first_pipeline.md) is the step-by-step introduction, and [soil moisture](recipes/soil_moisture.md) calibrates a parameter against COSMOS-UK observations.
-- **[Contributing](contributing/models.md)** — how to add a model, driver or coupling: what fits a driven pipeline, the anatomy of a model module, and what the tests check for you.
+## In catena's documentation
 
-</div>
+viresco supplies the models; catena runs them.
+The `catena` command, the config file and the file formats are all catena's.
 
-## See also
+- [Configuration reference][catena-config]: every TOML section and key.
+- [CLI][catena-cli]: `init`, `run`, `graph`, `subset`.
+- [Bring your own module][catena-module]: writing nodes of your own.
+- [Scale up][catena-scale]: caching, blocking and parallel runs.
+- [Data formats][catena-formats].
 
-Viresco builds on the following excellent libraries:
+## Built on
 
-- [catena][catena] — the pipeline framework. An opinionated integration of [Hamilton][hamilton] and [xarray][xarray].
-- [pyrealm][pyrealm] — the SPLASH and P-model implementations.
-- [RothC-Py](https://github.com/SatTerC/RothC_Py) — our fork of the Rothamsted carbon model.
-- [Typer](https://typer.tiangolo.com/) — the CLI.
+- [catena][catena]: the pipeline framework, built on [Hamilton][hamilton] and [xarray][xarray].
+- [pyrealm][pyrealm]: SPLASH and the P-model.
+- [RothC_Py](https://github.com/SatTerC/RothC_Py): our fork of the Rothamsted carbon model.
+- [SGAM](https://github.com/SatTerC/sgam): the vegetation carbon model.
 
 ## Roadmap
 
-This is an early prototype.
-We definitely want to bring in more models, e.g. from PyRealm.
-We are also interested in substituting the DAG for a state machine (directed graph that can contain cycles) for prognostic modelling.
+<!-- stub: more models (e.g. from pyrealm); a state machine in place of the DAG for prognostic modelling. -->
 
 ## Acknowledgements
 
-<!-- TODO: add funding bodies and grant numbers, and contributors. Example:
-
-This work has been supported by:
-
-- NC-International
-
--->
+<!-- stub: funding bodies, grant numbers, contributors. -->
 
 [pyrealm]: https://github.com/ImperialCollegeLondon/pyrealm
 [catena]: https://github.com/NERC-CEH/catena
-[catena-docs]: https://nerc-ceh.github.io/catena/
+[catena-config]: https://nerc-ceh.github.io/catena/reference/configuration.html
+[catena-cli]: https://nerc-ceh.github.io/catena/reference/cli.html
+[catena-module]: https://nerc-ceh.github.io/catena/guides/nodes/bring-your-own-module.html
+[catena-scale]: https://nerc-ceh.github.io/catena/guides/run/scale-up.html
+[catena-formats]: https://nerc-ceh.github.io/catena/reference/data-formats.html
 [hamilton]: https://github.com/dagworks-inc/hamilton
 [xarray]: https://docs.xarray.dev/
