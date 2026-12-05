@@ -80,11 +80,11 @@ tag; `tests/test_recipes.py` checks they agree, so a catena bump updates both.
   registered module defines links to its API reference entry, and `just docs`
   depends on `graph-all` so a docs build always renders them fresh. `graph-all`
   loops over the registered models. `just graph-couplings` writes
-  `coupling_graphs.md` for `couplings.md`: the path between each ordered pair of
+  `coupling_graphs.md` for `guides/combining-models.md`: the path between each ordered pair of
   models that connect, in the config `config_gen` writes for the two; a
   coupling only a non-default setting selects gets that setting from `SETTINGS`
   in `scripts/render_coupling_graphs.py`. Likewise `just catalogue` (`scripts/render_catalogue.py`) writes the
-  models overview table, the variable catalogue, the couplings table, each model page's Reference section
+  models overview table, the variable catalogue, the couplings table and API entries, the drivers page, each model page's Reference section
   (`reference/<model>.md`) and its links to guides (`guides/<model>.md`) into
   `docs_tools/_generated/`, which the pages
   include as snippets; edit the script, not the pages, to change them.

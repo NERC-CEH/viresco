@@ -7,7 +7,9 @@ The snippets, each read from the code so that it cannot drift from it:
 - ``variables.md``: every node a registered module reads or writes, with its unit,
   frequency, and the modules that produce and consume it;
 - ``couplings.md``: each coupling, the key that selects it, and the modules on
-  either side;
+  either side, then each coupling's API entry;
+- ``drivers.md``: each driver node, the inputs it starts from and the key that
+  selects it, then a section per driver module with its nodes' API entries;
 - ``reference/<model>.md``: each model page's Reference section, from the
   config ``catena init -m <model>`` writes: its settings, inputs, outputs and
   intermediate nodes, each with the unit and frequency it declares and the
@@ -337,6 +339,84 @@ def _code_list(names: typing.Iterable[str]) -> str:
     return ", ".join(f"`{name}`" for name in names)
 
 
+#: The mkdocstrings options for a node rendered on a Models page rather than
+#: its API page.
+_NODE_OPTIONS = (
+    "    options:\n"
+    "      show_root_full_path: false\n"
+    "      separate_signature: false\n"
+    "      heading_level: {level}\n"
+    "      docstring_section_style: spacy\n"
+)
+
+
+def _api_block(identifier: str, level: int) -> str:
+    return f"::: {identifier}\n{_NODE_OPTIONS.format(level=level)}\n"
+
+
+def coupling_nodes() -> str:
+    """Each coupling's API entry, for ``models/couplings.md``."""
+    module = import_registered(COUPLINGS)["couplings"]
+    return "".join(
+        _api_block(f"{module.__name__}.{name}", 3) for name, _ in find_functions(module)
+    )
+
+
+def _data_inputs(func: typing.Callable) -> list[str]:
+    """A node's inputs that declare a unit, which a calendar-only one need not."""
+    hints = typing.get_type_hints(func, include_extras=True)
+    return [
+        name
+        for name, param in inspect.signature(func).parameters.items()
+        if param.kind is not param.KEYWORD_ONLY and _has_unit(hints.get(name))
+    ]
+
+
+def _selected_by(module_name: str, function_name: str) -> str:
+    """The config that selects a driver node, from its ``<target>__<source>`` name.
+
+    A source the module's ``@config.when`` decorators do not name is the
+    default, chosen when the key is unset.
+    """
+    target, _, source = function_name.partition("__")
+    if not source:
+        return "always"
+    key = f"{target}_from"
+    named = variant_inputs([module_name]).get(key, {})
+    if source in named:
+        return f'`{key} = "{source}"`'
+    return f'`{key} = "{source}"`, or unset'
+
+
+def drivers_page(modules: list[Module]) -> str:
+    """The drivers table and each driver module's nodes, for ``models/drivers.md``."""
+    drivers = [entry for entry in modules if entry.kind == DRIVERS]
+    rows, sections = [], []
+    for entry in drivers:
+        functions = find_functions(entry.module)
+        summary = (entry.module.__doc__ or "").strip().splitlines()[0]
+        sections.append(
+            f"## `{entry.name}` {{ #{entry.name} }}\n\n{summary}\n"
+            f"See [`{entry.module.__name__}`](api/{entry.name}.md).\n\n"
+            + "".join(
+                _api_block(f"{entry.module.__name__}.{name}", 3)
+                for name, _ in functions
+            )
+        )
+        for name, func in functions:
+            inputs = ", ".join(f"`{i}`" for i in _data_inputs(func))
+            rows.append(
+                (
+                    f"[`{name.partition('__')[0]}`](#{entry.module.__name__}.{name})",
+                    f"[`{entry.name}`](#{entry.name})",
+                    inputs,
+                    _selected_by(entry.name, name),
+                )
+            )
+    table = _table(("Produces", "Section", "From", "Selected by"), rows)
+    return table + "\n" + "\n".join(sections)
+
+
 def _table(header: tuple[str, ...], rows: list[tuple[str, ...]]) -> str:
     lines = [
         "| " + " | ".join(header) + " |",
@@ -553,6 +633,8 @@ def main() -> None:
     (args.output / "models.md").write_text(models_table(modules, found))
     (args.output / "variables.md").write_text(variables_table(modules, found))
     (args.output / "couplings.md").write_text(couplings_table(modules, found))
+    (args.output / "coupling_nodes.md").write_text(coupling_nodes())
+    (args.output / "drivers.md").write_text(drivers_page(modules))
     models = [entry for entry in modules if entry.kind == MODELS]
     for directory in ("reference", "guides"):
         (args.output / directory).mkdir(exist_ok=True)

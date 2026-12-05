@@ -11,7 +11,8 @@ A coupling that only a non-default setting brings into play is drawn by giving
 its pair those settings in `SETTINGS`.
 
 Run through ``just graph-couplings``, which writes one snippet,
-``docs_tools/_generated/coupling_graphs.md``, for ``couplings.md`` to include.
+``docs_tools/_generated/coupling_graphs.md``, for
+``guides/combining-models.md`` to include.
 It is not committed. Needs the Graphviz ``dot`` binary.
 """
 

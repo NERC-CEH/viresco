@@ -35,7 +35,7 @@ Calibrating one against an observation that also drives the pipeline is not an i
 
 ## How the models connect { #connections }
 
-[Couplings](couplings.md#connections) draws the path between each pair of models where one feeds the other.
+[Combining models](../guides/combining-models.md#connections) draws the path between each pair of models where one feeds the other.
 The [variable catalogue](variables.md) gives the modules that produce and consume each variable, drivers included.
 
 ## Node names { #node-names }
