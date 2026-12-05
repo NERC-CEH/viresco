@@ -75,12 +75,15 @@ export recipe:
     "docs/recipes/{{recipe}}.md" --keep-html --overflow scroll
 
 # Export the two quickstart guides, notebooks in recipes/quickstart/ published
-# under guides/.
+# under guides/. marimo-md-export writes the front matter, with no icon, so one
+# is inserted on its second line, after the opening `---`.
 export-quickstart:
   marimo-md-export recipes/quickstart/demo.py docs/guides/quickstart.md \
     --keep-html --overflow scroll
+  sed -i '2i icon: lucide/square-terminal' docs/guides/quickstart.md
   marimo-md-export recipes/quickstart/python.py docs/guides/quickstart-python.md \
     --keep-html --overflow scroll
+  sed -i '2i icon: lucide/code' docs/guides/quickstart-python.md
 
 # Export the quickstart and every documented recipe notebook.
 export-all: export-quickstart

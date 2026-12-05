@@ -18,6 +18,7 @@ nav = [
       "guides/quickstart.md",
       "guides/quickstart-python.md",
       "guides/own-data.md",
+      "guides/own-models.md",
       "guides/combining-models.md",
   ]},
   { "Recipes" = [

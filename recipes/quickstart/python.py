@@ -54,7 +54,7 @@ def _():
 @app.cell(hide_code=True)
 def _(config_path, mo):
     mo.md(f"""
-    ## Step 1: The config
+    ## The config
 
     The command-line guide's `config.toml`: SPLASH, reading `inputs.nc` and writing soil moisture.
 
@@ -68,7 +68,7 @@ def _(config_path, mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Step 2: Check the pipeline
+    ## Check the pipeline
 
     - `catena.dry_run` makes the same checks as `catena run --dry-run`, without running the model.
     - It returns a report with one entry per stage, rather than printing.
@@ -93,7 +93,7 @@ def _(catena, config_path, mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Step 3: Draw the pipeline
+    ## Draw the pipeline
 
     `catena.build_graph` returns the drawing `catena graph` writes; a notebook displays it as it is.
     """)
@@ -109,7 +109,7 @@ def _(catena, config_path):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Step 4: Run the pipeline
+    ## Run the pipeline
 
     - `catena.run` writes `outputs/daily.nc`, as `catena run` does.
     - It also returns a `RunReport`: `report.outputs` holds one Dataset per output section, here `outputs`, so the results are already in memory.
@@ -138,7 +138,7 @@ def _(plt, report):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Step 5: Run it again with different values
+    ## Run it again with different values
 
     <!-- stub: why you'd want this: sweeps, sensitivity, calibration. -->
 

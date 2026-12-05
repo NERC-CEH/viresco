@@ -44,7 +44,7 @@ For anything a rename can't fix: unit changes, gap filling, a derived variable.
 - Declare units with `Unit` annotations; catena checks them before anything runs.
 - Load the file with a section of any name: `_import_path = "nodes.py"`.
 - [`recipes/my_first_pipeline/nodes.py`](https://github.com/SatTerC/viresco/blob/main/recipes/my_first_pipeline/nodes.py) is a short example.
-- catena's [Bring your own module](https://nerc-ceh.github.io/catena/guides/nodes/bring-your-own-module.html) covers the rest.
+- [Bringing your own models](own-models.md) covers modules, settings and units in more detail.
 
 ## Grids and sites
 

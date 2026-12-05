@@ -106,7 +106,7 @@ def _(Path, mo, os, shlex, shutil, subprocess, sys):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ### Step 1: Generate a config
+    ## Generate a config
 
     `catena init` writes a config for the models you choose; `-m splash` chooses SPLASH (omit it to be asked).
     """)
@@ -145,10 +145,10 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ### Step 2: Edit the config
+    ## Edit the config
 
     - Under `[outputs]`, keep only `"soil_moisture"` in `vars`, and set `path = "outputs/daily.nc"`.
-    - Leave the input path, `inputs.nc`: Step 3 downloads it.
+    - Leave the input path, `inputs.nc`: the next step downloads it.
     - The notebook makes the edit for you; the file is now:
     """)
     return
@@ -167,7 +167,7 @@ def _(catena, config_path, show_toml, tomllib):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ### Step 3: Download the input data
+    ## Download the input data
 
     - Two years of synthetic daily data for one cell, with every variable SPLASH reads, in the units it declares.
     - Saved as `inputs.nc`, the path the config already gives.
@@ -193,7 +193,7 @@ def _(mo, shutil, trimmed, workdir):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ### Step 4: Check the pipeline
+    ## Check the pipeline
 
     A dry run checks the config, the inputs, every node's inputs, the units and the outputs, without running the model.
     Run it whenever you change the config.
@@ -212,7 +212,7 @@ def _(data_gen, sh):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ### Step 5: Draw the pipeline
+    ## Draw the pipeline
 
     - `catena graph` draws the pipeline's graph; it needs [Graphviz](https://graphviz.org/download/).
     - `--png` writes `pipeline.png`, beside its source, `pipeline.dot`.
@@ -242,7 +242,7 @@ def _(mo):
     - Right: everything SPLASH computes; the output the config asks for, `soil_moisture`, is outlined.
     - Each node shows its unit: what the dry run checked.
 
-    ### Step 6: Run the pipeline
+    ## Run the pipeline
 
     - `catena run` writes soil moisture to `outputs/daily.nc`, an ordinary netCDF file.
     - The file's attributes hold the config that made it, and its hash.
