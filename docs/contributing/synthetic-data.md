@@ -32,7 +32,7 @@ generate_synthetic_data(load_config("config.toml"), grid=(4, 4), n_days=730)
 ```
 
 - `generate_config` adds the `[couplings]` keys and `[[resample]]` entries between the models, which `catena init` leaves out.
-- `generate_synthetic_data` works on any config that lists its input variables, including one from `catena init`, as the [Quickstart](../guides/quickstart.md) does.
+- `generate_synthetic_data` works on any config that lists its input variables, including one from `catena init`; `recipes/quickstart/make_data.py` made the quickstart's data this way.
 - Each variable draws from its own random stream, so its values don't depend on what else the config asks for.
 - SPLASH needs at least a full calendar year; use two.
 

@@ -84,7 +84,10 @@ def _script_metadata(notebook: Path) -> dict:
     return tomllib.loads("\n".join(lines))
 
 
-@pytest.mark.parametrize("notebook", sorted(RECIPES.glob("*/demo.py")), ids=str)
+NOTEBOOKS = sorted([*RECIPES.glob("*/demo.py"), RECIPES / "quickstart" / "python.py"])
+
+
+@pytest.mark.parametrize("notebook", NOTEBOOKS, ids=str)
 def test_notebook_runs_on_the_catena_the_package_pins(notebook):
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text())
     pinned = pyproject["tool"]["uv"]["sources"]["ukceh-catena"]

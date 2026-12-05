@@ -43,8 +43,6 @@ def _(mo):
     git clone https://github.com/SatTerC/viresco.git
     marimo edit --sandbox viresco/recipes/my_first_pipeline/demo.py
     ```
-
-    Each step is also one terminal command, run from the recipe directory; the boxes say which.
     """)
     return
 
@@ -155,14 +153,10 @@ def _(mo, recipe_dir):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Step 4: Build the pipeline
+    ## Step 4: Run it
 
-    - The pipeline is a graph: inputs, the functions in `nodes.py`, and SPLASH.
-    - Each node shows its unit; the outputs the config asks for are highlighted.
-
-    /// tip | From a terminal
-    `catena graph --png config.toml` writes `pipeline.png` and `pipeline.dot`; it needs [Graphviz](https://graphviz.org/download/).
-    ///
+    - The graph shows where the functions in `nodes.py` sit: between the COSMOS-UK inputs and SPLASH.
+    - Checking and running are as in the [quickstarts](../guides/quickstart.md); [Quickstart: Python](../guides/quickstart-python.md) explains what `catena.run` returns.
     """)
     return
 
@@ -170,49 +164,6 @@ def _(mo):
 @app.cell
 def _(catena, config_path):
     catena.build_graph(config_path)
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## Step 5: Check the pipeline
-
-    A dry run checks the config, inputs, wiring, units and outputs without running a model.
-
-    /// tip | From a terminal
-    `catena run --dry-run config.toml`
-    ///
-    """)
-    return
-
-
-@app.cell
-def _(catena, config_path, mo):
-    dry = catena.dry_run(config_path)
-
-    mo.md(
-        "| Stage | Status | Detail |\n|---|---|---|\n"
-        + "\n".join(
-            f"| `{stage.name}` | {stage.status} | {stage.detail} |"
-            for stage in dry.stages
-        )
-    )
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## Step 6: Run the pipeline
-
-    - `catena.run` loads, builds, computes what `[outputs.daily]` names, and writes it.
-    - It returns a `RunReport`: `report.outputs` holds one Dataset per output section; `report.written` says where each file went.
-
-    /// tip | From a terminal
-    `catena run config.toml` writes the same `results/daily.nc`.
-    ///
-    """)
     return
 
 
@@ -227,7 +178,7 @@ def _(catena, config_path):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Step 7: Compare with the measurements
+    ## Step 5: Compare with the measurements
 
     - SPLASH's soil moisture is a bucket depth in mm; the COSMOS probe measures volumetric water content of the top few tens of cm, in %.
     - So compare shapes, on separate axes: when the soil wets up and dries out.

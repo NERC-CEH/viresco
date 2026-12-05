@@ -651,21 +651,25 @@ def _notebook_title(path: Path) -> str:
 def guides(models: list[str]) -> dict[str, list[tuple[str, str]]]:
     """For each model, the documented guides that run it, as (title, link).
 
-    Links are relative to ``docs/models/``. A recipe runs the models its
-    ``config.toml`` has sections for; the quickstart, which has no committed
-    config, runs the models its notebook passes to ``catena init -m``.
+    Links are relative to ``docs/models/``. A guide or recipe runs the models
+    its ``config.toml`` has sections for.
     """
     found: dict[str, list[tuple[str, str]]] = {model: [] for model in models}
-    quickstart = RECIPES / "quickstart" / "demo.py"
-    used = set(re.findall(r"catena init(?: -m \w+)*? -m (\w+)", quickstart.read_text()))
-    for model in sorted(used & set(models)):
-        found[model].append((_notebook_title(quickstart), "../guides/quickstart.md"))
-    for recipe in _documented_recipes():
-        sections = tomllib.loads((RECIPES / recipe / "config.toml").read_text())
-        title = _notebook_title(RECIPES / recipe / "demo.py")
+    documents = [
+        (RECIPES / "quickstart" / notebook, f"../guides/{page}.md")
+        for notebook, page in (
+            ("demo.py", "quickstart"),
+            ("python.py", "quickstart-python"),
+        )
+    ] + [
+        (RECIPES / recipe / "demo.py", f"../recipes/{recipe}.md")
+        for recipe in _documented_recipes()
+    ]
+    for notebook, link in documents:
+        sections = tomllib.loads((notebook.parent / "config.toml").read_text())
         for model in models:
             if model in sections:
-                found[model].append((title, f"../recipes/{recipe}.md"))
+                found[model].append((_notebook_title(notebook), link))
     return found
 
 

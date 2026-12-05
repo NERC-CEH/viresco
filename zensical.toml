@@ -16,6 +16,7 @@ nav = [
   { "Home" = "index.md" },
   { "Guides" = [
       "guides/quickstart.md",
+      "guides/quickstart-python.md",
       "guides/own-data.md",
       "guides/combining-models.md",
   ]},

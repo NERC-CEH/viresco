@@ -1,0 +1,22 @@
+[splash]
+sunshine_fraction_method = "input"
+soil_moisture_init_method = "equilibrate"
+soil_moisture_init_max_iter = 10
+soil_moisture_init_max_diff = 1.0
+
+[inputs]
+path = "inputs.nc"
+vars = [
+    "elevation",
+    "latitude",
+    "max_soil_moisture",
+    "precipitation",
+    "sunshine_fraction",
+    "temperature",
+]
+
+[outputs]
+path = "outputs/daily.nc"
+vars = [
+    "soil_moisture",
+]

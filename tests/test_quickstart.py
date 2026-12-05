@@ -3,8 +3,8 @@
 `generate_config` → `generate_synthetic_data` → `catena run` is the only path
 where the two generators are exercised against each other: the config generator
 decides what a model needs, and the data generator has to be able to fabricate
-it. `test_quickstart_notebook_runs` runs the quickstart guide,
-`recipes/quickstart/demo.py`, itself.
+it. The tests at the end run the two quickstart guides themselves,
+`recipes/quickstart/demo.py` and `python.py`.
 
 Nothing else covers that seam. `test_contracts.py` runs `recipes/config.toml`,
 which is hand-written — so it validates the models, not the generator. A gap in
@@ -164,20 +164,42 @@ class TestGeneratedConfigShape:
         assert entry["overwrite_units"] is True
 
 
-@pytest.mark.skipif(not shutil.which("dot"), reason="graphviz not installed")
-def test_quickstart_notebook_runs(tmp_path):
-    """The quickstart guide is a notebook that runs the CLI route, then Python.
+QUICKSTART = Path(__file__).parent.parent / "recipes" / "quickstart"
+
+
+def _run_notebook(name: str, directory: Path) -> None:
+    """Run a quickstart notebook as a script, from a copy of the recipe directory.
 
     `marimo-md-export` exits zero when a cell fails, so the docs build would
     publish a broken guide; run as a script, a marimo notebook exits non-zero.
-    The copy keeps the notebook's working directory out of the repository. The
-    notebook draws its graph with `catena graph --png`, which needs graphviz; CI
-    installs it, so the skip only applies to a local run without it.
+    The copy keeps what the notebook writes out of the repository.
     """
-    notebook = Path(__file__).parent.parent / "recipes" / "quickstart" / "demo.py"
-    shutil.copy(notebook, tmp_path / "demo.py")
+    for file in (name, "config.toml", "inputs.nc"):
+        shutil.copy(QUICKSTART / file, directory / file)
     result = subprocess.run(
-        [sys.executable, str(tmp_path / "demo.py")], capture_output=True, text=True
+        [sys.executable, str(directory / name)], capture_output=True, text=True
     )
     assert result.returncode == 0, result.stderr[-2000:]
-    assert (tmp_path / "my_pipeline" / "outputs" / "daily.nc").exists()
+
+
+@pytest.mark.skipif(not shutil.which("dot"), reason="graphviz not installed")
+def test_command_line_quickstart_writes_the_committed_config(tmp_path):
+    """The command-line guide runs `catena init` and edits the result in
+    `my_pipeline/`; the Python guide starts from the committed copy of that
+    config, so the two must agree. A change to what `catena init` writes fails
+    here: rerun the notebook and commit its `my_pipeline/config.toml`.
+
+    The notebook draws its graph with `catena graph --png`, which needs
+    graphviz; CI installs it, so the skip only applies to a local run without it.
+    """
+    _run_notebook("demo.py", tmp_path)
+    workdir = tmp_path / "my_pipeline"
+    assert (workdir / "outputs" / "daily.nc").exists()
+    assert (workdir / "config.toml").read_text() == (
+        QUICKSTART / "config.toml"
+    ).read_text()
+
+
+def test_python_quickstart_runs(tmp_path):
+    _run_notebook("python.py", tmp_path)
+    assert (tmp_path / "outputs" / "daily.nc").exists()
