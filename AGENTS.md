@@ -97,8 +97,12 @@ tag; `tests/test_recipes.py` checks they agree, so a catena bump updates both.
   `@config.when*` decorator names (`catena.scaffold.variant_inputs`). A variant
   that fails for a reason outside viresco goes in `KNOWN_FAILURES` there, with
   the reason.
-- `docs/contributing/models.md` is the contributor-facing account of the
-  conventions in this file; change it when they change.
+- `docs/contributing/models.md` is the contributor-facing checklist: the
+  decisions the tests cannot make, and pointers to example code and tests. It
+  summarises the conventions here rather than restating them; change it when a
+  convention it names changes. Dev setup lives in `CONTRIBUTING.md`, whose
+  `setup` snippet section `docs/contributing/setup.md` includes, so links in
+  that section must be absolute.
 - A model's required tests are the ones that run with nothing written: the
   declared contracts and the run alone on synthetic data, in
   `tests/test_model_conformance.py`. Plausibility of that run (#80) is not

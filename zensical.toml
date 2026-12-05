@@ -47,6 +47,7 @@ nav = [
       ]},
   ]},
   { "Contributing" = [
+      "contributing/setup.md",
       "contributing/models.md",
       { "Testing tools" = [
           "contributing/api/config_gen.md",
