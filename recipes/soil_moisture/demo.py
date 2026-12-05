@@ -58,20 +58,19 @@ def _(mo):
     mo.md(r"""
     # Calibrating SPLASH against COSMOS-UK soil moisture
 
-    This recipe calibrates the `max_soil_moisture` parameter of the SPLASH water-balance model against daily soil moisture from a [COSMOS-UK](https://cosmos.ceh.ac.uk) site,
-    first by minimising a misfit with scipy, then by sampling a posterior with the Metropolis-Hastings algorithm.
-    The site's own meteorology drives the model.
+    <!-- stub: what this recipe shows, and why calibrate max_soil_moisture. -->
 
-    The recipe is a directory, [`recipes/soil_moisture`](https://github.com/SatTerC/viresco/tree/main/recipes/soil_moisture):
+    - Calibrates SPLASH's `max_soil_moisture` against daily soil moisture at a [COSMOS-UK](https://cosmos.ceh.ac.uk) site, driven by the site's own meteorology.
+    - First by minimising a misfit with scipy, then by sampling a posterior with Metropolis-Hastings.
 
     | File | Contents |
     |---|---|
     | `config.toml` | The pipeline, from the COSMOS-UK file to SPLASH's soil moisture |
-    | `nodes.py` | The nodes that turn COSMOS-UK's measurements into SPLASH's forcing |
-    | `data/cosmos.nc` | Two years of daily data at Chimney Meadows, a lowland grassland site in Oxfordshire, taking in the dry summer of 2022, downloaded with [xharvest](https://nerc-ceh.github.io/xharvest/) |
+    | `nodes.py` | Nodes turning COSMOS-UK's measurements into SPLASH's forcing |
+    | `data/cosmos.nc` | Two years of daily data at Chimney Meadows, Oxfordshire (lowland grassland), including the dry summer of 2022 |
     | `demo.py` | This notebook |
 
-    To run it, download the directory, or clone the repository, and open the notebook with [marimo](https://marimo.io):
+    The recipe is [`recipes/soil_moisture`](https://github.com/SatTerC/viresco/tree/main/recipes/soil_moisture). To run it:
 
     ```sh
     git clone https://github.com/SatTerC/viresco.git
@@ -79,9 +78,7 @@ def _(mo):
     ```
 
     /// tip | From a terminal
-    These commands made `data/cosmos.nc`, with xharvest's command-line tool;
-    [My first pipeline](my_first_pipeline.md) says how to install it.
-    To try another site or period, change `CHIMN` and the dates in both commands; `fetch` names each file `<site>_1D_<start>_<end>.json`.
+    These made `data/cosmos.nc`; [My first pipeline](my_first_pipeline.md) says how to install xharvest.
 
     ```sh
     xharvest cosmos fetch CHIMN --start 2021-01-01 --end 2022-12-31 \
@@ -91,8 +88,7 @@ def _(mo):
     ```
     ///
 
-    The COSMOS-UK data is under the [Open Government Licence](http://www.nationalarchives.gov.uk/doc/open-government-licence);
-    the [xharvest docs](https://nerc-ceh.github.io/xharvest/providers/cosmos-uk/#citing-the-data) say how to cite it.
+    COSMOS-UK data is under the [Open Government Licence](http://www.nationalarchives.gov.uk/doc/open-government-licence); [xharvest's docs](https://nerc-ceh.github.io/xharvest/providers/cosmos-uk/#citing-the-data) say how to cite it.
     """)
     return
 
@@ -102,16 +98,12 @@ def _(config_path, mo):
     mo.md(f"""
     ## The pipeline
 
-    xharvest writes a netCDF file that catena reads as it is, on its own `time` and `site` dimensions,
-    since viresco's models take whatever dimension names the data has.
-
-    - `[inputs.cosmos]` keeps the file's variable names, with `suffix = ""`.
-    - `[inputs.site]` binds `latitude` and `elevation`, which are per-site coordinates of the file rather than variables; `vars` reads them just the same.
-    - `[soil_moisture_nodes]` imports `nodes.py`, below, and sets the value `max_soil_moisture` takes until the calibration overrides it.
-    - `[splash]` sets `sunshine_fraction_method = "shortwave"`, so SPLASH recovers the sunshine fraction it needs from measured shortwave radiation.
-    - `[cosmos]` has no `_import_path`: xharvest registers its nodes under that section name, so catena finds
-      [`cosmos_vwc_snow_masked`](https://nerc-ceh.github.io/xharvest/providers/cosmos-uk/#xharvest.cosmos.nodes.cosmos_vwc_snow_masked),
-      which drops the days when snow on the ground corrupts the COSMOS signal.
+    - The file has `time` and `site` dimensions; the models take whatever dimensions the data has.
+    - `[inputs.cosmos]`: the file's variable names, with `suffix = ""`.
+    - `[inputs.site]`: `latitude` and `elevation`, which are per-site coordinates in the file.
+    - `[soil_moisture_nodes]`: imports `nodes.py`, and sets `max_soil_moisture` until the calibration overrides it.
+    - `[splash]`: `sunshine_fraction_method = "shortwave"` recovers sunshine fraction from shortwave radiation.
+    - `[cosmos]`: no `_import_path`, since xharvest registers its nodes under that name. Its [`cosmos_vwc_snow_masked`](https://nerc-ceh.github.io/xharvest/providers/cosmos-uk/#xharvest.cosmos.nodes.cosmos_vwc_snow_masked) drops days when snow corrupts the COSMOS signal.
 
     ```toml
     {config_path.read_text()}
@@ -125,10 +117,8 @@ def _(mo, nodes_path):
     mo.md(rf"""
     ## The nodes
 
-    Each node turns one COSMOS-UK variable into a gap-free SPLASH input in the unit SPLASH declares.
-    COSMOS-UK does not measure sunshine fraction, so `shortwave_radiation` supplies the shortwave radiation SPLASH recovers it from;
-    the [SPLASH page](../models/splash.md) explains how.
-    Every unit the nodes declare is checked against the file and against SPLASH when the DAG is built, before anything runs.
+    - Each turns one COSMOS-UK variable into a gap-free SPLASH input, in SPLASH's unit.
+    - `shortwave_radiation` stands in for the sunshine fraction COSMOS-UK doesn't measure ([SPLASH](../models/splash.md#sunshine-fraction-from-measured-radiation)).
 
     ```python
     {nodes_path.read_text()}
@@ -202,8 +192,7 @@ def _(mo):
     mo.md(r"""
     ## Observations
 
-    The observations are COSMOS-UK's daily volumetric water content, with snow days masked out by xharvest's node.
-    Against them is SPLASH's soil moisture with the starting value of `max_soil_moisture`.
+    COSMOS-UK's daily volumetric water content, snow days masked, against SPLASH's soil moisture at the starting `max_soil_moisture`.
     """)
     return
 
@@ -241,9 +230,8 @@ def _(mo):
     mo.md(r"""
     ## Running the pipeline from Python
 
-    The calibration runs SPLASH hundreds of times with different values of `max_soil_moisture`.
-    It builds the pipeline's driver once, and passes each trial value as an override of the `max_soil_moisture` node,
-    so nothing upstream of SPLASH is computed again.
+    - The calibration runs SPLASH hundreds of times.
+    - It builds the driver once, and passes each trial value as an override of the `max_soil_moisture` node, so nothing upstream of SPLASH is recomputed.
     """)
     return
 
@@ -281,16 +269,11 @@ def _(mo):
     mo.md(r"""
     ## The objective function
 
-    SPLASH's soil moisture $W$ is the plant-available water in a bucket of capacity $W_m$ (`max_soil_moisture`), in millimetres.
-    A COSMOS probe sees the volumetric water content $\theta$ of the top 10-30 cm of soil,
-    which never drains to zero and whose sensing depth varies with wetness.
-    Rather than assume a depth and a residual water content, we let the data choose a linear map between the two,
-    $\theta \approx a + b\,W$,
-    fitting $a$ and $b$ by least squares for each trial value of $W_m$.
-    What is left to calibrate is the *shape* of the soil moisture curve,
-    which $W_m$ controls through when the bucket overflows and how fast it can supply evaporation.
-
-    The objective is the mean squared residual of that fit, over the days with an observation.
+    - SPLASH's $W$: plant-available water in a bucket of capacity $W_m$ (`max_soil_moisture`), in mm.
+    - A COSMOS probe's $\theta$: volumetric water content of the top 10–30 cm, which never drains to zero, over a depth that varies with wetness.
+    - Rather than assume a depth and residual content, fit $\theta \approx a + b\,W$ by least squares for each trial $W_m$.
+    - What remains to calibrate is the *shape* of the curve, which $W_m$ sets through when the bucket overflows and how fast it supplies evaporation.
+    - Objective: the mean squared residual of that fit, over days with an observation.
     """)
     return
 
@@ -419,20 +402,13 @@ def _(mo):
 
     ## Bayesian inference
 
-    A single point estimate says nothing about how well the data constrain $W_m$.
-    Here we use the Metropolis-Hastings algorithm to sample a *distribution* over plausible values.
+    <!-- stub: why a distribution rather than a point estimate. -->
 
-    The likelihood is Gaussian, with its standard deviation σ set to the root mean squared residual at the optimum,
-    and the prior is uniform over the bounds the optimiser searched.
-    With a uniform prior the posterior is proportional to the likelihood alone, p(θ|y) ∝ p(y|θ),
-    so the posterior mode coincides with the optimum.
-
-    The proposal step comes from the Laplace approximation: the curvature of the log posterior at the optimum,
-    by finite differences, gives the width of a Gaussian approximation to the posterior.
-
-    This treats every day's residual as independent.
-    Real residuals are strongly autocorrelated, since a wet spell the model misses stays missed for days,
-    so this posterior is narrower than the data justify.
+    - Metropolis-Hastings samples a distribution over $W_m$.
+    - Likelihood: Gaussian, σ = the RMS residual at the optimum.
+    - Prior: uniform over the optimiser's bounds, so p(θ|y) ∝ p(y|θ) and the posterior mode is the optimum.
+    - Proposal step: from the Laplace approximation, the curvature of the log posterior at the optimum by finite differences.
+    - Caveat: residuals are treated as independent, but they are strongly autocorrelated (a missed wet spell stays missed), so this posterior is narrower than the data justify.
     """)
     return
 

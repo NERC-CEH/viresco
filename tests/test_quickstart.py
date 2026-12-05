@@ -180,4 +180,4 @@ def test_quickstart_notebook_runs(tmp_path):
         [sys.executable, str(tmp_path / "demo.py")], capture_output=True, text=True
     )
     assert result.returncode == 0, result.stderr[-2000:]
-    assert (tmp_path / "my_pipeline" / "outputs" / "weekly.nc").exists()
+    assert (tmp_path / "my_pipeline" / "outputs" / "daily.nc").exists()
