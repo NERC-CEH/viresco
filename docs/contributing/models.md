@@ -61,7 +61,7 @@ Cutting a corner is fine: say so in the pull request and open an issue.
 | `test_registry.py` | Entry points, `__all__`, docs pages, nav |
 | `test_variables.py` | One unit and frequency per name |
 
-- Synthetic data comes from `viresco.testing.data_gen`. Add a `Var` row to `daily.py` or `static.py` only where structure matters (seasonality, derived variables, ordering such as Tmax > Tmin). See [Testing tools](api/data_gen/generate.md).
+- Synthetic data comes from `viresco.testing.data_gen`. Add a `Var` row to `daily.py` or `static.py` only where structure matters (seasonality, derived variables, ordering such as Tmax > Tmin). See [Synthetic data](synthetic-data.md).
 - The conformance run checks the model runs, not that its output is plausible: look at it once.
 
 **Recommended, and asked for in review:**

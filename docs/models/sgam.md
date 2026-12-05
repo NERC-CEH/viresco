@@ -127,7 +127,7 @@ Two of the `sgam` node's inputs are built here, not loaded:
 - `pft_params`: the PFT parameters above, from the `sgam` package, keyed on each cell's `plant_type`. Not config.
 - `disturbances`: daily severity from `gpp_obs`, `lai_obs` and `temperature`.
     - SGAM reads `disturbances_weekly`, the weekly *maximum*: a mean dilutes a short event and SGAM under-responds.
-    - Make it with its own `[[resample]]`, `aggfunc = "max"`, as [`testing.aggregations`](../contributing/api/aggregations.md) lists.
+    - Make it with its own `[[resample]]`, `aggfunc = "max"`.
 
 ## Reference
 

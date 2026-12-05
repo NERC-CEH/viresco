@@ -15,7 +15,6 @@ copyright = "Copyright &copy; 2026 The authors"
 nav = [
   { "Home" = "index.md" },
   { "Guides" = [
-      "guides/installation.md",
       "guides/quickstart.md",
       "guides/own-data.md",
       "guides/combining-models.md",
@@ -37,16 +36,7 @@ nav = [
   { "Contributing" = [
       "contributing/setup.md",
       "contributing/models.md",
-      { "Testing tools" = [
-          "contributing/api/config_gen.md",
-          "contributing/api/aggregations.md",
-          "contributing/api/data_gen/generate.md",
-          "contributing/api/data_gen/spec.md",
-          "contributing/api/data_gen/daily.md",
-          "contributing/api/data_gen/static.md",
-          "contributing/api/data_gen/fallback.md",
-          "contributing/api/temporal.md",
-      ]},
+      "contributing/synthetic-data.md",
       { "Design decisions" = [
           "adr/0001-node-names-and-module-frequency.md",
           "adr/0002-driven-pipelines.md",

@@ -84,7 +84,7 @@ tag; `tests/test_recipes.py` checks they agree, so a catena bump updates both.
   models that connect, in the config `config_gen` writes for the two; a
   coupling only a non-default setting selects gets that setting from `SETTINGS`
   in `scripts/render_coupling_graphs.py`. Likewise `just catalogue` (`scripts/render_catalogue.py`) writes the
-  models overview table, the variable catalogue, the couplings table and API entries, the drivers page, each model page's Reference section
+  models overview table, the variable catalogue, the couplings table and API entries, the drivers page, the table of synthetic variables, each model page's Reference section
   (`reference/<model>.md`, ending with each node's API entry, which the DAG links to) and its links to guides (`guides/<model>.md`) into
   `docs_tools/_generated/`, which the pages
   include as snippets; edit the script, not the pages, to change them.

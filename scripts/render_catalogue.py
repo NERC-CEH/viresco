@@ -15,7 +15,9 @@ The snippets, each read from the code so that it cannot drift from it:
   intermediate nodes, each with the unit and frequency it declares and the
   docstring that describes it;
 - ``guides/<model>.md``: links to the documented recipes and guides that run
-  the model, empty where there are none.
+  the model, empty where there are none;
+- ``synthetic.md``: every variable with a row in the synthetic data tables,
+  with its units and the first sentence of its docstring.
 
 Run through ``just catalogue``, which ``just docs`` runs first. Nothing here is
 committed: the pages include the snippets with ``pymdownx.snippets``.
@@ -427,6 +429,32 @@ def drivers_page(modules: list[Module]) -> str:
     return table + "\n" + "\n".join(sections)
 
 
+def _first_sentence(text: str) -> str:
+    sentence = _one_line(text).split(". ")[0]
+    return sentence if sentence.endswith(".") else sentence + "."
+
+
+def synthetic_table() -> str:
+    """The variables `viresco.testing.data_gen` has a table row for."""
+    from viresco.testing.data_gen.daily import DAILY_VARS
+    from viresco.testing.data_gen.static import STATIC_VARS
+
+    rows = []
+    for kind, table in (("daily", DAILY_VARS), ("static", STATIC_VARS)):
+        module = _griffe_module(f"viresco.testing.data_gen.{kind}")
+        for name, var in sorted(table.items()):
+            docstring = module[name].docstring
+            rows.append(
+                (
+                    f"`{name}`",
+                    f"`{var.units}`",
+                    kind,
+                    _first_sentence(docstring.value) if docstring else "",
+                )
+            )
+    return _table(("Variable", "Units", "Kind", "Generated as"), rows)
+
+
 def _table(header: tuple[str, ...], rows: list[tuple[str, ...]]) -> str:
     lines = [
         "| " + " | ".join(header) + " |",
@@ -654,6 +682,7 @@ def main() -> None:
     (args.output / "couplings.md").write_text(couplings_table(modules, found))
     (args.output / "coupling_nodes.md").write_text(coupling_nodes())
     (args.output / "drivers.md").write_text(drivers_page(modules))
+    (args.output / "synthetic.md").write_text(synthetic_table())
     models = [entry for entry in modules if entry.kind == MODELS]
     for directory in ("reference", "guides"):
         (args.output / directory).mkdir(exist_ok=True)

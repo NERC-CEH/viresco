@@ -35,7 +35,7 @@ def _(mo):
     marimo edit --sandbox viresco/recipes/quickstart/demo.py
     ```
 
-    - `--sandbox` installs everything it needs, viresco included; otherwise follow [Installation](installation.md) first.
+    - `--sandbox` installs everything it needs, viresco included; otherwise [install viresco](../index.md#installation) first.
     """)
     return
 
