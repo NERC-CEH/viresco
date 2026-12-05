@@ -85,13 +85,13 @@ tag; `tests/test_recipes.py` checks they agree, so a catena bump updates both.
   coupling only a non-default setting selects gets that setting from `SETTINGS`
   in `scripts/render_coupling_graphs.py`. Likewise `just catalogue` (`scripts/render_catalogue.py`) writes the
   models overview table, the variable catalogue, the couplings table and API entries, the drivers page, each model page's Reference section
-  (`reference/<model>.md`) and its links to guides (`guides/<model>.md`) into
+  (`reference/<model>.md`, ending with each node's API entry, which the DAG links to) and its links to guides (`guides/<model>.md`) into
   `docs_tools/_generated/`, which the pages
   include as snippets; edit the script, not the pages, to change them.
 - The `catena.modules` entry points in `pyproject.toml` are the one list of
   model, driver and coupling modules, read through `viresco.registry`; run `uv sync` after
   adding one. `tests/test_registry.py` checks the `__all__` lists, docs pages,
-  API pages (`docs/models/api/<name>.md`) and nav against it, and `tests/test_model_conformance.py` checks every registered
+  model pages and nav against it, and `tests/test_model_conformance.py` checks every registered
   module's signatures and docstrings, and runs each model alone on synthetic data
   with contracts enforced, once with the defaults and once for every value a
   `@config.when*` decorator names (`catena.scaffold.variant_inputs`). A variant

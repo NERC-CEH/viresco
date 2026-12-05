@@ -350,8 +350,19 @@ _NODE_OPTIONS = (
 )
 
 
-def _api_block(identifier: str, level: int) -> str:
-    return f"::: {identifier}\n{_NODE_OPTIONS.format(level=level)}\n"
+#: Added for a model's nodes, whose parameters and settings the Reference
+#: tables above them already list.
+_NO_PARAMETERS = (
+    "      show_docstring_parameters: false\n"
+    "      show_docstring_other_parameters: false\n"
+)
+
+
+def _api_block(identifier: str, level: int, *, parameters: bool = True) -> str:
+    options = _NODE_OPTIONS.format(level=level)
+    if not parameters:
+        options += _NO_PARAMETERS
+    return f"::: {identifier}\n{options}\n"
 
 
 def coupling_nodes() -> str:
@@ -396,8 +407,7 @@ def drivers_page(modules: list[Module]) -> str:
         functions = find_functions(entry.module)
         summary = (entry.module.__doc__ or "").strip().splitlines()[0]
         sections.append(
-            f"## `{entry.name}` {{ #{entry.name} }}\n\n{summary}\n"
-            f"See [`{entry.module.__name__}`](api/{entry.name}.md).\n\n"
+            f"## `{entry.name}` {{ #{entry.name} }}\n\n{summary}\n\n"
             + "".join(
                 _api_block(f"{entry.module.__name__}.{name}", 3)
                 for name, _ in functions
@@ -559,7 +569,7 @@ def reference(entry: Module) -> str:
         (output_rows if name in outputs else intermediate_rows).append(row)
 
     header = ("Unit", "Frequency")
-    parts = [f"Python API: [`{entry.module.__name__}`](api/{entry.name}.md)\n"]
+    parts = []
     if rows := _settings_rows(entry.module):
         parts += [
             f"### Settings: `[{entry.name}]`\n",
@@ -583,6 +593,15 @@ def reference(entry: Module) -> str:
             "below lists those a run with another setting also needs.\n",
             *variants,
         ]
+    parts += [
+        "### API\n",
+        "Each node's signature and docstring; its parameters and settings are "
+        "in the tables above.\n",
+        *(
+            _api_block(f"{entry.module.__name__}.{name}", 4, parameters=False)
+            for name, _ in find_functions(entry.module)
+        ),
+    ]
     return "\n".join(parts)
 
 

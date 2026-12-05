@@ -78,14 +78,6 @@ def test_section_name_is_the_module_name(package, name):
     assert registered(package)[name] == f"{package}.{name}"
 
 
-@pytest.mark.parametrize(("package", "name"), _cases())
-def test_module_has_a_reference_page_in_the_nav(package, name):
-    page = f"models/api/{name}.md"
-    assert (DOCS / page).is_file(), f"docs/{page} is missing"
-    assert f"::: {package}.{name}" in (DOCS / page).read_text()
-    assert page in _nav_pages(), f"{page} is not in the zensical.toml nav"
-
-
 @pytest.mark.parametrize(
     ("package", "name"), [case for case in _cases() if PAGES[case[0]] is not None]
 )
@@ -93,6 +85,11 @@ def test_module_has_a_docs_page_in_the_nav(package, name):
     page = PAGES[package].format(name=name)
     assert (DOCS / page).is_file(), f"docs/{page} is missing"
     assert page in _nav_pages(), f"{page} is not in the zensical.toml nav"
+    snippet = f'--8<-- "docs_tools/_generated/reference/{name}.md"'
+    assert snippet in (DOCS / page).read_text(), (
+        f"docs/{page} does not include its generated Reference, which holds the "
+        "API entries the DAG links to"
+    )
 
 
 def _models_nav() -> list:
@@ -118,8 +115,8 @@ def test_model_declares_a_domain_and_sits_under_it_in_the_nav(name, module):
     )
 
 
-def test_couplings_have_their_pages():
-    for page in ("models/couplings.md", "models/api/couplings.md"):
-        assert (DOCS / page).is_file(), f"docs/{page} is missing"
-        assert page in _nav_pages(), f"{page} is not in the zensical.toml nav"
+def test_couplings_have_their_page():
+    page = "models/couplings.md"
+    assert (DOCS / page).is_file(), f"docs/{page} is missing"
+    assert page in _nav_pages(), f"{page} is not in the zensical.toml nav"
     assert registered(COUPLINGS) == {"couplings": COUPLINGS}
