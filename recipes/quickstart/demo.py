@@ -164,7 +164,7 @@ def _(mo):
 
     Each variable listed becomes a node of the pipeline of the same name, so `temperature` is read into the node `temperature`, which is what SPLASH's input is called.
     The paths are placeholders, to be pointed at your own files; they are relative to the config file.
-    catena's [configuration reference](https://github.com/NERC-CEH/catena/blob/main/docs/reference/configuration.md) describes every section.
+    catena's [configuration reference](https://nerc-ceh.github.io/catena/reference/configuration.html) describes every section.
     """)
     return
 
@@ -453,7 +453,7 @@ def _(mo):
     - To run on your own data, point each input `path` at your files, splitting `[inputs]` into one labelled section per file where they differ. Every variable needs a `units` attribute, which catena checks against the unit each model declares; the [model pages](../models/index.md) list them.
     - [My first pipeline](../recipes/my_first_pipeline.md) runs SPLASH on real data from a COSMOS-UK site, preparing the data with functions of your own.
     - Read about the [built-in models](../models/index.md) and how to combine them.
-    - catena's [contracts](https://github.com/NERC-CEH/catena/blob/main/docs/concepts/contracts.md) page says what the checks can and cannot catch, and its [scale-up guide](https://github.com/NERC-CEH/catena/blob/main/docs/guides/run/scale-up.md) covers caching, blocking and parallel runs.
+    - catena's [contracts](https://nerc-ceh.github.io/catena/concepts/contracts.html) page says what the checks can and cannot catch, and its [scale-up guide](https://nerc-ceh.github.io/catena/guides/run/scale-up.html) covers caching, blocking and parallel runs.
     """)
     return
 

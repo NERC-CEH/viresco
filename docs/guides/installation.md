@@ -15,11 +15,11 @@ Viresco is not on PyPI, so install it from GitHub.
 ## Install into an existing project
 
 ```sh
-uv add git+https://github.com/NERC-CEH/viresco
+uv add git+https://github.com/SatTerC/viresco
 ```
 
 This installs the latest `main`.
-To install a specific release, append its tag to the URL, e.g. `git+https://github.com/NERC-CEH/viresco@v0.8.0`.
+To install a specific release, append its tag to the URL, e.g. `git+https://github.com/SatTerC/viresco@v0.8.0`.
 
 It installs the `viresco` package and the `viresco` CLI command into your environment, along with everything needed to run the built-in models.
 That is [catena][catena], which provides the config parser, the DAG, contract validation, I/O and the `run`, `graph` and `subset` commands, plus its visualisation support, and the model libraries `pyrealm`, `rothc-py` and `sgam`.
@@ -30,7 +30,7 @@ Viresco is pre-alpha and used by a handful of people, so a single install that a
 ## Install for development
 
 ```sh
-git clone https://github.com/NERC-CEH/viresco.git
+git clone https://github.com/SatTerC/viresco.git
 cd viresco
 uv sync
 source .venv/bin/activate

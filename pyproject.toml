@@ -43,9 +43,9 @@ radiation = "viresco.drivers.radiation"
 couplings = "viresco.couplings"
 
 [project.urls]
-Homepage = "https://nerc-ceh.github.io/viresco"
-Repository = "https://github.com/NERC-CEH/viresco"
-Documentation = "https://nerc-ceh.github.io/viresco"
+Homepage = "https://satterc.github.io/viresco"
+Repository = "https://github.com/SatTerC/viresco"
+Documentation = "https://satterc.github.io/viresco"
 
 [dependency-groups]
 dev = [

@@ -5,14 +5,14 @@ Composable models of the terrestrial carbon and water cycles, for [catena](https
 > [!WARNING]
 > **Alpha status.** `viresco` is an early-stage project under active development. Things will change without warning.
 
-Usage instructions are in the [documentation](https://nerc-ceh.github.io/viresco).
+Usage instructions are in the [documentation](https://satterc.github.io/viresco).
 
 ## Installation
 
 Viresco is not on PyPI, so install it from GitHub.
 
 ```sh
-uv add git+https://github.com/NERC-CEH/viresco
+uv add git+https://github.com/SatTerC/viresco
 ```
 
 Append a tag such as `@v0.8.0` to the URL to install a specific release rather than the latest `main`.
@@ -31,7 +31,7 @@ This project uses [uv](https://docs.astral.sh/uv/) for dependency management and
 1. **Clone the repository:**
 
 ```bash
-git clone https://github.com/NERC-CEH/viresco.git
+git clone https://github.com/SatTerC/viresco.git
 cd viresco
 ```
 

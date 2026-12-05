@@ -37,7 +37,7 @@ Viresco builds on the following excellent libraries:
 
 - [catena][catena] — the pipeline framework. An opinionated integration of [Hamilton][hamilton] and [xarray][xarray].
 - [pyrealm][pyrealm] — the SPLASH and P-model implementations.
-- [RothC-Py](https://github.com/Rothamsted-Models/RothC_Py) — the Rothamsted carbon model.
+- [RothC-Py](https://github.com/SatTerC/RothC_Py) — our fork of the Rothamsted carbon model.
 - [Typer](https://typer.tiangolo.com/) — the CLI.
 
 ## Roadmap
@@ -58,6 +58,6 @@ This work has been supported by:
 
 [pyrealm]: https://github.com/ImperialCollegeLondon/pyrealm
 [catena]: https://github.com/NERC-CEH/catena
-[catena-docs]: https://github.com/NERC-CEH/catena/tree/main/docs
+[catena-docs]: https://nerc-ceh.github.io/catena/
 [hamilton]: https://github.com/dagworks-inc/hamilton
 [xarray]: https://docs.xarray.dev/
