@@ -63,7 +63,7 @@ A model module runs at one frequency, or is static: SPLASH, the P-model and ACM 
 A model-internal node at another frequency stays in the model's module; SGAM's daily `disturbances` is the one example, and it is listed in `OFF_FREQUENCY` in `tests/test_module_frequency.py`.
 
 Node names carry the frequency as a suffix: bare for daily and static, `_weekly`, `_monthly`.
-See [Node names](../models/index.md#node-names).
+See [Node names](../models/index.md#naming).
 A name has one unit and one frequency across every module, and `tests/test_variables.py` fails on a second.
 
 ### Does it carry state?
