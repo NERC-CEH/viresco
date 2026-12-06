@@ -1010,17 +1010,18 @@ wheels = [
 
 [[package]]
 name = "marimo-md-export"
-version = "0.10.1"
+version = "0.11.0rc2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beautifulsoup4" },
     { name = "lxml" },
     { name = "marimo" },
+    { name = "pyyaml" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/64/e9/4a27d2a7cf0833806d8691ab0031b2eebcf8d466a4d9d8440ef477662c19/marimo_md_export-0.10.1.tar.gz", hash = "sha256:db7ae65a2cad84581fde2b573eaff799289e57dcab009b57a8ea0b0908a8cc2e", size = 18586, upload-time = "2026-09-20T13:35:20.225Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/13/f3/d41c338ef7fba690f98edf92b3833d120964fd2f2180f647dbc5d3a20a7e/marimo_md_export-0.11.0rc2.tar.gz", hash = "sha256:1caee48912a8d7515b0c19d500729325392c3f4bb8f0f7d9fd57ca05d49d05c0", size = 21653, upload-time = "2026-12-06T15:56:02.481Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/20/b0/5bb6a9a85dbe36b3e625ec01e8a3b4b9b9b8c8858277065fba88f414f264/marimo_md_export-0.10.1-py3-none-any.whl", hash = "sha256:dc2f9a352e34d3a13f2738a122e836f208b2aa50f9b9e83a94a61dd8070ff12b", size = 22765, upload-time = "2026-09-20T13:35:19.09Z" },
+    { url = "https://files.pythonhosted.org/packages/bf/51/8b972912c5251b23750d708590d6cb080981eda7d29a215333818b4a73d6/marimo_md_export-0.11.0rc2-py3-none-any.whl", hash = "sha256:990842205aefe5a4d2046f74f7cea0a6b928f3192191ed82ad471bb31217b923", size = 25054, upload-time = "2026-12-06T15:56:01.702Z" },
 ]
 
 [[package]]
@@ -2539,7 +2540,7 @@ dev = [
     { name = "coverage", specifier = ">=7.13.5" },
     { name = "dotdoc", extras = ["hamilton"], specifier = ">=0.1.0" },
     { name = "marimo", specifier = ">=0.23.0" },
-    { name = "marimo-md-export", specifier = ">=0.5.2" },
+    { name = "marimo-md-export", specifier = ">=0.11.0rc2" },
     { name = "matplotlib", specifier = ">=3.10.8" },
     { name = "mkdocstrings-python", specifier = ">=2.0.3" },
     { name = "pre-commit", specifier = ">=4.5.1" },
@@ -2554,7 +2555,7 @@ dev = [
 docs = [
     { name = "dotdoc", extras = ["hamilton"], specifier = ">=0.1.0" },
     { name = "marimo", specifier = ">=0.23.0" },
-    { name = "marimo-md-export", specifier = ">=0.5.2" },
+    { name = "marimo-md-export", specifier = ">=0.11.0rc2" },
     { name = "matplotlib", specifier = ">=3.10.8" },
     { name = "mkdocstrings-python", specifier = ">=2.0.3" },
     { name = "xharvest", extras = ["cosmos"], git = "https://github.com/NERC-CEH/xharvest?branch=main" },

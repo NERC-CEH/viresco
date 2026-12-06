@@ -16,6 +16,9 @@
 # ukceh-viresco = { path = "../.." }
 # ukceh-catena = { git = "https://github.com/NERC-CEH/catena", tag = "v0.5.0rc1" }
 # xharvest = { git = "https://github.com/NERC-CEH/xharvest", branch = "main" }
+#
+# [tool.marimo-md-export]
+# output = "docs/recipes/soil_moisture.md"
 # ///
 
 import marimo

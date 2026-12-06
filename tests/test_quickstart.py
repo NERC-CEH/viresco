@@ -170,9 +170,9 @@ QUICKSTART = Path(__file__).parent.parent / "recipes" / "quickstart"
 def _run_notebook(name: str, directory: Path) -> None:
     """Run a quickstart notebook as a script, from a copy of the recipe directory.
 
-    `marimo-md-export` exits zero when a cell fails, so the docs build would
-    publish a broken guide; run as a script, a marimo notebook exits non-zero.
-    The copy keeps what the notebook writes out of the repository.
+    Run as a script, a marimo notebook exits non-zero when a cell fails; the
+    export fails too, but only the docs workflow exports. The copy keeps what
+    the notebook writes out of the repository.
     """
     for file in (name, "config.toml", "inputs.nc"):
         shutil.copy(QUICKSTART / file, directory / file)

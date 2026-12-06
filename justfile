@@ -67,23 +67,16 @@ docs: graph-all graph-couplings catalogue
 # zensical.toml. The others still run in tests/test_recipes.py.
 documented_recipes := "my_first_pipeline soil_moisture"
 
-# Export a single recipe notebook to docs/recipes/.
-# A recipe is a directory whose notebook is `recipes/<recipe>/demo.py`.
+# Export a single recipe notebook, `recipes/<recipe>/demo.py`, to the page its
+# script block names under `[tool.marimo-md-export]`.
 export recipe:
-  # Export to Markdown and keep the HTML notebook in the generated assets directory.
-  marimo-md-export "recipes/{{recipe}}/demo.py" \
-    "docs/recipes/{{recipe}}.md" --keep-html --overflow scroll
+  marimo-md-export "recipes/{{recipe}}/demo.py" --overflow scroll
 
 # Export the two quickstart guides, notebooks in recipes/quickstart/ published
-# under guides/. marimo-md-export writes the front matter, with no icon, so one
-# is inserted on its second line, after the opening `---`.
+# under guides/; each script block names its page and icon.
 export-quickstart:
-  marimo-md-export recipes/quickstart/demo.py docs/guides/quickstart.md \
-    --keep-html --overflow scroll
-  sed -i '2i icon: lucide/square-terminal' docs/guides/quickstart.md
-  marimo-md-export recipes/quickstart/python.py docs/guides/quickstart-python.md \
-    --keep-html --overflow scroll
-  sed -i '2i icon: lucide/code' docs/guides/quickstart-python.md
+  marimo-md-export recipes/quickstart/demo.py --overflow scroll
+  marimo-md-export recipes/quickstart/python.py --overflow scroll
 
 # Export the quickstart and every documented recipe notebook.
 export-all: export-quickstart

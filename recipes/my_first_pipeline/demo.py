@@ -12,6 +12,9 @@
 # [tool.uv.sources]
 # ukceh-viresco = { path = "../.." }
 # ukceh-catena = { git = "https://github.com/NERC-CEH/catena", tag = "v0.5.0rc1" }
+#
+# [tool.marimo-md-export]
+# output = "docs/recipes/my_first_pipeline.md"
 # ///
 
 import marimo

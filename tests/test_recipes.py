@@ -1,9 +1,9 @@
 """The directory recipes' pipelines still validate and run against their own data.
 
 A recipe directory carries a ``config.toml``, and either the data it runs on or a
-``make_data.py`` that writes it. The docs build executes each recipe's notebook,
-but `marimo-md-export` exits zero when a cell fails, so these tests are what catch
-a recipe that has drifted from the library.
+``make_data.py`` that writes it. Exporting a notebook fails when a cell raises,
+but only the documented recipes are exported, and only by the docs workflow, so
+these tests are what catch a recipe that has drifted from the library.
 """
 
 import re
