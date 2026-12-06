@@ -22,6 +22,7 @@ sgam = false
 ukceh-catena = false
 xarray-annotated = false
 xharvest = false
+zensical-pandoc-citations = false
 
 [[package]]
 name = "annotated-doc"
@@ -2567,7 +2568,7 @@ dev = [
     { name = "rust-just", specifier = ">=1.46.0" },
     { name = "xharvest", extras = ["cosmos"], git = "https://github.com/NERC-CEH/xharvest?branch=main" },
     { name = "zensical", specifier = ">=0.0.24,<0.0.74" },
-    { name = "zensical-pandoc-citations", git = "https://github.com/jmarshrossney/zensical-pandoc-citations?tag=v0.1.0rc1" },
+    { name = "zensical-pandoc-citations", specifier = ">=0.1.0rc1" },
 ]
 docs = [
     { name = "dotdoc", extras = ["hamilton"], specifier = ">=0.1.0" },
@@ -2577,7 +2578,7 @@ docs = [
     { name = "mkdocstrings-python", specifier = ">=2.0.3" },
     { name = "xharvest", extras = ["cosmos"], git = "https://github.com/NERC-CEH/xharvest?branch=main" },
     { name = "zensical", specifier = ">=0.0.24,<0.0.74" },
-    { name = "zensical-pandoc-citations", git = "https://github.com/jmarshrossney/zensical-pandoc-citations?tag=v0.1.0rc1" },
+    { name = "zensical-pandoc-citations", specifier = ">=0.1.0rc1" },
 ]
 recipes = [
     { name = "matplotlib", specifier = ">=3.10.8" },
@@ -2867,8 +2868,12 @@ wheels = [
 [[package]]
 name = "zensical-pandoc-citations"
 version = "0.1.0rc1"
-source = { git = "https://github.com/jmarshrossney/zensical-pandoc-citations?tag=v0.1.0rc1#5f6a4bc632f793bccdff583cc17c74b62e1c53bf" }
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "markdown" },
     { name = "pypandoc-binary" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/04/46/7a96964c33d06f9b24e901358139ffda9570c5341cbf2b2bd745590c8389/zensical_pandoc_citations-0.1.0rc1.tar.gz", hash = "sha256:0cbc31d733c2a8789393e067dcbb48d0debea315aa97ad8e160f3b5599626a7a", size = 10358, upload-time = "2026-12-04T13:36:39.834Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/07/f1/0bfec182b0769f5c13d8b1d1144ecca73096024bcbf38066b8069ff37317/zensical_pandoc_citations-0.1.0rc1-py3-none-any.whl", hash = "sha256:40ca9157506ed16d0efb0accf58c1dc0c1268d05918406fdd29071a5be553a40", size = 11429, upload-time = "2026-12-04T13:36:38.919Z" },
 ]
