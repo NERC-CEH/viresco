@@ -1,9 +1,9 @@
 """The directory recipes' pipelines still validate and run against their own data.
 
 A recipe directory carries a ``config.toml``, and either the data it runs on or a
-``make_data.py`` that writes it. The docs build executes each recipe's notebook,
-but `marimo-md-export` exits zero when a cell fails, so these tests are what catch
-a recipe that has drifted from the library.
+``make_data.py`` that writes it. Exporting a notebook fails when a cell raises,
+but only the documented recipes are exported, and only by the docs workflow, so
+these tests are what catch a recipe that has drifted from the library.
 """
 
 import re
@@ -84,7 +84,10 @@ def _script_metadata(notebook: Path) -> dict:
     return tomllib.loads("\n".join(lines))
 
 
-@pytest.mark.parametrize("notebook", sorted(RECIPES.glob("*/demo.py")), ids=str)
+NOTEBOOKS = sorted([*RECIPES.glob("*/demo.py"), RECIPES / "quickstart" / "python.py"])
+
+
+@pytest.mark.parametrize("notebook", NOTEBOOKS, ids=str)
 def test_notebook_runs_on_the_catena_the_package_pins(notebook):
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text())
     pinned = pyproject["tool"]["uv"]["sources"]["ukceh-catena"]

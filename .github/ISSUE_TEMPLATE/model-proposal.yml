@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Settle these questions before writing code, while they are cheap to change.
-        [Contributing a model](https://github.com/SatTerC/viresco/blob/main/docs/contributing/models.md) explains each of them.
+        [Adding a model](https://github.com/SatTerC/viresco/blob/main/docs/contributing/models.md) explains each of them.
         Leave a field blank if you do not know yet.
 
   - type: textarea

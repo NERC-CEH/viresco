@@ -4,43 +4,43 @@
 #   "ukceh-viresco==0.8.0",
 #   "ukceh-catena",
 #   "marimo",
-#   "matplotlib==3.10.9",
-#   "xarray",
 # ]
 #
 # [tool.uv.sources]
 # ukceh-viresco = { path = "../.." }
 # ukceh-catena = { git = "https://github.com/NERC-CEH/catena", tag = "v0.5.0rc1" }
+#
+# [tool.marimo-md-export]
+# output = "docs/guides/quickstart.md"
+#
+# [tool.marimo-md-export.frontmatter]
+# icon = "lucide/square-terminal"
 # ///
 
 import marimo
 
 __generated_with = "0.25.2"
-app = marimo.App(width="medium", app_title="Quickstart")
+app = marimo.App(width="medium", app_title="Quickstart: command line")
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    # Quickstart
+    # Quickstart: command line
 
-    This guide builds a one-model pipeline from an empty directory and runs it on synthetic data:
-    SPLASH, which computes soil moisture, evapotranspiration and runoff from daily climate.
-    No data of your own is needed.
+    <!-- stub: what this guide gets you, in a sentence: from an empty directory to SPLASH results, without writing any Python. -->
 
-    The first half uses the command line of [catena](https://github.com/NERC-CEH/catena), the framework Viresco is built on, with one step in Python to make up the input data; together they go from nothing to a file of results.
-    The second half opens the result in Python, plots it, and changes the pipeline.
-
-    The guide is a [marimo](https://marimo.io) notebook, [`recipes/quickstart/demo.py`](https://github.com/SatTerC/viresco/tree/main/recipes/quickstart/demo.py).
-    You can read it here, or run it yourself:
+    - Builds and runs a one-model pipeline (SPLASH: soil moisture, evapotranspiration, runoff) on synthetic data; no data of your own needed.
+    - Each step is one command, run from the pipeline's directory; type the line after the `$`.
+    - [Quickstart: Python](quickstart-python.md) picks up from the files this one leaves.
+    - This page is a [marimo](https://marimo.io) notebook, [`recipes/quickstart/demo.py`](https://github.com/SatTerC/viresco/tree/main/recipes/quickstart/demo.py), which runs the commands in `my_pipeline/` beside it. To run it yourself, with [uv](https://docs.astral.sh/uv/):
 
     ```sh
     git clone https://github.com/SatTerC/viresco.git
     marimo edit --sandbox viresco/recipes/quickstart/demo.py
     ```
 
-    `--sandbox`, which needs [uv](https://docs.astral.sh/uv/), installs everything the notebook needs, Viresco included.
-    Otherwise, follow the [installation guide](installation.md) first.
+    - `--sandbox` installs everything it needs, viresco included; otherwise [install viresco](../index.md#installation) first.
     """)
     return
 
@@ -57,34 +57,18 @@ def _():
 
     import catena
     import marimo as mo
-    import matplotlib.pyplot as plt
-    import xarray as xr
 
     return (
         Path,
         catena,
         mo,
         os,
-        plt,
         shlex,
         shutil,
         subprocess,
         sys,
         tomllib,
-        xr,
     )
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## Part 1: In a terminal
-
-    Each step below is one command, run from the directory the pipeline lives in, except Step 3, which is a few lines of Python.
-    The notebook runs them for you, in `my_pipeline/` beside it, and shows what each one printed; in a terminal, type the line after the `$`.
-    The directory is emptied first, as `catena init` will not overwrite a config that already exists.
-    """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -128,11 +112,9 @@ def _(Path, mo, os, shlex, shutil, subprocess, sys):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ### Step 1: Generate a config
+    ## Generate a config
 
-    A pipeline is described by a configuration file.
-    `catena init` writes one for the models you choose.
-    Run without options it asks which models you want; here `-m splash` chooses SPLASH.
+    `catena init` writes a config for the models you choose; `-m splash` chooses SPLASH (omit it to be asked).
     """)
     return
 
@@ -156,15 +138,12 @@ def _(setup, show_toml, workdir):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    Every section switches on one part of the pipeline:
-
-    - `[splash]` is the model, with its settings at their defaults. Viresco registers its models with catena, so the section name alone is enough to find it.
-    - `[inputs]` says which file to read, and lists every variable SPLASH needs.
-    - `[outputs]` says which results to write, and where.
-
-    Each variable listed becomes a node of the pipeline of the same name, so `temperature` is read into the node `temperature`, which is what SPLASH's input is called.
-    The paths are placeholders, to be pointed at your own files; they are relative to the config file.
-    catena's [configuration reference](https://github.com/NERC-CEH/catena/blob/main/docs/reference/configuration.md) describes every section.
+    - `[splash]`: the model, with its settings at their defaults.
+    - `[inputs]`: the file to read, and every variable SPLASH needs.
+    - `[outputs]`: the results to write, and where.
+    - Each variable becomes a node of the same name: `temperature` is read into the node SPLASH's `temperature` input reads.
+    - Paths are placeholders, relative to the config.
+    - Every section: catena's [configuration reference](https://nerc-ceh.github.io/catena/reference/configuration.html).
     """)
     return
 
@@ -172,13 +151,11 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ### Step 2: Edit the config
+    ## Edit the config
 
-    `init` asks for every result SPLASH can produce.
-    We only want soil moisture, so delete the other variables from `vars` under `[outputs]`, leaving `"soil_moisture"`, and set its `path` to `outputs/daily.nc`.
-    The input path, `inputs.nc`, can stay: the next step writes that file.
-    In a terminal, open `config.toml` in any text editor and make those changes; the notebook makes the same edit for you.
-    The file is now:
+    - Under `[outputs]`, keep only `"soil_moisture"` in `vars`, and set `path = "outputs/daily.nc"`.
+    - Leave the input path, `inputs.nc`: the next step downloads it.
+    - The notebook makes the edit for you; the file is now:
     """)
     return
 
@@ -196,46 +173,36 @@ def _(catena, config_path, show_toml, tomllib):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ### Step 3: Generate synthetic data
+    ## Download the input data
 
-    The config says which variables the pipeline needs, so Viresco's test tooling, `viresco.testing`, can make up plausible values for each, with the right units, and write them to the input path.
-    This step is Python: `grid=(1, 1)` asks for a single cell, and `seed` makes the values reproducible.
-
-    /// admonition | SPLASH needs a full calendar year
-        type: note
-
-    SPLASH estimates its initial soil moisture by iterating over the first calendar year.
-    The default start date falls in a leap year, so `n_days=365` fails with "Cannot equilibrate - less than one year of data".
-    Use two years or more.
-    ///
+    - Two years of synthetic daily data for one cell, with every variable SPLASH reads, in the units it declares.
+    - Saved as `inputs.nc`, the path the config already gives.
+    - [Synthetic data](../contributing/synthetic-data.md) says how it was made, and how to make more.
     """)
     return
 
 
-@app.cell
-def _(catena, config_path, trimmed):
+@app.cell(hide_code=True)
+def _(mo, shutil, trimmed, workdir):
     assert trimmed
-    from viresco.testing.data_gen import generate_synthetic_data
-
-    generate_synthetic_data(
-        catena.load_config(config_path), grid=(1, 1), n_days=730, seed=42
+    # The guide shows the download; the notebook copies the same file from beside
+    # it, so it runs offline and on versions not yet tagged.
+    data_url = (
+        "https://github.com/SatTerC/viresco/raw/v0.8.0/recipes/quickstart/inputs.nc"
     )
+    shutil.copy(workdir.parent / "inputs.nc", workdir / "inputs.nc")
     data_gen = True
+    mo.md(f"```console\n$ curl -LO {data_url}\n```")
     return (data_gen,)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ### Step 4: Check the pipeline
+    ## Check the pipeline
 
-    A dry run checks everything a real run depends on without running the model:
-    that the config parses, the inputs load, every node finds its inputs, the units agree, and the outputs can be written.
-    It is cheap, so run it whenever you change the config.
-
-    /// tip | From Python
-    `catena.dry_run("config.toml")` does the same, and returns a report of each stage.
-    ///
+    A dry run checks the config, the inputs, every node's inputs, the units and the outputs, without running the model.
+    Run it whenever you change the config.
     """)
     return
 
@@ -251,15 +218,10 @@ def _(data_gen, sh):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ### Step 5: Draw the pipeline
+    ## Draw the pipeline
 
-    Viresco represents a pipeline as a graph: each node is an input or a computation, and an arrow runs from each node to those that use it.
-    `catena graph` draws it, and needs [graphviz](https://graphviz.org/download/) installed.
-    `--png` writes `pipeline.png`, beside the graphviz source in `pipeline.dot`.
-
-    /// tip | From Python
-    `catena.build_graph("config.toml")` returns the same drawing, which a notebook displays as it is.
-    ///
+    - `catena graph` draws the pipeline's graph; it needs [Graphviz](https://graphviz.org/download/).
+    - `--png` writes `pipeline.png`, beside its source, `pipeline.dot`.
     """)
     return
 
@@ -282,19 +244,14 @@ def _(graph, mo, workdir):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    Read from left to right: the dashed box lists the inputs, the note lists SPLASH's settings, and the blue boxes are functions, SPLASH itself and the one that sets up its starting soil moisture.
-    On the right is everything SPLASH computes.
-    The drawing shows the whole pipeline, so every SPLASH result appears; the one the config asks for, `soil_moisture`, is outlined.
-    Each node shows its unit, which is what the dry run checked.
+    - Dashed box: the inputs. Note: SPLASH's settings. Blue boxes: SPLASH, and the node that sets its starting soil moisture.
+    - Right: everything SPLASH computes; the output the config asks for, `soil_moisture`, is outlined.
+    - Each node shows its unit: what the dry run checked.
 
-    ### Step 6: Run the pipeline
+    ## Run the pipeline
 
-    `catena run` reads the inputs, runs the model and writes soil moisture to `outputs/daily.nc`.
-    The config that produced the file, and a hash of it, are stored in its attributes, so a result can be traced back to the config that made it.
-
-    /// tip | From Python
-    `catena.run("config.toml")` does the same, and also returns the results in memory.
-    ///
+    - `catena run` writes soil moisture to `outputs/daily.nc`, an ordinary netCDF file.
+    - The file's attributes hold the config that made it, and its hash.
     """)
     return
 
@@ -310,150 +267,13 @@ def _(dry_run, sh):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Part 2: In Python
-
-    The pipeline has run, and its results are in `outputs/daily.nc`.
-    The rest of this guide is Python, starting from the files Part 1 left behind.
-
-    ### Look at the results
-
-    The output is an ordinary NetCDF file, so [xarray](https://xarray.dev) reads it as it is.
-    `load_dataset` reads it into memory and closes the file, which the pipeline will write again below.
-    """)
-    return
-
-
-@app.cell
-def _(run, workdir, xr):
-    assert run
-    results = xr.load_dataset(workdir / "outputs" / "daily.nc")
-    results
-    return (results,)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    The soil fills to SPLASH's capacity each winter, and dries through the summer as evaporation outpaces rain.
-    """)
-    return
-
-
-@app.cell
-def _(plt, results):
-    _fig, _ax = plt.subplots(figsize=(10, 3))
-    results["soil_moisture"].squeeze().plot(ax=_ax, color="k", lw=1)
-    _ax.set(title="", ylabel="Soil moisture (mm)")
-    _fig.tight_layout()
-    _fig
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ### Change the pipeline
-
-    The config is the pipeline, so changing what the pipeline does means changing the config.
-    Parsed, a TOML file is an ordinary Python dictionary:
-    """)
-    return
-
-
-@app.cell
-def _(config_path, tomllib):
-    config = tomllib.loads(config_path.read_text())
-    config["outputs"]
-    return (config,)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    Suppose you want weekly soil moisture as well, for instance to feed SGAM, which Viresco runs at a weekly step.
-    catena's `[[resample]]` section aggregates a variable to a coarser step, so a `[[resample]]` that turns `soil_moisture` into a weekly mean, `soil_moisture_weekly`, gives one
-    (its `from` and `to` are the suffixes to read and write, and daily names have none).
-    Writing it needs a second output file, so the single `[outputs]` section becomes two labelled ones, `[outputs.daily]` and `[outputs.weekly]`.
-    A labelled section names each node `{var}_<label>` unless it sets `suffix`, so `[outputs.daily]` sets `suffix = ""` to keep writing `soil_moisture`, and `[outputs.weekly]` writes `soil_moisture_weekly` under the file name `soil_moisture`.
-    Below the changes are made to the dictionary, which is written back to `config.toml`, as Step 2 did;
-    in a text editor you would make the same changes by hand.
-    """)
-    return
-
-
-@app.cell
-def _(catena, config, config_path):
-    config["resample"] = [
-        {
-            "vars": ["soil_moisture"],
-            "from": "",
-            "to": "weekly",
-            "freq": "7D",
-            "aggfunc": "mean",
-        }
-    ]
-    config["outputs"] = {
-        "daily": {"path": "outputs/daily.nc", "suffix": "", "vars": ["soil_moisture"]},
-        "weekly": {"path": "outputs/weekly.nc", "vars": ["soil_moisture"]},
-    }
-    config_path.write_text(catena.config.Config(config).dumps())
-    resampled = True
-    return (resampled,)
-
-
-@app.cell(hide_code=True)
-def _(config_path, resampled, show_toml):
-    assert resampled
-    show_toml(config_path, "The config is now:")
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    Running the changed config writes both outputs.
-    `catena.run` also returns them, one Dataset per output section, so there is no need to open the files.
-
-    /// tip | From a terminal
-    The change is saved in `config.toml`, so `catena run config.toml --dry-run` checks it, and `catena run config.toml` runs it, just the same.
-    ///
-    """)
-    return
-
-
-@app.cell
-def _(catena, config_path, resampled):
-    assert resampled
-    report = catena.run(config_path)
-    report.outputs["weekly"]
-    return (report,)
-
-
-@app.cell
-def _(plt, report):
-    _daily = report.outputs["daily"]["soil_moisture"].squeeze()
-    _weekly = report.outputs["weekly"]["soil_moisture"].squeeze()
-    _fig, _ax = plt.subplots(figsize=(10, 3))
-    _ax.plot(_daily["time"], _daily, color="0.6", lw=1, label="daily")
-    _ax.step(
-        _weekly["time"], _weekly, where="post", color="k", lw=1.5, label="weekly mean"
-    )
-    _ax.set_ylabel("Soil moisture (mm)")
-    _ax.legend()
-    _fig.tight_layout()
-    _fig
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
     ## Next steps
 
-    - To run on your own data, point each input `path` at your files, splitting `[inputs]` into one labelled section per file where they differ. Every variable needs a `units` attribute, which catena checks against the unit each model declares; the [model pages](../models/index.md) list them.
-    - [My first pipeline](../recipes/my_first_pipeline.md) runs SPLASH on real data from a COSMOS-UK site, preparing the data with functions of your own.
-    - Read about the [built-in models](../models/index.md) and how to combine them.
-    - catena's [contracts](https://github.com/NERC-CEH/catena/blob/main/docs/concepts/contracts.md) page says what the checks can and cannot catch, and its [scale-up guide](https://github.com/NERC-CEH/catena/blob/main/docs/guides/run/scale-up.md) covers caching, blocking and parallel runs.
+    - [Quickstart: Python](quickstart-python.md): the same pipeline from Python, then a parameter sweep.
+    - [Running on your own data](own-data.md): point the inputs at your files.
+    - [Combining models](combining-models.md): more than one model, at different frequencies.
+    - [Models](../models/index.md): what each model does and needs.
+    - catena: [CLI reference](https://nerc-ceh.github.io/catena/reference/cli.html), and [scale up](https://nerc-ceh.github.io/catena/guides/run/scale-up.html) for caching, blocking and parallel runs.
     """)
     return
 

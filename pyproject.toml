@@ -43,9 +43,9 @@ radiation = "viresco.drivers.radiation"
 couplings = "viresco.couplings"
 
 [project.urls]
-Homepage = "https://nerc-ceh.github.io/viresco"
-Repository = "https://github.com/NERC-CEH/viresco"
-Documentation = "https://nerc-ceh.github.io/viresco"
+Homepage = "https://satterc.github.io/viresco"
+Repository = "https://github.com/SatTerC/viresco"
+Documentation = "https://satterc.github.io/viresco"
 
 [dependency-groups]
 dev = [
@@ -61,7 +61,7 @@ docs = [
     {include-group = "recipes"},
     "dotdoc[hamilton]>=0.1.0",
     "marimo>=0.23.0",
-    "marimo-md-export>=0.5.2",
+    "marimo-md-export>=0.11.0rc2",
     "mkdocstrings-python>=2.0.3",
     "zensical>=0.0.24,<0.0.74",
 ]

@@ -4,13 +4,13 @@ _: lint typecheck test
 lint:
   ruff format
   ruff check --fix
-  marimo check recipes/*/demo.py
+  marimo check recipes/*/demo.py recipes/quickstart/python.py
 
 # Variant of `lint` that doesn't cause any changes to files.
 lint-check:
   ruff format --check
   ruff check
-  marimo check recipes/*/demo.py
+  marimo check recipes/*/demo.py recipes/quickstart/python.py
 
 # Run static type checker.
 typecheck:
@@ -39,7 +39,7 @@ graph model:
 graph-all:
   @for m in $(uv run python -c 'from viresco.registry import MODELS, registered; print(*registered(MODELS))'); do just graph "$m"; done
 
-# Render the path between each pair of connected models for couplings.md (needs
+# Render the path between each pair of connected models for the couplings page (needs
 # Graphviz).
 graph-couplings:
   uv run python scripts/render_coupling_graphs.py docs_tools/_generated/coupling_graphs.md
@@ -60,24 +60,23 @@ catalogue:
 # Does not depend on `export-all`, which takes minutes, but refuses to build
 # while any recipe notebook lacks an export, since every link to it would break.
 docs: graph-all graph-couplings catalogue
-  @for md in docs/guides/quickstart.md $(for r in {{documented_recipes}}; do echo "docs/recipes/$r.md"; done); do [ -f "$md" ] || { echo "error: $md is missing; run \`just export-all\` first" >&2; exit 1; }; done
+  @for md in docs/guides/quickstart.md docs/guides/quickstart-python.md $(for r in {{documented_recipes}}; do echo "docs/recipes/$r.md"; done); do [ -f "$md" ] || { echo "error: $md is missing; run \`just export-all\` first" >&2; exit 1; }; done
   zensical build --clean
 
 # The recipes published in the docs, which must match the Recipes nav in
 # zensical.toml. The others still run in tests/test_recipes.py.
 documented_recipes := "my_first_pipeline soil_moisture"
 
-# Export a single recipe notebook to docs/recipes/.
-# A recipe is a directory whose notebook is `recipes/<recipe>/demo.py`.
+# Export a single recipe notebook, `recipes/<recipe>/demo.py`, to the page its
+# script block names under `[tool.marimo-md-export]`.
 export recipe:
-  # Export to Markdown and keep the HTML notebook in the generated assets directory.
-  marimo-md-export "recipes/{{recipe}}/demo.py" \
-    "docs/recipes/{{recipe}}.md" --keep-html --overflow scroll
+  marimo-md-export "recipes/{{recipe}}/demo.py" --overflow scroll
 
-# Export the quickstart guide, a notebook in recipes/ published under guides/.
+# Export the two quickstart guides, notebooks in recipes/quickstart/ published
+# under guides/; each script block names its page and icon.
 export-quickstart:
-  marimo-md-export recipes/quickstart/demo.py docs/guides/quickstart.md \
-    --keep-html --overflow scroll
+  marimo-md-export recipes/quickstart/demo.py --overflow scroll
+  marimo-md-export recipes/quickstart/python.py --overflow scroll
 
 # Export the quickstart and every documented recipe notebook.
 export-all: export-quickstart
@@ -91,8 +90,10 @@ tag:
   [[ $v != *dev* ]] || { echo "refusing to tag dev version $v" >&2; exit 1; }
   [[ $(git branch --show-current) == main ]] || { echo "not on main" >&2; exit 1; }
   git diff --quiet HEAD || { echo "uncommitted changes" >&2; exit 1; }
-  stale=$(grep -L "\"ukceh-viresco==$v\"" recipes/*/demo.py || true)
+  stale=$(grep -L "\"ukceh-viresco==$v\"" recipes/*/demo.py recipes/quickstart/python.py || true)
   [[ -z $stale ]] || { echo "recipes not pinned to ukceh-viresco==$v:" $stale >&2; exit 1; }
+  grep -q "raw/v$v/recipes/quickstart/inputs.nc" recipes/quickstart/demo.py \
+    || { echo "recipes/quickstart/demo.py does not download inputs.nc from v$v" >&2; exit 1; }
   git fetch --quiet origin main
   [[ $(git rev-parse HEAD) == $(git rev-parse origin/main) ]] \
     || { echo "main differs from origin/main" >&2; exit 1; }

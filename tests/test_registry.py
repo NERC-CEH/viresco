@@ -13,7 +13,6 @@ from importlib import import_module
 from pathlib import Path
 
 import pytest
-from hamilton.graph_utils import find_functions
 
 from viresco.registry import (
     COUPLINGS,
@@ -27,13 +26,12 @@ from viresco.registry import (
 ROOT = Path(__file__).parent.parent
 DOCS = ROOT / "docs"
 
-#: For each package: its pages under `docs/`, and the page indexing all of them
-#: with the text it carries for each module, if that index is written by hand.
-#: The models overview's table is generated (`scripts/render_catalogue.py`), so
-#: it needs no check.
+#: For each package, the page each module has of its own, if any. The models
+#: overview and the drivers page are generated (`scripts/render_catalogue.py`),
+#: so they need no check.
 PAGES = {
-    MODELS: ("models/{name}.md", None, None),
-    DRIVERS: (None, "drivers/index.md", "{{ #{name} }}"),
+    MODELS: "models/{name}.md",
+    DRIVERS: None,
 }
 
 
@@ -80,39 +78,17 @@ def test_section_name_is_the_module_name(package, name):
     assert registered(package)[name] == f"{package}.{name}"
 
 
-@pytest.mark.parametrize(("package", "name"), _cases())
-def test_module_has_a_reference_page_in_the_nav(package, name):
-    page = f"reference/modules/{package}/{name}.md"
-    assert (DOCS / page).is_file(), f"docs/{page} is missing"
-    assert f"::: {package}.{name}" in (DOCS / page).read_text()
-    assert page in _nav_pages(), f"{page} is not in the zensical.toml nav"
-
-
-@pytest.mark.parametrize(("package", "name"), _cases())
+@pytest.mark.parametrize(
+    ("package", "name"), [case for case in _cases() if PAGES[case[0]] is not None]
+)
 def test_module_has_a_docs_page_in_the_nav(package, name):
-    page_pattern, index, entry = PAGES[package]
-    if page_pattern is not None:
-        page = page_pattern.format(name=name)
-        assert (DOCS / page).is_file(), f"docs/{page} is missing"
-        assert page in _nav_pages(), f"{page} is not in the zensical.toml nav"
-    if index is not None:
-        assert entry.format(name=name) in (DOCS / index).read_text(), (
-            f"docs/{index} has no entry for {name}"
-        )
-
-
-@pytest.mark.parametrize(("package", "name"), _cases())
-def test_module_is_listed_in_the_python_api_page(package, name):
-    link = f"(modules/{package}/{name}.md)"
-    assert link in (DOCS / "reference/python-api.md").read_text(), (
-        f"docs/reference/python-api.md has no row for {package}.{name}"
-    )
-
-
-@pytest.mark.parametrize("name", registered(MODELS))
-def test_model_is_listed_on_the_home_page(name):
-    assert f"(models/{name}.md)" in (DOCS / "index.md").read_text(), (
-        f"docs/index.md does not link the {name} page"
+    page = PAGES[package].format(name=name)
+    assert (DOCS / page).is_file(), f"docs/{page} is missing"
+    assert page in _nav_pages(), f"{page} is not in the zensical.toml nav"
+    snippet = f'--8<-- "docs_tools/_generated/reference/{name}.md"'
+    assert snippet in (DOCS / page).read_text(), (
+        f"docs/{page} does not include its generated Reference, which holds the "
+        "API entries the DAG links to"
     )
 
 
@@ -139,16 +115,8 @@ def test_model_declares_a_domain_and_sits_under_it_in_the_nav(name, module):
     )
 
 
-def test_couplings_have_their_pages():
-    for page in ("couplings.md", "reference/modules/viresco.couplings.md"):
-        assert (DOCS / page).is_file(), f"docs/{page} is missing"
-        assert page in _nav_pages(), f"{page} is not in the zensical.toml nav"
+def test_couplings_have_their_page():
+    page = "models/couplings.md"
+    assert (DOCS / page).is_file(), f"docs/{page} is missing"
+    assert page in _nav_pages(), f"{page} is not in the zensical.toml nav"
     assert registered(COUPLINGS) == {"couplings": COUPLINGS}
-
-
-@pytest.mark.parametrize(
-    "name",
-    [name for name, _ in find_functions(import_registered(COUPLINGS)["couplings"])],
-)
-def test_each_coupling_is_rendered_on_the_couplings_page(name):
-    assert f"::: viresco.couplings.{name}\n" in (DOCS / "couplings.md").read_text()

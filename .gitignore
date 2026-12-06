@@ -22,11 +22,16 @@ recipes/*/results/
 recipes/quickstart/my_pipeline/
 docs/guides/quickstart.md
 docs/guides/quickstart_assets/
+docs/guides/quickstart-python.md
+docs/guides/quickstart-python_assets/
 recipes/*/data/
 !recipes/soil_moisture/data/
 !recipes/soil_moisture/data/cosmos.nc
 !recipes/my_first_pipeline/data/
 !recipes/my_first_pipeline/data/cosmos.nc
+!recipes/quickstart/inputs.nc
+recipes/quickstart/outputs/
+recipes/quickstart/pipeline.*
 
 .claude/
 

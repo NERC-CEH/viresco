@@ -1,7 +1,8 @@
 """Checks the linked graphs on the model pages and the couplings page.
 
-The model pages include `scripts/render_model_graph.py`'s DAGs, and `couplings.md`
-includes `scripts/render_coupling_graphs.py`'s paths between pairs of models.
+The model pages include `scripts/render_model_graph.py`'s DAGs, and
+`models/couplings.md` includes `scripts/render_coupling_graphs.py`'s
+paths between pairs of models.
 """
 
 import runpy

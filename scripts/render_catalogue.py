@@ -7,13 +7,17 @@ The snippets, each read from the code so that it cannot drift from it:
 - ``variables.md``: every node a registered module reads or writes, with its unit,
   frequency, and the modules that produce and consume it;
 - ``couplings.md``: each coupling, the key that selects it, and the modules on
-  either side;
+  either side, then each coupling's API entry;
+- ``drivers.md``: each driver node, the inputs it starts from and the key that
+  selects it, then a section per driver module with its nodes' API entries;
 - ``reference/<model>.md``: each model page's Reference section, from the
   config ``catena init -m <model>`` writes: its settings, inputs, outputs and
   intermediate nodes, each with the unit and frequency it declares and the
   docstring that describes it;
 - ``guides/<model>.md``: links to the documented recipes and guides that run
-  the model, empty where there are none.
+  the model, empty where there are none;
+- ``synthetic.md``: every variable with a row in the synthetic data tables,
+  with its units and the first sentence of its docstring.
 
 Run through ``just catalogue``, which ``just docs`` runs first. Nothing here is
 committed: the pages include the snippets with ``pymdownx.snippets``.
@@ -72,12 +76,12 @@ class Module:
 
     @property
     def link(self) -> str:
-        """Its documentation, relative to ``docs/reference/``."""
+        """Its documentation, relative to ``docs/models/``."""
         if self.kind == MODELS:
-            return f"../models/{self.name}.md"
+            return f"{self.name}.md"
         if self.kind == DRIVERS:
-            return f"../drivers/index.md#{self.name}"
-        return "../couplings.md"
+            return f"drivers.md#{self.name}"
+        return "couplings.md"
 
 
 def _modules() -> list[Module]:
@@ -218,7 +222,7 @@ def _links(names: set[str], by_name: dict[str, Module]) -> str:
 
 
 def variables_table(modules: list[Module], found: dict[str, Variable]) -> str:
-    """The variable catalogue, relative to ``docs/reference/``."""
+    """The variable catalogue, relative to ``docs/models/``."""
     by_name = {entry.name: entry for entry in modules}
     rows = [
         "| Variable | Units | Frequency | Produced by | Consumed by |",
@@ -241,7 +245,7 @@ def variables_table(modules: list[Module], found: dict[str, Variable]) -> str:
 
 
 def couplings_table(modules: list[Module], found: dict[str, Variable]) -> str:
-    """The couplings table, relative to ``docs/``."""
+    """The couplings table, relative to ``docs/models/``."""
     by_name = {entry.name: entry for entry in modules}
     coupling_module = import_registered(COUPLINGS)["couplings"]
     rows = [
@@ -256,12 +260,10 @@ def couplings_table(modules: list[Module], found: dict[str, Variable]) -> str:
             if _base(name) == _base(target)
             for consumer in var.consumers
         } - {"couplings"}
-        links = ", ".join(
-            f"[{n}]({by_name[n].link.removeprefix('../')})" for n in sorted(consumers)
-        )
+        links = ", ".join(f"[{n}]({by_name[n].link})" for n in sorted(consumers))
         rows.append(
             f"| [`{target}`](#viresco.couplings.{function_name}) "
-            f"| [{source}](models/{source}.md) "
+            f"| [{source}]({source}.md) "
             f'| `{target}_from = "{source}"` '
             f"| {links or '—'} "
             f"| {time_behaviour_of(func).capitalize()} |"
@@ -337,6 +339,120 @@ def _toml(value: typing.Any) -> str:
 
 def _code_list(names: typing.Iterable[str]) -> str:
     return ", ".join(f"`{name}`" for name in names)
+
+
+#: The mkdocstrings options for a node rendered on a Models page rather than
+#: its API page.
+_NODE_OPTIONS = (
+    "    options:\n"
+    "      show_root_full_path: false\n"
+    "      separate_signature: false\n"
+    "      heading_level: {level}\n"
+    "      docstring_section_style: spacy\n"
+)
+
+
+#: Added for a model's nodes, whose parameters and settings the Reference
+#: tables above them already list.
+_NO_PARAMETERS = (
+    "      show_docstring_parameters: false\n"
+    "      show_docstring_other_parameters: false\n"
+)
+
+
+def _api_block(identifier: str, level: int, *, parameters: bool = True) -> str:
+    options = _NODE_OPTIONS.format(level=level)
+    if not parameters:
+        options += _NO_PARAMETERS
+    return f"::: {identifier}\n{options}\n"
+
+
+def coupling_nodes() -> str:
+    """Each coupling's API entry, for ``models/couplings.md``."""
+    module = import_registered(COUPLINGS)["couplings"]
+    return "".join(
+        _api_block(f"{module.__name__}.{name}", 3) for name, _ in find_functions(module)
+    )
+
+
+def _data_inputs(func: typing.Callable) -> list[str]:
+    """A node's inputs that declare a unit, which a calendar-only one need not."""
+    hints = typing.get_type_hints(func, include_extras=True)
+    return [
+        name
+        for name, param in inspect.signature(func).parameters.items()
+        if param.kind is not param.KEYWORD_ONLY and _has_unit(hints.get(name))
+    ]
+
+
+def _selected_by(module_name: str, function_name: str) -> str:
+    """The config that selects a driver node, from its ``<target>__<source>`` name.
+
+    A source the module's ``@config.when`` decorators do not name is the
+    default, chosen when the key is unset.
+    """
+    target, _, source = function_name.partition("__")
+    if not source:
+        return "always"
+    key = f"{target}_from"
+    named = variant_inputs([module_name]).get(key, {})
+    if source in named:
+        return f'`{key} = "{source}"`'
+    return f'`{key} = "{source}"`, or unset'
+
+
+def drivers_page(modules: list[Module]) -> str:
+    """The drivers table and each driver module's nodes, for ``models/drivers.md``."""
+    drivers = [entry for entry in modules if entry.kind == DRIVERS]
+    rows, sections = [], []
+    for entry in drivers:
+        functions = find_functions(entry.module)
+        summary = (entry.module.__doc__ or "").strip().splitlines()[0]
+        sections.append(
+            f"## `{entry.name}` {{ #{entry.name} }}\n\n{summary}\n\n"
+            + "".join(
+                _api_block(f"{entry.module.__name__}.{name}", 3)
+                for name, _ in functions
+            )
+        )
+        for name, func in functions:
+            inputs = ", ".join(f"`{i}`" for i in _data_inputs(func))
+            rows.append(
+                (
+                    f"[`{name.partition('__')[0]}`](#{entry.module.__name__}.{name})",
+                    f"[`{entry.name}`](#{entry.name})",
+                    inputs,
+                    _selected_by(entry.name, name),
+                )
+            )
+    table = _table(("Produces", "Section", "From", "Selected by"), rows)
+    return table + "\n" + "\n".join(sections)
+
+
+def _first_sentence(text: str) -> str:
+    sentence = _one_line(text).split(". ")[0]
+    return sentence if sentence.endswith(".") else sentence + "."
+
+
+def synthetic_table() -> str:
+    """The variables `viresco.testing.data_gen` has a table row for."""
+    from viresco.testing.data_gen.daily import DAILY_VARS
+    from viresco.testing.data_gen.static import STATIC_VARS
+
+    rows = []
+    for kind, table in (("daily", DAILY_VARS), ("static", STATIC_VARS)):
+        module = _griffe_module(f"viresco.testing.data_gen.{kind}")
+        for name, var in sorted(table.items()):
+            docstring = module[name].docstring
+            rows.append(
+                (
+                    f"`{name}`",
+                    f"`{var.units}`",
+                    kind,
+                    _first_sentence(docstring.value) if docstring else "",
+                )
+            )
+    return _table(("Variable", "Units", "Kind", "Generated as"), rows)
 
 
 def _table(header: tuple[str, ...], rows: list[tuple[str, ...]]) -> str:
@@ -481,10 +597,7 @@ def reference(entry: Module) -> str:
         (output_rows if name in outputs else intermediate_rows).append(row)
 
     header = ("Unit", "Frequency")
-    parts = [
-        f"Python API: [`{entry.module.__name__}`](../reference/modules/"
-        f"viresco.models/{entry.name}.md)\n"
-    ]
+    parts = []
     if rows := _settings_rows(entry.module):
         parts += [
             f"### Settings: `[{entry.name}]`\n",
@@ -508,6 +621,15 @@ def reference(entry: Module) -> str:
             "below lists those a run with another setting also needs.\n",
             *variants,
         ]
+    parts += [
+        "### API\n",
+        "Each node's signature and docstring; its parameters and settings are "
+        "in the tables above.\n",
+        *(
+            _api_block(f"{entry.module.__name__}.{name}", 4, parameters=False)
+            for name, _ in find_functions(entry.module)
+        ),
+    ]
     return "\n".join(parts)
 
 
@@ -529,21 +651,25 @@ def _notebook_title(path: Path) -> str:
 def guides(models: list[str]) -> dict[str, list[tuple[str, str]]]:
     """For each model, the documented guides that run it, as (title, link).
 
-    Links are relative to ``docs/models/``. A recipe runs the models its
-    ``config.toml`` has sections for; the quickstart, which has no committed
-    config, runs the models its notebook passes to ``catena init -m``.
+    Links are relative to ``docs/models/``. A guide or recipe runs the models
+    its ``config.toml`` has sections for.
     """
     found: dict[str, list[tuple[str, str]]] = {model: [] for model in models}
-    quickstart = RECIPES / "quickstart" / "demo.py"
-    used = set(re.findall(r"catena init(?: -m \w+)*? -m (\w+)", quickstart.read_text()))
-    for model in sorted(used & set(models)):
-        found[model].append((_notebook_title(quickstart), "../guides/quickstart.md"))
-    for recipe in _documented_recipes():
-        sections = tomllib.loads((RECIPES / recipe / "config.toml").read_text())
-        title = _notebook_title(RECIPES / recipe / "demo.py")
+    documents = [
+        (RECIPES / "quickstart" / notebook, f"../guides/{page}.md")
+        for notebook, page in (
+            ("demo.py", "quickstart"),
+            ("python.py", "quickstart-python"),
+        )
+    ] + [
+        (RECIPES / recipe / "demo.py", f"../recipes/{recipe}.md")
+        for recipe in _documented_recipes()
+    ]
+    for notebook, link in documents:
+        sections = tomllib.loads((notebook.parent / "config.toml").read_text())
         for model in models:
             if model in sections:
-                found[model].append((title, f"../recipes/{recipe}.md"))
+                found[model].append((_notebook_title(notebook), link))
     return found
 
 
@@ -558,6 +684,9 @@ def main() -> None:
     (args.output / "models.md").write_text(models_table(modules, found))
     (args.output / "variables.md").write_text(variables_table(modules, found))
     (args.output / "couplings.md").write_text(couplings_table(modules, found))
+    (args.output / "coupling_nodes.md").write_text(coupling_nodes())
+    (args.output / "drivers.md").write_text(drivers_page(modules))
+    (args.output / "synthetic.md").write_text(synthetic_table())
     models = [entry for entry in modules if entry.kind == MODELS]
     for directory in ("reference", "guides"):
         (args.output / directory).mkdir(exist_ok=True)
