@@ -141,6 +141,13 @@ custom_checkbox = true
 
 [project.markdown_extensions.tables]
 
+# Pandoc citations: `[@key]` against one bibliography for the whole site, placed
+# at each page's `<!-- bibliography -->`. Zensical's cache does not see edits to
+# the .bib, so `just docs` builds with --clean.
+[project.markdown_extensions.zensical_pandoc_citations]
+bibliography = "docs_tools/references.bib"
+strict = true
+
 # Mkdocstrings
 # ------------
 

@@ -64,6 +64,7 @@ docs = [
     "marimo-md-export>=0.11.0rc2",
     "mkdocstrings-python>=2.0.3",
     "zensical>=0.0.24,<0.0.74",
+    "zensical-pandoc-citations>=0.1.0rc1",
 ]
 recipes = [
     "matplotlib>=3.10.8",
@@ -81,7 +82,7 @@ module-name = "viresco"
 
 [tool.uv]
 exclude-newer = "1 week"
-exclude-newer-package = { marimo-md-export = false , xarray-annotated = false , ukceh-catena = false , dotdoc = false , sgam = false , rothc-py = false , xharvest = false }
+exclude-newer-package = { marimo-md-export = false , xarray-annotated = false , ukceh-catena = false , dotdoc = false , sgam = false , rothc-py = false , xharvest = false , zensical-pandoc-citations = false }
 
 [tool.uv.sources]
 rothc-py = { git = "https://github.com/SatTerC/rothc_py.git" }
