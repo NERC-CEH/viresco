@@ -64,6 +64,7 @@ docs = [
     "marimo-md-export>=0.11.0rc2",
     "mkdocstrings-python>=2.0.3",
     "zensical>=0.0.24,<0.0.74",
+    "zensical-pandoc-citations",
 ]
 recipes = [
     "matplotlib>=3.10.8",
@@ -88,6 +89,7 @@ rothc-py = { git = "https://github.com/SatTerC/rothc_py.git" }
 sgam = { git = "https://github.com/SatTerC/sgam.git" }
 ukceh-catena = { git = "https://github.com/NERC-CEH/catena", tag = "v0.5.0rc1" }
 xharvest = { git = "https://github.com/NERC-CEH/xharvest", branch = "main" }
+zensical-pandoc-citations = { git = "https://github.com/jmarshrossney/zensical-pandoc-citations", tag = "v0.1.0rc1" }
 
 [tool.pyright]
 venvPath = "."

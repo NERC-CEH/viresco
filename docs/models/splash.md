@@ -10,7 +10,7 @@ icon: lucide/droplet
 
 <!-- stub: what SPLASH is for, in a sentence or two. -->
 
-- Daily bucket water balance: soil moisture, actual evapotranspiration (AET) and runoff ([Davis et al., 2017](https://doi.org/10.5194/gmd-10-689-2017)).
+- Daily bucket water balance: soil moisture, actual evapotranspiration (AET) and runoff [@Davis2017].
 - Driven by precipitation, temperature and sunshine fraction; elevation and latitude set the radiation.
 - Wraps [pyrealm](https://github.com/ImperialCollegeLondon/pyrealm)'s implementation; [pyrealm's SPLASH docs](https://pyrealm.readthedocs.io/en/latest/users/splash.html) are the authority on the theory.
 - Stateful: soil moisture carries from one day to the next.
@@ -50,7 +50,7 @@ $$
     type: note
 
 pyrealm 2.0.0 uses the configured capacity for runoff but a fixed 150 mm for the supply rate.
-viresco uses the configured capacity for both, as [Theory](#theory) and [Davis et al. (2017)](https://doi.org/10.5194/gmd-10-689-2017) specify.
+viresco uses the configured capacity for both, as [Theory](#theory) and Davis et al. [-@Davis2017] specify.
 ///
 
 ### Initial soil moisture
@@ -63,10 +63,10 @@ viresco uses the configured capacity for both, as [Theory](#theory) and [Davis e
 
 ### Sunshine fraction from measured radiation
 
-- SPLASH derives all its radiation from sunshine fraction $s_f$: shortwave as $\tau R_a$, with $\tau = (0.25 + 0.5\,s_f)(1 + 2.67\times10^{-5} z)$ ([Linacre, 1968](https://doi.org/10.1016/0002-1571(68)90022-8)), and net longwave from $s_f$ and temperature.
+- SPLASH derives all its radiation from sunshine fraction $s_f$: shortwave as $\tau R_a$, with $\tau = (0.25 + 0.5\,s_f)(1 + 2.67\times10^{-5} z)$ [@Linacre1968], and net longwave from $s_f$ and temperature.
 - `sunshine_fraction_method = "shortwave"` inverts that relation from a measured `shortwave_radiation`, for sites with a radiometer but no sunshine recorder (e.g. COSMOS-UK).
 - $s_f$ is clipped to 0–1. On days with $\tau < 0.25$ SPLASH's shortwave then exceeds the measurement; a third of November–February days at Chimney Meadows (COSMOS-UK) fall there.
-- Net longwave still comes from [Prentice et al. (1993)](https://doi.org/10.1016/0304-3800(93)90126-D); a longwave measurement goes unused.
+- Net longwave still comes from Prentice et al. [-@Prentice1993]; a longwave measurement goes unused.
 
 ### Missing values
 
@@ -79,6 +79,10 @@ viresco uses the configured capacity for both, as [Theory](#theory) and [Davis e
 - A gap is an error because soil moisture carries over: everything after it would be lost. Fill it in a node upstream, or mask the cell.
 - A misconfigured input that makes every climate variable NaN looks like a masked block: NaN outputs, no error.
 - Dates must be consecutive; a missing date is an error.
+
+## Bibliography
+
+<!-- bibliography -->
 
 ## Reference
 

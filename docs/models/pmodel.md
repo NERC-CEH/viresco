@@ -10,11 +10,11 @@ icon: lucide/leaf
 
 <!-- stub: what the P-model is for, and why one would pick it over ACM. -->
 
-- Optimality-based light use efficiency model of GPP ([Stocker et al., 2020](https://doi.org/10.5194/gmd-13-1545-2020)): plants acclimate to their environment rather than taking fixed traits per PFT.
+- Optimality-based light use efficiency model of GPP [@Stocker2020], in which plants acclimate to their environment rather than taking fixed traits per PFT.
 - Three hypotheses:
-    - **Least cost**: water loss is balanced against carbon fixation, setting $\chi = c_i/c_a$ ([Prentice et al., 2014](https://doi.org/10.1111/ele.12211)).
+    - **Least cost**: water loss is balanced against carbon fixation, setting $\chi = c_i/c_a$ [@Prentice2014].
     - **Coordination**: $V_\text{cmax}$ is just enough to use the available light.
-    - **Cost–benefit**: $J_\text{max}$ is balanced against $V_\text{cmax}$ ([Wang et al., 2017](https://doi.org/10.1038/s41477-017-0006-x)).
+    - **Cost–benefit**: $J_\text{max}$ is balanced against $V_\text{cmax}$ [@Wang2017].
 - Needs no biome-specific calibration: light, temperature, CO₂, VPD, soil moisture and fAPAR.
 - Wraps [pyrealm](https://github.com/ImperialCollegeLondon/pyrealm)'s implementation; [pyrealm's P-model docs](https://pyrealm.readthedocs.io/en/latest/users/pmodel/module_overview.html) are the authority on the theory.
 - Run daily, though pyrealm's `PModel` has no timestep of its own: each step assumes plants acclimated to that step's drivers.
@@ -84,6 +84,10 @@ $$\text{GPP} = \text{LUE} \cdot \text{PPFD} \cdot f_{\text{APAR}}$$
 - SGAM reads GPP, LUE and iWUE as weekly means, via `[[resample]]` (see [Combining models](../guides/combining-models.md)).
 - GPP and LUE need converting too: the couplings `gpp__pmodel` and `lue__pmodel` act on the daily values.
 - iWUE needs no coupling: pyrealm and SGAM both use µmol mol⁻¹.
+
+## Bibliography
+
+<!-- bibliography -->
 
 ## Reference
 

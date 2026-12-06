@@ -10,7 +10,7 @@ icon: lucide/worm
 
 <!-- stub: what RothC is for. -->
 
-- Monthly soil organic carbon turnover in non-waterlogged soils ([Jenkinson, 1990](https://doi.org/10.1098/rstb.1990.0177)).
+- Monthly soil organic carbon turnover in non-waterlogged soils [@Jenkinson1990].
 - Decay rates depend on clay content, temperature, moisture and plant cover.
 - Stateful: the pools carry over from month to month, after a spin-up.
 - Wraps [our fork](https://github.com/SatTerC/RothC_Py) of [Rothamsted Research's Python implementation](https://github.com/Rothamsted-Models/RothC_Py/), repackaged for pip and ~20× faster.
@@ -64,8 +64,12 @@ Full details:
 
 ### Other sources of inputs
 
-- `inert_organic_matter` is loaded, unless `inert_organic_matter_from = "falloon"` derives it from total SOC, `organic_carbon_stocks`: $\text{IOM} = 0.049\,\text{SOC}^{1.139}$ ([Falloon et al., 1998](https://doi.org/10.1016/S0038-0717(97)00256-3)).
+- `inert_organic_matter` is loaded, unless `inert_organic_matter_from = "falloon"` derives it from total SOC, `organic_carbon_stocks`: $\text{IOM} = 0.049\,\text{SOC}^{1.139}$ [@Falloon1998].
 - `soil_carbon_input_monthly` can come from SGAM's litter pool: `soil_carbon_input_monthly_from = "sgam"`; see [Couplings](couplings.md).
+
+## Bibliography
+
+<!-- bibliography -->
 
 ## Reference
 

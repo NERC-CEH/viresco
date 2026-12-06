@@ -46,12 +46,16 @@ tag; `tests/test_recipes.py` checks they agree, so a catena bump updates both.
 - Model documentation pages have four sections, in order: Overview (ending
   with the DAG and the generated guide links), Theory (the science, ending with
   the fitted ranges, for a fitted model), Details (the implementation: which
-  equations from which source, and where it departs from them) and Reference.
+  equations from which source, and where it departs from them) and Reference,
+  with a Bibliography holding only `<!-- bibliography -->` before Reference on a
+  page that cites anything.
   Reference is the snippet `just catalogue` generates from the signatures,
   contracts and docstrings, and holds no prose; do not restate in prose anything
   its tables say; that includes the inputs each non-default `@config.when`
-  variant adds, which it lists from `catena.scaffold.variant_inputs`. Citations are inline links to a DOI or URL,
-  with no references list. Write numpydoc parameters as a bare name with no
+  variant adds, which it lists from `catena.scaffold.variant_inputs`. Cite with
+  pandoc's `[@key]` (zensical-pandoc-citations), against the one bibliography,
+  `docs_tools/references.bib`; the build fails on a key missing from it.
+  Docstrings are read as source too, so they cite as plain author-year text. Write numpydoc parameters as a bare name with no
   `: type`: griffe renders the docstring type in place of the annotation, which
   empties the Annotations column of the API reference.
 - Configurable settings are keyword-only arguments, after a bare `*`, on the

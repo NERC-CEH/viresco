@@ -9,7 +9,7 @@ icon: lucide/leaf
 
 <!-- stub: what ACM is for, and why one would pick it over the P-model. -->
 
-- Daily canopy GPP from a few drivers available at daily, regional scale ([Williams et al., 1997](https://doi.org/10.1890/1051-0761%281997%29007%5B0882%3APGPPIT%5D2.0.CO%3B2)).
+- Daily canopy GPP from a few drivers available at daily, regional scale [@Williams1997].
 - An emulator: ten parameters fitted to a multilayer half-hourly soil–plant–atmosphere model, then tested without refitting at Harvard Forest, Toolik Lake (Alaska) tundra and an Oregon conifer transect.
 - viresco implements version 1, as published; the DALEC and CARDAMOM variants differ in structure and are not reproduced.
 - No state: each day's GPP depends only on that day's drivers.
@@ -104,6 +104,10 @@ Fitted over the driver ranges of the paper's Table 1; outside them ACM extrapola
 ### Tests
 
 - `tests/test_acm.py` checks against the paper's predictions for the six Toolik Lake plots (Table 5, Fig. 3).
+
+## Bibliography
+
+<!-- bibliography -->
 
 ## Reference
 

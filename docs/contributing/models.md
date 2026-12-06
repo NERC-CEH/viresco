@@ -78,9 +78,10 @@ Cutting a corner is fine: say so in the pull request and open an issue.
     | Overview | What it does, where the code comes from; then the generated DAG and guide links |
     | Theory | The science, ending with fitted ranges for a fitted model |
     | Details | Which equations from which source; where viresco departs from them |
+    | Bibliography | `<!-- bibliography -->`, where the cited works are listed; only on a page that cites |
     | Reference | Generated from the code: settings, inputs, outputs, and each node's API entry; no prose |
 
-    - Cite inline, as links to a DOI or URL.
+    - Cite as `[@key]` (pandoc syntax), adding the entry, with its DOI, to `docs_tools/references.bib`.
     - Don't restate the Reference tables: units and meanings belong in docstrings.
 
 2. The page in the `zensical.toml` nav, under its `DOMAIN`'s section.
