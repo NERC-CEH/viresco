@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.13"
+# requires-python = ">=3.12"
 # dependencies = [
 #   "ukceh-viresco==0.8.0",
 #   "ukceh-catena",

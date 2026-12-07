@@ -15,7 +15,7 @@ Composable models of the terrestrial carbon and water cycles, for [catena][caten
 
 ## Installation
 
-- Python 3.13 or later.
+- Python 3.12 or later.
 - viresco is not on PyPI; install it from GitHub:
 
     ```sh

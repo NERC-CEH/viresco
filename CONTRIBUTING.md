@@ -16,7 +16,7 @@ viresco is in alpha: breaking changes to the config schema, the Python API and b
 
 ## Development setup
 
-Needs Python 3.13, [uv](https://docs.astral.sh/uv/getting-started/installation/) and [just](https://github.com/casey/just).
+Needs Python 3.12, [uv](https://docs.astral.sh/uv/getting-started/installation/) and [just](https://github.com/casey/just).
 
 ```sh
 git clone https://github.com/SatTerC/viresco.git
