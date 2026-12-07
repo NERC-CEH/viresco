@@ -1,7 +1,7 @@
 """The directory recipes' pipelines still validate and run against their own data.
 
-A recipe directory carries a ``config.toml``, and either the data it runs on or a
-``make_data.py`` that writes it. Exporting a notebook fails when a cell raises,
+A recipe directory carries a `config.toml`, and either the data it runs on or a
+`make_data.py` that writes it. Exporting a notebook fails when a cell raises,
 but only the documented recipes are exported, and only by the docs workflow, so
 these tests are what catch a recipe that has drifted from the library.
 """
@@ -48,7 +48,7 @@ def test_recipe_runs(name, tmp_path):
 
 
 def _config(name: str, results_dir: Path) -> catena.ParsedConfig:
-    """Load ``name``'s config, writing its outputs under ``results_dir``."""
+    """Load `name`'s config, writing its outputs under `results_dir`."""
     config = catena.load_config(RECIPES / name / "config.toml")
     for spec in config.output_specs.values():
         spec.path = str(results_dir / Path(spec.path).name)
@@ -56,7 +56,7 @@ def _config(name: str, results_dir: Path) -> catena.ParsedConfig:
 
 
 def test_documented_recipes_match_the_docs_nav():
-    """``documented_recipes`` in the justfile lists exactly the Recipes in the nav.
+    """`documented_recipes` in the justfile lists exactly the Recipes in the nav.
 
     The justfile exports the notebooks the docs build needs, and the nav links them,
     so a recipe in one and not the other is either a dead link or a stale export.

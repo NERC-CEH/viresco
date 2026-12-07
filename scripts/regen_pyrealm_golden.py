@@ -1,4 +1,4 @@
-"""Regenerate ``tests/data/pyrealm_golden.json``, the pyrealm unit anchor.
+"""Regenerate `tests/data/pyrealm_golden.json`, the pyrealm unit anchor.
 
 The golden file pins *absolute* pyrealm output magnitudes for a fixed set of
 inputs, alongside the unit strings viresco declares for those outputs.

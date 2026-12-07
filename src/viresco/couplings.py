@@ -3,7 +3,7 @@
 No model knows the others exist. Two connect only where a name and its units
 line up, and between viresco's models they mostly do not, so each function here
 makes one model's output into a node another consumes. Each is named
-``<target>__<source>``, for the node it produces and the registered model it
+`<target>__<source>`, for the node it produces and the registered model it
 takes from, and is selected by a key named for its target:
 
 ```toml
@@ -13,10 +13,10 @@ volumetric_water_content_from = "splash"
 
 No coupling has a default, so a key left unset adds no node and the section is
 harmless when enabled. A coupling acts at its source's frequency; a coarser
-consumer takes means or totals of it by ``[[resample]]``.
+consumer takes means or totals of it by `[[resample]]`.
 `viresco.testing.generate_config` writes the keys wherever a model's input is
 produced, under another name or in other units, by another chosen model. See
-``docs/adr/0003-component-kinds.md``.
+`docs/adr/0003-component-kinds.md`.
 """
 
 from typing import Annotated
@@ -43,10 +43,10 @@ def volumetric_water_content__splash(
 ) -> Annotated[DataArray, Unit("m3 m-3"), DAILY]:
     """Volumetric water content, from SPLASH's depth of water in a bucket.
 
-    The P-model, as pyrealm's ``theta`` with a ``lavergne20`` optimal chi, and
+    The P-model, as pyrealm's `theta` with a `lavergne20` optimal chi, and
     SGAM, against each plant type's wilting point and field capacity, want the
     fraction of the soil's volume that is water. SPLASH holds a depth of water in
-    a bucket of capacity ``max_soil_moisture``, so their ratio is the relative
+    a bucket of capacity `max_soil_moisture`, so their ratio is the relative
     saturation, and multiplying by a porosity makes it a volume fraction.
 
     Parameters
@@ -75,7 +75,7 @@ def aridity_index__splash(
 ) -> Annotated[DataArray, Unit("1")]:
     """Climatological aridity: potential evapotranspiration over precipitation.
 
-    pyrealm's ``sandoval`` quantum yield takes one aridity index per cell, the
+    pyrealm's `sandoval` quantum yield takes one aridity index per cell, the
     ratio of the two totals over the whole record. It is PET, not actual
     evapotranspiration, since actual evapotranspiration is what the soil gave
     up, so its ratio to precipitation is near 1 wherever water limits
@@ -103,8 +103,8 @@ def ppfd__splash(
     A unit conversion: the daily total becomes the mean rate over the 24-hour
     day. SPLASH estimates the radiation from sunshine fraction and latitude, so
     this needs no radiation input beyond what SPLASH already takes. The key
-    ``ppfd_from = "splash"`` also turns off `viresco.drivers.radiation`'s
-    ``ppfd``, so the two may be enabled together.
+    `ppfd_from = "splash"` also turns off `viresco.drivers.radiation`'s
+    `ppfd`, so the two may be enabled together.
 
     Parameters
     ----------

@@ -1,6 +1,6 @@
 """`viresco.couplings`: each conversion, and the keys that select them.
 
-A coupling is ``<target>__<source>``, selected by ``<target>_from = "<source>"``
+A coupling is `<target>__<source>`, selected by `<target>_from = "<source>"`
 with no default. The conventions are checked for every function, so a new
 coupling is covered as soon as it is written; the conversions are checked one by
 one against hand-computed values.

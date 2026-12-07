@@ -2,7 +2,7 @@
 
 `config_gen` writes a config for a chosen set of models, with the resamples and
 couplings between them; `data_gen` fills a config's input files with synthetic
-data. Users start a config with ``catena init`` instead.
+data. Users start a config with `catena init` instead.
 """
 
 from .config_gen import (

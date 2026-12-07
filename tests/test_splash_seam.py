@@ -1,12 +1,12 @@
-"""Tests for the SPLASH ``apply_ufunc`` block seam (``viresco.models.splash._splash``).
+"""Tests for the SPLASH `apply_ufunc` block seam (`viresco.models.splash._splash`).
 
 Like the P-Model, SPLASH is a *whole-block* pyrealm model — it vectorises over the
-spatial axis internally and loops only over ``time`` (soil moisture carries state day to
-day). The seam replaces a bespoke ``xarray_io`` ``.data`` pull with ``xr.apply_ufunc``
-(``time`` as the core dim, ``pixel`` the broadcast dim, ``vectorize=False`` so pyrealm
+spatial axis internally and loops only over `time` (soil moisture carries state day to
+day). The seam replaces a bespoke `xarray_io` `.data` pull with `xr.apply_ufunc`
+(`time` as the core dim, `pixel` the broadcast dim, `vectorize=False` so pyrealm
 still vectorises the block), which both keeps a future dask backend reachable *and* fixes
-a live correctness bug: the old code passed ``latitude[0]``/``elevation[0]``/
-``max_soil_moisture[0]`` to pyrealm, so every pixel silently received pixel 0's static
+a live correctness bug: the old code passed `latitude[0]`/`elevation[0]`/
+`max_soil_moisture[0]` to pyrealm, so every pixel silently received pixel 0's static
 parameters.
 
 The contract is `seam.SeamContract`'s, against an independent whole-block pyrealm
@@ -89,7 +89,7 @@ def _reference_block(inputs: dict) -> dict[str, np.ndarray]:
     """Independent whole-block pyrealm reference with statics correctly broadcast.
 
     Returns a dict of (time, pixel) numpy arrays, the anchor for the regression check.
-    ``lat``/``elv`` go in as ``(1, pixel)`` (broadcast over time); ``kWm`` as ``(pixel,)``
+    `lat`/`elv` go in as `(1, pixel)` (broadcast over time); `kWm` as `(pixel,)`
     — the layout pyrealm requires and the bug fix relies on.
     """
     calendar = pyrealm.core.calendar.Calendar(inputs["dates"].values)
@@ -182,7 +182,7 @@ class TestPerPixelStaticsThreaded:
 
 
 class TestCapacityReachesAET:
-    """``max_soil_moisture`` sets the supply rate in AET, not only the cap and runoff."""
+    """`max_soil_moisture` sets the supply rate in AET, not only the cap and runoff."""
 
     def _pair(self, capacities: list[float]) -> dict:
         """Two pixels with identical sites and climate, differing only in capacity."""
@@ -238,7 +238,7 @@ class TestCapacityReachesAET:
 
 
 class TestPrescribedInitialState:
-    """``initial_soil_moisture`` replaces the spin-up as the run's starting state."""
+    """`initial_soil_moisture` replaces the spin-up as the run's starting state."""
 
     def test_first_day_starts_from_the_given_state(self, splash_inputs):
         initial = _static(np.array([10.0, 60.0, 170.0]))
@@ -442,7 +442,7 @@ class TestInvalidPixels:
 
     @pytest.mark.parametrize("pixels", [[0, 1], [1]])
     def test_model_failure_warns_and_keeps_going(self, splash_inputs, pixels):
-        """Fails once pyrealm clips ``hi_pre`` at -1, when this pixel stops being NaN."""
+        """Fails once pyrealm clips `hi_pre` at -1, when this pixel stops being NaN."""
         inputs = dict(splash_inputs)
         inputs["latitude"] = _static(np.array([51.5, -80.0, 10.0]))
         with pytest.warns(
@@ -514,7 +514,7 @@ class TestChunkedGaps:
 
 
 class TestLatitudeCheck:
-    """`splash` declares latitude in degrees, which CF's ``degrees_north`` meets."""
+    """`splash` declares latitude in degrees, which CF's `degrees_north` meets."""
 
     @staticmethod
     def _labelled(splash_inputs, latitude_units: str) -> dict:
@@ -550,11 +550,11 @@ class TestLatitudeCheck:
 
 
 class TestSunshineFractionFromShortwave:
-    """``sunshine_fraction_method = "shortwave"`` inverts SPLASH's own radiation model."""
+    """`sunshine_fraction_method = "shortwave"` inverts SPLASH's own radiation model."""
 
     @staticmethod
     def _shortwave(sf: np.ndarray) -> xr.DataArray:
-        """The surface shortwave pyrealm's SPLASH models from ``sf``, in W m-2."""
+        """The surface shortwave pyrealm's SPLASH models from `sf`, in W m-2."""
         model = pyrealm.splash.splash.SplashModel(
             lat=LATITUDE[None, :],
             elv=ELEVATION[None, :],

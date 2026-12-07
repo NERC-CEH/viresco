@@ -196,7 +196,6 @@ def _(mo):
 
 @app.cell
 def _(GraphStyle, GraphvizSpec, dr):
-    #: Shared appearance for every sub-graph drawn below.
     GRAPH_STYLE = GraphvizSpec(
         show_legend=False,
         graphviz_kwargs={
@@ -204,12 +203,13 @@ def _(GraphStyle, GraphvizSpec, dr):
             "node_attr": {"fontsize": "11"},
         },
     )
+    """Shared appearance for every sub-graph drawn below."""
     style = GraphStyle.from_driver(dr, spec=GRAPH_STYLE)
 
     def show_path(upstream, downstream, **graph_attr):
         """Draw the sub-DAG connecting two nodes, using the shared style.
 
-        Keyword arguments update a copy of the shared ``graph_attr`` rather
+        Keyword arguments update a copy of the shared `graph_attr` rather
         than replacing it, so one graph can change its orientation and keep the
         rest of the style.
         """

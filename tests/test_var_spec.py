@@ -25,13 +25,14 @@ N_PIXELS = N_LAT * N_LON
 
 
 def _documented_names(module) -> set[str]:
-    """Module-level names followed by a string literal, i.e. an attribute docstring."""
+    """Public module-level names followed by a string literal (attribute docstring)."""
     body = ast.parse(inspect.getsource(module)).body
     return {
         node.targets[0].id
         for node, following in pairwise(body)
         if isinstance(node, ast.Assign)
         and isinstance(node.targets[0], ast.Name)
+        and not node.targets[0].id.startswith("_")
         and isinstance(following, ast.Expr)
         and isinstance(following.value, ast.Constant)
         and isinstance(following.value.value, str)

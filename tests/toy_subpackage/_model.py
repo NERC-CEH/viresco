@@ -13,7 +13,7 @@ class ToyOut(TypedDict):
     """Outputs of the `toy` node."""
 
     scaled_precipitation: Annotated[DataArray, Unit("mm d-1"), DAILY]
-    """Precipitation multiplied by ``factor``."""
+    """Precipitation multiplied by `factor`."""
 
 
 @extract_fields()

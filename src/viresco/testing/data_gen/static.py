@@ -33,8 +33,8 @@ _POOL_BY_TYPE: dict[int, tuple[float, float, float]] = {
 }
 
 
-#: g m-2 per t ha-1: SGAM takes its pools in g m-2.
 _G_M2_PER_T_HA = 100.0
+"""g m-2 per t ha-1: SGAM takes its pools in g m-2."""
 
 
 def _pool(ctx: StaticCtx, index: int) -> NDArray[np.float64]:
@@ -163,5 +163,5 @@ stem_pool_init = Var(
 """Initial stem carbon, looked up from the pixel's `plant_type`."""
 
 
-#: Static variables, keyed by the name used in a config's ``[inputs]`` section.
 STATIC_VARS: dict[str, Var] = collect_vars(sys.modules[__name__])
+"""Static variables, keyed by the name used in a config's `[inputs]` section."""

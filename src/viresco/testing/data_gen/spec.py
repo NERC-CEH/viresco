@@ -9,9 +9,9 @@ adding rows to the tables in `viresco.testing.data_gen.daily` /
 
 The generator is called with a context (`DailyCtx` or `StaticCtx`) that carries
 the grid and the random-draw helpers, and knows the shape the variable should
-have. A daily generator therefore returns ``(n_days, n_pixels)`` and a static one
-``(n_pixels,)``, but neither has to say so: anything broadcastable to that shape
-is accepted, so a spatially uniform variable can return a ``(n_days, 1)`` column
+have. A daily generator therefore returns `(n_days, n_pixels)` and a static one
+`(n_pixels,)`, but neither has to say so: anything broadcastable to that shape
+is accepted, so a spatially uniform variable can return a `(n_days, 1)` column
 and a constant can return a scalar.
 """
 
@@ -28,15 +28,16 @@ from numpy.typing import DTypeLike, NDArray
 
 logger = logging.getLogger(__name__)
 
-#: Length of the seasonal cycle in days.
 DAYS_PER_YEAR = 365.25
+"""Length of the seasonal cycle in days."""
 
-#: Defaults for `Grid`: a small box over the United Kingdom, starting on a
-#: non-leap year. Nothing in the tables assumes this particular box — the
-#: generators are written against latitude itself, or against a variable's
-#: position within whatever grid it is given — but it is the region the values
-#: were sanity-checked over.
 DEFAULT_START_DATE = "2020-01-01"
+"""Defaults for `Grid`: a small box over the United Kingdom, starting on a
+non-leap year. Nothing in the tables assumes this particular box — the
+generators are written against latitude itself, or against a variable's
+position within whatever grid it is given — but it is the region the values
+were sanity-checked over.
+"""
 DEFAULT_LAT_RANGE = (50.0, 54.0)
 DEFAULT_LON_RANGE = (-4.0, 2.0)
 
@@ -48,17 +49,17 @@ class Var:
     Attributes
     ----------
     units : str
-        CF-style unit string, written to the file as the ``units`` attribute.
+        CF-style unit string, written to the file as the `units` attribute.
     long_name : str
-        Human-readable name, written as the ``long_name`` attribute.
+        Human-readable name, written as the `long_name` attribute.
     gen : Callable
         Called with a `DailyCtx` or `StaticCtx` and returning anything
         broadcastable to that context's shape.
     bounds : tuple
-        ``(lower, upper)`` clip applied to the generated values, either of which
-        may be ``None``. This is the place to state a variable's physical range —
+        `(lower, upper)` clip applied to the generated values, either of which
+        may be `None`. This is the place to state a variable's physical range —
         non-negative precipitation, a 0-1 fraction — rather than clipping inside
-        ``gen``.
+        `gen`.
     dtype : DTypeLike
         dtype of the stored values. Only needs setting for integer-valued
         variables such as class labels.
@@ -111,9 +112,9 @@ class Grid:
     """The lat/lon grid and time axis the synthetic data is generated on.
 
     Pixels are the cartesian product of the latitude and longitude points. The
-    generators see them flattened in row-major order, so ``lat`` and ``lon`` are
+    generators see them flattened in row-major order, so `lat` and `lon` are
     per-pixel arrays rather than axes; `Resolver` reshapes each result onto the
-    ``(y, x)`` grid, whose coordinates are `y` and `x`.
+    `(y, x)` grid, whose coordinates are `y` and `x`.
     """
 
     def __init__(
@@ -148,7 +149,7 @@ class Grid:
                 "axis": "Y",
             },
         )
-        """Latitude of each grid row, the ``y`` dimension coordinate."""
+        """Latitude of each grid row, the `y` dimension coordinate."""
         self.x = xr.DataArray(
             lon_grid[0, :],
             dims="x",
@@ -158,7 +159,7 @@ class Grid:
                 "axis": "X",
             },
         )
-        """Longitude of each grid column, the ``x`` dimension coordinate."""
+        """Longitude of each grid column, the `x` dimension coordinate."""
 
 
 class _Ctx:
@@ -181,17 +182,17 @@ class _Ctx:
 
     @property
     def lat(self) -> NDArray[np.float64]:
-        """Latitude of each pixel, shape ``(n_pixels,)``."""
+        """Latitude of each pixel, shape `(n_pixels,)`."""
         return self.grid.lat
 
     @property
     def lon(self) -> NDArray[np.float64]:
-        """Longitude of each pixel, shape ``(n_pixels,)``."""
+        """Longitude of each pixel, shape `(n_pixels,)`."""
         return self.grid.lon
 
     @property
     def lat_norm(self) -> NDArray[np.float64]:
-        """Position within the grid's latitude span, shape ``(n_pixels,)``.
+        """Position within the grid's latitude span, shape `(n_pixels,)`.
 
         0 at the grid's southern edge, 1 at its northern one. Use this for a
         gradient that should hold wherever the grid is placed; use `lat` when the
@@ -201,7 +202,7 @@ class _Ctx:
 
     @property
     def lon_norm(self) -> NDArray[np.float64]:
-        """Position within the grid's longitude span, shape ``(n_pixels,)``.
+        """Position within the grid's longitude span, shape `(n_pixels,)`.
 
         0 at the grid's western edge, 1 at its eastern one.
         """
@@ -216,7 +217,7 @@ class _Ctx:
         return self.grid.n_days
 
     def static(self, name: str) -> NDArray[np.float64]:
-        """Values of another static variable, shape ``(n_pixels,)``."""
+        """Values of another static variable, shape `(n_pixels,)`."""
         return self._resolver.static(name).values.reshape(-1)
 
     def uniform(self, low: float, high: float) -> NDArray[np.float64]:
@@ -226,16 +227,16 @@ class _Ctx:
         return self.rng.normal(loc, scale, self.shape)
 
     def integers(self, low: int, high: int) -> NDArray[np.float64]:
-        """Integers drawn uniformly from ``[low, high)``, as floats."""
+        """Integers drawn uniformly from `[low, high)`, as floats."""
         return self.rng.integers(low, high, self.shape).astype(float)
 
 
 class StaticCtx(_Ctx):
-    """Context for a time-invariant variable, shape ``(n_pixels,)``."""
+    """Context for a time-invariant variable, shape `(n_pixels,)`."""
 
     @property
     def shape(self) -> tuple[int, ...]:
-        """Shape of a static field: ``(n_pixels,)``."""
+        """Shape of a static field: `(n_pixels,)`."""
         return (self.grid.n_pixels,)
 
     def smooth_noise(self, scale: float) -> NDArray[np.float64]:
@@ -250,39 +251,39 @@ class StaticCtx(_Ctx):
 
 
 class DailyCtx(_Ctx):
-    """Context for a time-varying variable, shape ``(n_days, n_pixels)``.
+    """Context for a time-varying variable, shape `(n_days, n_pixels)`.
 
     The time-axis helpers (`day`, `doy`, `cycle`, `ar1`) return column vectors of
-    shape ``(n_days, 1)``, so combining them with the per-pixel `lat` / `lon`
+    shape `(n_days, 1)`, so combining them with the per-pixel `lat` / `lon`
     arrays broadcasts to the full field without any explicit reshaping.
     """
 
     @property
     def shape(self) -> tuple[int, ...]:
-        """Shape of a daily field: ``(n_days, n_pixels)``."""
+        """Shape of a daily field: `(n_days, n_pixels)`."""
         return (self.grid.n_days, self.grid.n_pixels)
 
     @property
     def day(self) -> NDArray[np.float64]:
-        """Days since the start of the run, shape ``(n_days, 1)``."""
+        """Days since the start of the run, shape `(n_days, 1)`."""
         return np.arange(self.grid.n_days, dtype=float)[:, np.newaxis]
 
     @property
     def doy(self) -> NDArray[np.float64]:
-        """Day of year, shape ``(n_days, 1)``."""
+        """Day of year, shape `(n_days, 1)`."""
         return self.day % DAYS_PER_YEAR
 
     def daily(self, name: str) -> NDArray[np.float64]:
-        """Values of another daily variable, shape ``(n_days, n_pixels)``."""
+        """Values of another daily variable, shape `(n_days, n_pixels)`."""
         return self._resolver.daily(name).values.reshape(self.grid.n_days, -1)
 
     def cycle(
         self, amplitude: float, phase: float = 0.0, baseline: float = 0.0
     ) -> NDArray[np.float64]:
-        """Return a one-year sinusoid, shape ``(n_days, 1)``.
+        """Return a one-year sinusoid, shape `(n_days, 1)`.
 
-        ``phase`` shifts the peak: the default puts it a quarter-year in, and
-        ``-pi / 2`` puts it mid-year, which is what a northern-hemisphere summer
+        `phase` shifts the peak: the default puts it a quarter-year in, and
+        `-pi / 2` puts it mid-year, which is what a northern-hemisphere summer
         peak wants.
         """
         return baseline + amplitude * np.sin(
@@ -290,11 +291,11 @@ class DailyCtx(_Ctx):
         )
 
     def ar1(self, sigma: float, phi: float = 0.7) -> NDArray[np.float64]:
-        """AR(1) noise: ``noise[t] = phi * noise[t-1] + innovation[t]``.
+        """AR(1) noise: `noise[t] = phi * noise[t-1] + innovation[t]`.
 
         The innovation variance is scaled so the stationary marginal standard
-        deviation equals ``sigma``. Pixels are independent, but each has temporal
-        autocorrelation ``phi`` — weather is correlated day to day, and models
+        deviation equals `sigma`. Pixels are independent, but each has temporal
+        autocorrelation `phi` — weather is correlated day to day, and models
         that integrate state respond quite differently to white noise.
         """
         n_days, n_pixels = self.shape
@@ -313,7 +314,7 @@ class Resolver:
 
     Results are memoised, so a variable used as a dependency by several others
     (elevation, temperature) is generated once and every consumer sees the same
-    field. A name absent from the tables is passed to ``fallback``, which
+    field. A name absent from the tables is passed to `fallback`, which
     invents a plausible `Var` from the name alone.
     """
 
@@ -333,11 +334,11 @@ class Resolver:
         self._resolving: set[tuple[str, str]] = set()
 
     def daily(self, name: str) -> xr.DataArray:
-        """Generate (or return the cached) daily variable ``name``."""
+        """Generate (or return the cached) daily variable `name`."""
         return self._resolve(name, "daily")
 
     def static(self, name: str) -> xr.DataArray:
-        """Generate (or return the cached) static variable ``name``."""
+        """Generate (or return the cached) static variable `name`."""
         return self._resolve(name, "static")
 
     def _resolve(self, name: str, kind: str) -> xr.DataArray:

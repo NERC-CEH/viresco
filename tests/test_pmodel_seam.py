@@ -1,8 +1,8 @@
-"""Tests for the P-Model ``apply_ufunc`` block seam (``viresco.models.pmodel._pmodel``).
+"""Tests for the P-Model `apply_ufunc` block seam (`viresco.models.pmodel._pmodel`).
 
 Unlike RothC/SGAM, the P-Model is a *whole-block* model: pyrealm vectorises over the
 spatial axis internally, so there was never a per-pixel Python loop. The seam replaces a
-bespoke ``xarray_io`` ``.data`` pull/repack with ``xr.apply_ufunc`` (no core dims, since
+bespoke `xarray_io` `.data` pull/repack with `xr.apply_ufunc` (no core dims, since
 the model is element-wise), which keeps a future dask backend reachable.
 
 The contract is `seam.SeamContract`'s. Because the P-Model is element-wise, the

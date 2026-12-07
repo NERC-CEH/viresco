@@ -1,12 +1,11 @@
 """The models read dimension names off the data, so none is assumed.
 
-A static scan fails on any dimension name written into the package's source, and
-an end-to-end test checks that the models work on whatever non-time dimensions
-the data has. The four-model example pipeline runs on the generated ``(time, y,
-x)`` grid, on the same data stacked into one ``site`` dimension, and with every
-dimension renamed, and is expected to give the same numbers each time. The
-example config connects its models with `viresco.couplings` rather than
-expressions, so the same config serves every run.
+A static scan fails on any dimension name written into the package's source, and an
+end-to-end test checks that the models work on whatever non-time dimensions the data
+has. The four-model example pipeline runs on the generated `(time, y, x)` grid, on the
+same data stacked into one `site` dimension, and with every dimension renamed, and is
+expected to give the same numbers each time. The example config connects its models with
+`viresco.couplings` rather than expressions, so the same config serves every run.
 """
 
 import ast
@@ -42,7 +41,7 @@ def _docstrings(tree: ast.Module) -> set[int]:
 
 
 def _dim_names_in(path: Path) -> list[str]:
-    """Return each string, keyword or attribute in ``path`` named like a dimension."""
+    """Return each string, keyword or attribute in `path` named like a dimension."""
     tree = ast.parse(path.read_text())
     docstrings = _docstrings(tree)
     found = []

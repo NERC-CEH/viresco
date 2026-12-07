@@ -1,4 +1,4 @@
-"""Tests for the SGAM ``apply_ufunc`` pixel seam (``viresco.models.sgam._sgam``).
+"""Tests for the SGAM `apply_ufunc` pixel seam (`viresco.models.sgam._sgam`).
 
 The contract is `seam.SeamContract`'s. The reference is an independent per-pixel
 loop over sgam, on pixels with distinct plant types, mixed-sign latitudes and
@@ -81,7 +81,7 @@ def sgam_inputs() -> dict:
 
 
 def _reference_loop(inputs: dict) -> dict[str, np.ndarray]:
-    """Independent per-pixel reference, mirroring the pre-seam ``_sgam`` loop.
+    """Independent per-pixel reference, mirroring the pre-seam `_sgam` loop.
 
     Returns a dict of (time, pixel) numpy arrays, the anchor for the regression check.
     """
@@ -196,7 +196,6 @@ class TestSGAMSeam(SeamContract):
         return _node_inputs()
 
 
-#: The units `sgam` declares for each input of `_node_inputs`.
 _NODE_UNITS = {
     "temperature_weekly": "degC",
     "gpp_weekly": "g m-2 d-1",
@@ -209,6 +208,7 @@ _NODE_UNITS = {
     "stem_pool_init": "g m-2",
     "root_pool_init": "g m-2",
 }
+"""The units `sgam` declares for each input of `_node_inputs`."""
 
 
 def _sgam_node(**optional: xr.DataArray) -> dict[str, xr.DataArray]:

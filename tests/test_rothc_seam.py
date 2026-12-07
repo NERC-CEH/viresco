@@ -1,4 +1,4 @@
-"""Tests for the RothC ``apply_ufunc`` pixel seam (``viresco.models.rothc._rothc``).
+"""Tests for the RothC `apply_ufunc` pixel seam (`viresco.models.rothc._rothc`).
 
 The contract is `seam.SeamContract`'s. The reference is an independent per-pixel
 loop over rothc_py, on pixels with distinct soil parameters and climate, since a
@@ -76,7 +76,7 @@ def rothc_inputs() -> dict:
 
 
 def _reference_loop(inputs: dict) -> dict[str, np.ndarray]:
-    """Independent per-pixel reference, mirroring the pre-seam ``_rothc`` loop.
+    """Independent per-pixel reference, mirroring the pre-seam `_rothc` loop.
 
     Returns a dict of (time, pixel) numpy arrays, the anchor for the regression check.
     """

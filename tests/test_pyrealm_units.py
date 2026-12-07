@@ -5,21 +5,21 @@ the wrapped models agree with pyrealm called directly. They cannot catch the
 failure this file exists for. Both sides call the same pyrealm, so if upstream
 changes what a number *means*, the two move together and the comparison still
 passes, while every `@declare_units` annotation downstream becomes confidently
-wrong. `pyrealm` is pinned as ``>=2.0.0,<3``: the cap keeps a major release from
-arriving unreviewed on a plain ``uv lock --upgrade``, but a 2.x release is still
+wrong. `pyrealm` is pinned as `>=2.0.0,<3`: the cap keeps a major release from
+arriving unreviewed on a plain `uv lock --upgrade`, but a 2.x release is still
 free to change a convention, and nothing but this file would notice.
 
 This is not hypothetical. When these tests were written all three P-Model output
-annotations were wrong. GPP was labelled ``g m-2 d-1`` for what pyrealm reports
-as ``ug m-2 s-1``, a factor of 0.0864. LUE was labelled per-megajoule for a
-per-mole quantity. iWUE was labelled ``Pa`` for a ``umol mol-1`` mixing ratio.
+annotations were wrong. GPP was labelled `g m-2 d-1` for what pyrealm reports
+as `ug m-2 s-1`, a factor of 0.0864. LUE was labelled per-megajoule for a
+per-mole quantity. iWUE was labelled `Pa` for a `umol mol-1` mixing ratio.
 
 Four layers, each failing differently on purpose:
 
 1. `TestUpstreamUnitMetadata` compares viresco's declared units against pyrealm's
    own machine-readable tables. The cheapest check and the most direct. It would
    have caught the bug above for free.
-2. `TestGoldenValues` pins absolute magnitudes in ``data/pyrealm_golden.json``,
+2. `TestGoldenValues` pins absolute magnitudes in `data/pyrealm_golden.json`,
    catching a convention change even when upstream forgets to relabel it.
 3. `TestPModelInvariants` and `TestSplashInvariants` assert physical relations
    that hold in one unit system and not another. These say *what* moved when a
@@ -104,7 +104,7 @@ def golden() -> dict:
 def bounds() -> dict:
     """pyrealm's variable -> (unit, range) table.
 
-    ``_data`` is private, so guard it. If the hook moves, that is itself the
+    `_data` is private, so guard it. If the hook moves, that is itself the
     news, and a clear failure beats an AttributeError from inside a test body.
     """
     checker = pyrealm.core.bounds.BoundsChecker()
@@ -120,7 +120,7 @@ def bounds() -> dict:
 def declared_pmodel_inputs() -> dict[str, str]:
     """Units declared for every P-Model input, across `pmodel` and its input nodes.
 
-    The method-dependent inputs sit on the ``<axis>_inputs`` variants, not on
+    The method-dependent inputs sit on the `<axis>_inputs` variants, not on
     `pmodel`. Two variants can declare the same input, and must agree on it.
     """
     from viresco.models import pmodel as pmodel_module
@@ -303,8 +303,6 @@ class TestUpstreamApiNames:
         }
 
 
-#: pyrealm attributes `splash` deliberately does not return: orbital geometry, terms
-#: of the equations, and physical properties of air and water at each temperature.
 SPLASH_INTERMEDIATES = {
     "solar.nu",
     "solar.lambda_",
@@ -322,6 +320,9 @@ SPLASH_INTERMEDIATES = {
     "evap.econ",
     "evap.rx",
 }
+"""pyrealm attributes `splash` deliberately does not return: orbital geometry, terms
+of the equations, and physical properties of air and water at each temperature.
+"""
 
 
 @pytest.fixture(scope="module")
@@ -448,8 +449,8 @@ class TestSplashInvariants:
     def test_daily_water_balance_closes(self, splash_result):
         """dSM = P + condensation - AET - runoff, every day, every pixel.
 
-        The strongest check here. It ties ``mm`` (soil moisture, runoff) to
-        ``mm d-1`` (precipitation, AET) in a single identity, and breaks if
+        The strongest check here. It ties `mm` (soil moisture, runoff) to
+        `mm d-1` (precipitation, AET) in a single identity, and breaks if
         runoff becomes a rate, if AET's interval changes, or if soil moisture
         becomes a volumetric fraction. It runs on the wrapper's outputs, which is
         why condensation has to be one of them. The first day is left out because
@@ -507,7 +508,7 @@ class TestSplashInvariants:
         assert 0.1 < float(np.nanmax(pet)) < 15.0
 
     def test_elevation_is_metres(self):
-        """Transmissivity scales as ``1 + f * z``, with ``f`` per metre.
+        """Transmissivity scales as `1 + f * z`, with `f` per metre.
 
         Pins the scale, so elevation read as kilometres or feet fails, as well as
         elevation being ignored.

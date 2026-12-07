@@ -48,7 +48,7 @@ def _analyze_model_module(
         - 'non_data_inputs': list of config inputs (not DataArray type)
         - 'data_outputs': list of produced outputs of type xarray.DataArray
 
-    Each node's declaration is collected into ``declared`` as a side table, keyed
+    Each node's declaration is collected into `declared` as a side table, keyed
     by node name. Its `Freq` says which frequency the node runs at, and its unit
     tells a plain aggregation from a rate-to-total conversion.
     """
@@ -70,7 +70,7 @@ def _analyze_model_module(
     for v in all_vars:
         if (declaration := declaration_from_hint(v.type)) is not None:
             declared.setdefault(v.name, declaration)
-        # A declared node's type is ``Annotated[DataArray, ...]``; unwrap it so it
+        # A declared node's type is `Annotated[DataArray, ...]`; unwrap it so it
         # still counts as data.
         v_type = _unwrap_annotated(v.type)
         if v.is_external_input:
@@ -86,7 +86,7 @@ def _analyze_model_module(
 
 
 def _declared_unit(declaration: Declared | None) -> str | None:
-    """Return the unit a declaration carries in a `Unit` marker, else ``None``."""
+    """Return the unit a declaration carries in a `Unit` marker, else `None`."""
     if declaration is None or declaration.unit is None:
         return None
     return declaration.unit.unit
@@ -124,7 +124,7 @@ def _output_hints(module: ModuleType) -> dict[str, Any]:
 
 
 def _label_of(freq: Freq | None) -> str | None:
-    """Return the config label for a declared frequency, ``None`` for static.
+    """Return the config label for a declared frequency, `None` for static.
 
     A node with no `Freq` has no time axis. Daily and static nodes both have bare
     names, so this, not the name, is what tells them apart.
@@ -141,7 +141,7 @@ def _label_of(freq: Freq | None) -> str | None:
 
 
 def _node_name(base: str, label: str | None) -> str:
-    """Return the node name for ``base`` at the frequency ``label``.
+    """Return the node name for `base` at the frequency `label`.
 
     Daily and static nodes are bare; coarser ones carry their label as a suffix.
     This is viresco's naming convention, not catena's.
@@ -165,8 +165,6 @@ def get_builtin_models() -> list[str]:
     return [*registered(MODELS), *drivers]
 
 
-#: Registered modules `generate_config` cannot write a working config for, each
-#: with the reason. A config still enables one by naming its section.
 NOT_OFFERED: dict[str, str] = {
     "interpolate": (
         "its coarse inputs take a series at any step coarser than daily, so they "
@@ -174,6 +172,9 @@ NOT_OFFERED: dict[str, str] = {
         "they belong in"
     ),
 }
+"""Registered modules `generate_config` cannot write a working config for, each
+with the reason. A config still enables one by naming its section.
+"""
 
 
 def get_model_config(model_name: str) -> dict[str, Any]:
@@ -182,7 +183,7 @@ def get_model_config(model_name: str) -> dict[str, Any]:
     Settings are the keyword-only arguments of the node that consumes them.
     Every node function is read, not just the model node: Hamilton's
     `find_functions`, which in a subpackage includes the nodes its
-    ``__init__.py`` imports from submodules. Some settings sit off the model
+    `__init__.py` imports from submodules. Some settings sit off the model
     node: RothC's per-PFT DPM/RPM ratios are on
     `viresco.models.rothc.dpm_rpm_ratio_monthly`. The result is still one flat
     dict because catena merges a section's keys into one flat driver config
@@ -213,7 +214,7 @@ def _settings_of(func: Any) -> dict[str, Any]:
 
 
 def _module_path(name: str) -> str:
-    """Return the module registered under section ``name``, else ``name`` itself.
+    """Return the module registered under section `name`, else `name` itself.
 
     A name no kind registers is taken to be a module path, as for a custom module.
     """
@@ -223,15 +224,16 @@ def _module_path(name: str) -> str:
     return name
 
 
-#: Labels ordered fine to coarse, so an index comparison answers "can this be
-#: resampled onto that?" — resampling only ever coarsens.
 _LABEL_ORDER = tuple(temporal.BY_LABEL)
+"""Labels ordered fine to coarse, so an index comparison answers "can this be
+resampled onto that?" — resampling only ever coarsens.
+"""
 
 
 def _finest_source(produced: set[str | None], wanted: str | None) -> str | None:
-    """Return the finest produced frequency that could supply ``wanted``.
+    """Return the finest produced frequency that could supply `wanted`.
 
-    ``None`` when nothing produced can: either the base is not a model output at
+    `None` when nothing produced can: either the base is not a model output at
     all, or every frequency it is produced at is coarser than what the consumer
     wants. Resampling coarsens only, so a coarser producer is no help.
     """
@@ -248,9 +250,9 @@ def _finest_source(produced: set[str | None], wanted: str | None) -> str | None:
 
 
 def _accumulates(source_units: str | None, target_units: str | None) -> bool:
-    """Report whether ``target_units`` is ``source_units`` accumulated over time.
+    """Report whether `target_units` is `source_units` accumulated over time.
 
-    ``mm d-1`` coarsened onto ``mm`` is a *total*, not a mean: the consumer wants
+    `mm d-1` coarsened onto `mm` is a *total*, not a mean: the consumer wants
     the rate integrated over the period. Deciding it from the declared units is
     what keeps this general — nothing here knows which variables are fluxes.
 
@@ -271,18 +273,19 @@ def _accumulates(source_units: str | None, target_units: str | None) -> bool:
     return (source * registry.Unit("day")).dimensionality == target.dimensionality
 
 
-#: Coupling targets `generate_config` never selects on its own. Each is a model's
-#: estimate of a forcing that is better observed: SPLASH's PPFD is computed from
-#: sunshine fraction, which measured radiation outdoes. A config can still set
-#: the key by hand.
 _MANUAL_COUPLINGS = frozenset({"ppfd"})
+"""Coupling targets `generate_config` never selects on its own. Each is a model's
+estimate of a forcing that is better observed: SPLASH's PPFD is computed from
+sunshine fraction, which measured radiation outdoes. A config can still set
+the key by hand.
+"""
 
 
 def _coupling_targets() -> dict[str, tuple[str, str, Freq | None]]:
     """Return each coupling function's target node, source and frequency.
 
-    Keyed by function name, ``<target>__<source>``; the target's frequency is the
-    one its return annotation declares, ``None`` for a static target.
+    Keyed by function name, `<target>__<source>`; the target's frequency is the
+    one its return annotation declares, `None` for a static target.
     """
     module = import_module(COUPLINGS)
     targets: dict[str, tuple[str, str, Freq | None]] = {}
@@ -304,9 +307,9 @@ def _infer_required_data(
     """Infer required data using analyze_model_module.
 
     Uses data_inputs from each model to construct input lists,
-    filters out model outputs, and determines resample lists. ``settings``, by
-    section, select the `@config.when` variants analysed, and a ``*_from`` key
-    under ``couplings`` selects that coupling.
+    filters out model outputs, and determines resample lists. `settings`, by
+    section, select the `@config.when` variants analysed, and a `*_from` key
+    under `couplings` selects that coupling.
     """
     settings = settings or {}
     flat = {
@@ -375,7 +378,7 @@ def _infer_required_data(
             summed.add(key)
 
     def _unmet(name: str) -> bool:
-        """Report whether no chosen module produces ``name``, even finer."""
+        """Report whether no chosen module produces `name`, even finer."""
         base, label = _base(name), _label(name)
         produced = produced_at.get(base, set())
         if label in produced:
@@ -533,9 +536,10 @@ def _infer_required_data(
     }
 
 
-#: Section labels whose variables have bare node names, so whose config sections
-#: set ``suffix = ""``. See `_node_name`.
 _BARE_LABELS = frozenset({"daily", "static"})
+"""Section labels whose variables have bare node names, so whose config sections
+set `suffix = ""`. See `_node_name`.
+"""
 
 
 def generate_config(
@@ -557,9 +561,9 @@ def generate_config(
         Dictionary mapping path keys to file paths.
     settings : Mapping[str, Mapping[str, Any]], optional
         Settings by section, written over the defaults, such as
-        ``{"pmodel": {"method_kphio": "sandoval"}}``. They select the
-        `@config.when` variants whose inputs the config loads, and a ``*_from``
-        key under ``"couplings"`` selects that coupling.
+        `{"pmodel": {"method_kphio": "sandoval"}}`. They select the
+        `@config.when` variants whose inputs the config loads, and a `*_from`
+        key under `"couplings"` selects that coupling.
 
     Returns
     -------
@@ -653,7 +657,7 @@ def _drop_repeated_settings(config_data: dict[str, Any], sections: list[str]) ->
     catena merges every section's keys into one flat config and raises on a key
     set in two sections. Two nodes in different modules may share a setting, as
     `viresco.drivers.radiation` and `viresco.couplings` share
-    ``par_photons_per_mj``, and then one value serves both, so it is written
+    `par_photons_per_mj`, and then one value serves both, so it is written
     once. Two different defaults for one name cannot both be honoured, so they
     raise.
     """

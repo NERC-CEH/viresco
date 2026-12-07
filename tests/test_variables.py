@@ -1,7 +1,7 @@
 """A node name means one quantity, in one unit, at one frequency.
 
 catena wires a pipeline by name, so every module that reads or writes
-``shortwave_radiation`` is talking about the same node, and a pipeline holding
+`shortwave_radiation` is talking about the same node, and a pipeline holding
 two of them passes one array to each. Two declared units for one name means
 that no data can satisfy both, which catena reports only once someone builds
 that particular pipeline. This checks every pair of registered modules now. See

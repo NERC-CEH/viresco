@@ -1,9 +1,9 @@
 """Everything that lists viresco's modules agrees with the registry.
 
-The ``catena.modules`` entry points are the one list of model, driver and
+The `catena.modules` entry points are the one list of model, driver and
 coupling modules
 (see `viresco.registry`). The places that cannot read it, the package
-``__all__`` lists and the documentation, are checked against it here, so that
+`__all__` lists and the documentation, are checked against it here, so that
 adding a module and forgetting one of them fails with a message naming it.
 """
 
@@ -26,13 +26,14 @@ from viresco.registry import (
 ROOT = Path(__file__).parent.parent
 DOCS = ROOT / "docs"
 
-#: For each package, the page each module has of its own, if any. The models
-#: overview and the drivers page are generated (`scripts/render_catalogue.py`),
-#: so they need no check.
 PAGES = {
     MODELS: "models/{name}.md",
     DRIVERS: None,
 }
+"""For each package, the page each module has of its own, if any. The models
+overview and the drivers page are generated (`scripts/render_catalogue.py`),
+so they need no check.
+"""
 
 
 def _nav_pages() -> set[str]:

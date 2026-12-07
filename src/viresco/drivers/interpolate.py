@@ -4,7 +4,7 @@ Two P-model drivers are not distributed daily. fAPAR comes as 4-, 8- or 10-day
 composites (MODIS MCD15A3H and MCD15A2H, VIIRS, Copernicus Global Land), with
 gaps where cloud defeated the retrieval. CO2 comes as a monthly or annual
 record, often one global series with no spatial axis. These nodes put both onto
-the pipeline's daily time axis, taken from ``temperature``.
+the pipeline's daily time axis, taken from `temperature`.
 
 Each series is interpolated linearly in time through its valid values, so a gap
 is bridged by the values either side of it. Days before the first valid value
@@ -33,7 +33,7 @@ def _interp_series(
     source: NDArray[np.float64],
     target: NDArray[np.float64],
 ) -> NDArray[np.float64]:
-    """Interpolate one series onto ``target`` through its finite values only."""
+    """Interpolate one series onto `target` through its finite values only."""
     valid = np.isfinite(values)
     if not valid.any():
         return np.full(target.shape, np.nan)
@@ -42,7 +42,7 @@ def _interp_series(
 
 
 def _to_daily(coarse: DataArray, template: DataArray, what: str) -> DataArray:
-    """Interpolate ``coarse`` onto ``template``'s time axis and spatial shape."""
+    """Interpolate `coarse` onto `template`'s time axis and spatial shape."""
     source_dim = sole_time_dim(coarse, what)
     target_dim = sole_time_dim(template, "temperature")
     # Times as float nanoseconds, the axis `np.interp` interpolates along.

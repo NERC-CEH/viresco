@@ -10,10 +10,10 @@ between them, each linked to its API reference entry as on the model pages.
 A coupling that only a non-default setting brings into play is drawn by giving
 its pair those settings in `SETTINGS`.
 
-Run through ``just graph-couplings``, which writes one snippet,
-``docs_tools/_generated/coupling_graphs.md``, for
-``models/couplings.md`` to include.
-It is not committed. Needs the Graphviz ``dot`` binary.
+Run through `just graph-couplings`, which writes one snippet,
+`docs_tools/_generated/coupling_graphs.md`, for
+`models/couplings.md` to include.
+It is not committed. Needs the Graphviz `dot` binary.
 """
 
 import argparse
@@ -35,15 +35,16 @@ from render_model_graph import PATHS, link
 from viresco.registry import MODELS, registered
 from viresco.testing.config_gen import generate_config
 
-#: Settings merged into a pair's generated config, by section, for a coupling
-#: the defaults leave out. SPLASH's aridity index feeds only the P-model's
-#: `sandoval` quantum yield, and `ppfd_from` is never selected on its own.
 SETTINGS: dict[tuple[str, str], dict[str, dict[str, Any]]] = {
     ("splash", "pmodel"): {
         "pmodel": {"method_kphio": "sandoval"},
         "couplings": {"aridity_index_from": "splash", "ppfd_from": "splash"},
     },
 }
+"""Settings merged into a pair's generated config, by section, for a coupling
+the defaults leave out. SPLASH's aridity index feeds only the P-model's
+`sandoval` quantum yield, and `ppfd_from` is never selected on its own.
+"""
 
 
 def _config(source: str, target: str) -> Config:
@@ -58,7 +59,7 @@ def _config(source: str, target: str) -> Config:
 
 
 def digraph(source: str, target: str) -> graphviz.Digraph | None:
-    """Draw the path from ``source`` to ``target``, or `None` if there is none."""
+    """Draw the path from `source` to `target`, or `None` if there is none."""
     parsed, _ = prepare_config(_config(source, target).parse())
     dr = build_driver_from_config(parsed)
     if not dr.what_is_the_path_between(source, target):

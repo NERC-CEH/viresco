@@ -26,7 +26,7 @@ def pressure(
 
     pyrealm's `calc_patm`, which assumes a linear temperature lapse with height.
     Its consumers declare a daily pressure, so the per-cell value is repeated
-    along the daily time axis of ``temperature``, which supplies nothing else.
+    along the daily time axis of `temperature`, which supplies nothing else.
 
     Parameters
     ----------

@@ -255,7 +255,7 @@ def _(catena, config, xr):
     )
 
     def simulate(max_soil_moisture):
-        """Run SPLASH with a uniform ``max_soil_moisture``, returning the one site."""
+        """Run SPLASH with a uniform `max_soil_moisture`, returning the one site."""
         capacity = xr.DataArray(float(max_soil_moisture), attrs={"units": "mm"})
         outputs = driver.execute(
             ["soil_moisture"],
@@ -284,9 +284,9 @@ def _(mo):
 @app.cell
 def _(np, observations, simulate):
     def fit_linear_map(modelled):
-        """Fit ``observations ≈ a + b * modelled`` on the observed days.
+        """Fit `observations ≈ a + b * modelled` on the observed days.
 
-        Returns the coefficients ``(a, b)`` and the mean squared residual.
+        Returns the coefficients `(a, b)` and the mean squared residual.
         """
         observed = ~np.isnan(observations)
         design = np.column_stack([np.ones(observed.sum()), modelled[observed]])

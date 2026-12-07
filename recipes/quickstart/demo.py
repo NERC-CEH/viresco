@@ -78,10 +78,10 @@ def _(Path, mo, os, shlex, shutil, subprocess, sys):
     workdir.mkdir()
 
     def sh(command: str) -> mo.Html:
-        """Run ``command`` in ``workdir`` and show it with its output, as a terminal would.
+        """Run `command` in `workdir` and show it with its output, as a terminal would.
 
-        Executables are looked up beside this Python first, so that ``catena``
-        resolves in a ``--sandbox`` environment.
+        Executables are looked up beside this Python first, so that `catena`
+        resolves in a `--sandbox` environment.
         """
         args = shlex.split(command)
         local = Path(sys.executable).parent / args[0]

@@ -40,7 +40,7 @@ def test_output_is_stamped_in_the_pmodel_units():
 
 
 def test_the_splash_coupling_turns_radiation_off():
-    """With ``ppfd_from = "splash"`` the coupling, not this module, makes ppfd."""
+    """With `ppfd_from = "splash"` the coupling, not this module, makes ppfd."""
     dr = build_driver(["viresco.drivers.radiation"], {"ppfd_from": "splash"})
     assert "ppfd" not in {v.name for v in dr.list_available_variables()}
 

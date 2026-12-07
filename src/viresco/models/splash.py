@@ -26,8 +26,8 @@ from xarray_annotated import Unit, check_annotations, stamp_output_units
 from .._chunks import chunk_like
 from ..temporal import DAILY, time_behaviour, time_index
 
-#: The process this model represents; see `viresco.registry.DOMAINS`.
 DOMAIN = "water"
+"""The process this model represents; see `viresco.registry.DOMAINS`."""
 
 
 class SplashOut(TypedDict):
@@ -47,10 +47,10 @@ class SplashOut(TypedDict):
     (millimetres per day).
 
     SPLASH computes this on the way to actual evapotranspiration, by the
-    Priestley-Taylor relation ``PET = (1 + k_w) * EET``, where equilibrium
-    evapotranspiration follows from daytime net radiation and ``k_w = 0.26``. It
+    Priestley-Taylor relation `PET = (1 + k_w) * EET`, where equilibrium
+    evapotranspiration follows from daytime net radiation and `k_w = 0.26`. It
     is the demand term in an aridity index, which `viresco.models.pmodel` needs
-    for ``method_kphio = "sandoval"``."""
+    for `method_kphio = "sandoval"`."""
     equilibrium_evapotranspiration: Annotated[DataArray, Unit("mm d-1"), DAILY]
     """Equilibrium evapotranspiration: the energy-limited loss from daytime net
     radiation, before the Priestley-Taylor scaling that gives potential
@@ -68,7 +68,7 @@ class SplashOut(TypedDict):
     The units follow the calculation, which converts a daily radiation total.
     pyrealm's docstrings say micromoles per square metre per second, but its
     values are moles per square metre per day. This is a daily total, unlike the
-    mean rate `viresco.models.pmodel` takes as ``ppfd``;
+    mean rate `viresco.models.pmodel` takes as `ppfd`;
     `viresco.drivers.radiation` converts one to the other."""
     net_longwave_radiation: Annotated[DataArray, Unit("W m-2"), DAILY]
     """Net longwave radiation, as a rate that is constant over the day."""
@@ -78,8 +78,6 @@ class SplashOut(TypedDict):
     """Net radiation over the hours when it is negative, so this is negative."""
 
 
-#: `SplashOut` field -> where pyrealm's `SplashModel` holds it. These are computed on
-#: construction, independently of the soil moisture iteration, so are simply read off.
 _FLUX_ATTRIBUTES = {
     "potential_evapotranspiration": "evap.pet_d",
     "equilibrium_evapotranspiration": "evap.eet_d",
@@ -91,20 +89,24 @@ _FLUX_ATTRIBUTES = {
     "daytime_net_radiation": "solar.daytime_net_radiation",
     "nighttime_net_radiation": "solar.nighttime_net_radiation",
 }
+"""`SplashOut` field -> where pyrealm's `SplashModel` holds it. These are computed on
+construction, independently of the soil moisture iteration, so are simply read off.
+"""
 
-#: `SplashOut` fields, in the order `_splash_block` returns them.
 _OUTPUT_FIELDS = (
     "actual_evapotranspiration",
     "soil_moisture",
     "runoff",
     *_FLUX_ATTRIBUTES,
 )
+"""`SplashOut` fields, in the order `_splash_block` returns them."""
 
-#: Elevations beyond these are not land surface, so are likely an undeclared fill value.
 _PLAUSIBLE_ELEVATION_M = (-500.0, 9000.0)
+"""Elevations beyond these are not land surface, so are likely an undeclared fill value.
+"""
 
-#: How many cells an error or warning lists before truncating.
 _MAX_CELLS_NAMED = 10
+"""How many cells an error or warning lists before truncating."""
 
 
 def _describe_cells(labels: NDArray) -> str:
@@ -115,11 +117,11 @@ def _describe_cells(labels: NDArray) -> str:
 
 
 def _cell_labels(time: str, *arrays: DataArray) -> DataArray:
-    """Label each cell of ``arrays``' non-time dimensions for `_describe_cells`.
+    """Label each cell of `arrays`' non-time dimensions for `_describe_cells`.
 
     A cell on one dimension is named by its coordinate value, as a site or an
-    index; a cell on several by ``dim=value`` for each, as ``y=50.0
-    x=-2.0``. A dimension with no coordinate gives its position instead.
+    index; a cell on several by `dim=value` for each, as
+    `y=50.0 x=-2.0`. A dimension with no coordinate gives its position instead.
     """
     template = xr.broadcast(
         *(a.isel({time: 0}, drop=True) if time in a.dims else a for a in arrays)
@@ -145,7 +147,7 @@ def _cell_labels(time: str, *arrays: DataArray) -> DataArray:
 
 
 def _require_consecutive_days(dates: DatetimeIndex) -> None:
-    """Raise if ``dates`` is not one sample per day without gaps.
+    """Raise if `dates` is not one sample per day without gaps.
 
     pyrealm takes its time steps by position, so it would run across a gap in the
     calendar as if the days on either side were adjacent.
@@ -197,11 +199,11 @@ def _run_pyrealm(
     max_iter: int,
     max_diff: float,
 ) -> tuple[NDArray[np.float64], ...]:
-    """Run SPLASH on ``(time, cell)`` arrays, in the order of `_OUTPUT_FIELDS`.
+    """Run SPLASH on `(time, cell)` arrays, in the order of `_OUTPUT_FIELDS`.
 
-    ``lat``/``elv`` go in as ``(1, cell)``: they pass through ``check_input_shapes``,
-    which demands equal ndim with the climate arrays, then ``broadcast_time``. ``kWm``
-    goes in as ``(cell,)``: it is neither time-broadcast nor shape-checked, and a 2D
+    `lat`/`elv` go in as `(1, cell)`: they pass through `check_input_shapes`,
+    which demands equal ndim with the climate arrays, then `broadcast_time`. `kWm`
+    goes in as `(cell,)`: it is neither time-broadcast nor shape-checked, and a 2D
     value corrupts the per-day spatial shape.
     """
     model = pyrealm.splash.splash.SplashModel(
@@ -240,11 +242,11 @@ def _splash_block(
 ) -> tuple[NDArray[np.float64], ...]:
     """Run SPLASH on a whole block, deciding each cell from its own inputs.
 
-    ``apply_ufunc`` places the ``time`` core dim last and hands every input the
+    `apply_ufunc` places the `time` core dim last and hands every input the
     block's other dimensions, however many there are, possibly as length-1 axes.
     Those are broadcast together and flattened into one axis of cells here,
     because the masked cells have to be picked out before pyrealm sees the rest;
-    the outputs are put back on the block's shape, with ``time`` last, in the
+    the outputs are put back on the block's shape, with `time` last, in the
     order of `_OUTPUT_FIELDS`.
 
     A cell's outcome must not depend on which other cells share its block, or the
@@ -360,10 +362,10 @@ def _splash(
     SPLASH is sequential along time (soil moisture carries state day to day) but
     embarrassingly parallel over space, so time is the input/output core dim and
     every other dimension, whatever there is of it, is broadcast (mapped).
-    ``vectorize`` is left ``False`` so the whole block reaches pyrealm in one call
-    and is vectorised internally; with ``dask="parallelized"`` a future dask
+    `vectorize` is left `False` so the whole block reaches pyrealm in one call
+    and is vectorised internally; with `dask="parallelized"` a future dask
     backend can still chunk over space.
-    Unset, ``initial_soil_moisture`` means the initial state comes from the spin-up.
+    Unset, `initial_soil_moisture` means the initial state comes from the spin-up.
     """
     _require_consecutive_days(dates)
     time = sole_time_dim(temperature, "temperature")
@@ -418,7 +420,7 @@ _INIT_METHODS = ("equilibrate", "prescribed")
 
 @config.when_not_in(soil_moisture_init_method=["prescribed"])
 def soil_moisture_init_inputs__equilibrate() -> dict[str, DataArray]:
-    """No extra inputs, for ``soil_moisture_init_method = "equilibrate"``."""
+    """No extra inputs, for `soil_moisture_init_method = "equilibrate"`."""
     return {}
 
 
@@ -427,21 +429,21 @@ def soil_moisture_init_inputs__equilibrate() -> dict[str, DataArray]:
 def soil_moisture_init_inputs__prescribed(
     initial_soil_moisture: Annotated[DataArray, Unit("mm")],
 ) -> dict[str, DataArray]:
-    """Supply the starting state, for ``soil_moisture_init_method = "prescribed"``.
+    """Supply the starting state, for `soil_moisture_init_method = "prescribed"`.
 
     Parameters
     ----------
     initial_soil_moisture
         Soil moisture on the day before the first date (millimetres), one value
-        per cell, between 0 and ``max_soil_moisture``.
+        per cell, between 0 and `max_soil_moisture`.
     """
     return {"initial_soil_moisture": initial_soil_moisture}
 
 
 _SUNSHINE_FRACTION_METHODS = ("input", "shortwave")
 
-#: A daily mean irradiance in W m-2 to a daily total in J m-2 d-1.
 _SECONDS_PER_DAY = 86400.0
+"""A daily mean irradiance in W m-2 to a daily total in J m-2 d-1."""
 
 
 def _extraterrestrial_radiation(
@@ -496,15 +498,15 @@ def sunshine_fraction__shortwave(
 ) -> Annotated[DataArray, Unit("1"), DAILY]:
     """Recover sunshine fraction from measured shortwave radiation.
 
-    For ``sunshine_fraction_method = "shortwave"``. SPLASH models the shortwave
-    radiation reaching the ground as ``tau * R_a``, where ``R_a`` is the radiation
-    at the top of the atmosphere and the transmissivity ``tau = (c + d * sf) *
-    (1 + f * elevation)`` (Linacre, 1968). This inverts that relation, with
-    pyrealm's own ``R_a`` and coefficients, so SPLASH's modelled shortwave
-    reproduces the measurement wherever the result lies in 0-1.
+    For `sunshine_fraction_method = "shortwave"`. SPLASH models the shortwave radiation
+    reaching the ground as `tau * R_a`, where `R_a` is the radiation at the top of the
+    atmosphere and the transmissivity `tau = (c + d * sf) * (1 + f * elevation)`
+    (Linacre, 1968). This inverts that relation, with pyrealm's own `R_a` and
+    coefficients, so SPLASH's modelled shortwave reproduces the measurement wherever the
+    result lies in 0-1.
 
     The result is clipped to 0-1. Overcast days whose transmissivity is below
-    ``c`` (0.25) clip to 0, so on those SPLASH overestimates shortwave; in the UK
+    `c` (0.25) clip to 0, so on those SPLASH overestimates shortwave; in the UK
     that can be a third of winter days. Sunshine fraction also sets SPLASH's net
     longwave radiation, which therefore follows from this value rather than from
     any longwave measurement.
@@ -550,14 +552,14 @@ def splash(
 ) -> SplashOut:
     """Run the SPLASH water balance model.
 
-    The daily calendar SPLASH needs is read off ``temperature``'s time
+    The daily calendar SPLASH needs is read off `temperature`'s time
     coordinate, and must have no missing days.
 
     Parameters
     ----------
     sunshine_fraction
         Fraction of daylight hours that are sunny (dimensionless, 0-1). An input
-        unless ``sunshine_fraction_method`` derives it.
+        unless `sunshine_fraction_method` derives it.
     temperature
         Daily mean air temperature (degrees Celsius).
     precipitation
@@ -571,26 +573,26 @@ def splash(
         Maximum soil moisture capacity (millimetres). Sets the runoff threshold and
         scales the rate at which the soil supplies water for evaporation.
     soil_moisture_init_inputs
-        Extra inputs for the configured ``soil_moisture_init_method``.
+        Extra inputs for the configured `soil_moisture_init_method`.
 
     Other Parameters
     ----------------
     sunshine_fraction_method
-        Where ``sunshine_fraction`` comes from: ``input`` reads it as an
-        input, and ``shortwave`` recovers it from measured shortwave radiation;
+        Where `sunshine_fraction` comes from: `input` reads it as an
+        input, and `shortwave` recovers it from measured shortwave radiation;
         see `sunshine_fraction__shortwave`.
     soil_moisture_init_method
-        Where the initial soil moisture comes from: ``equilibrate`` repeats the
-        first year until soil moisture stabilises, and ``prescribed`` takes it
-        from the ``initial_soil_moisture`` input; see
+        Where the initial soil moisture comes from: `equilibrate` repeats the
+        first year until soil moisture stabilises, and `prescribed` takes it
+        from the `initial_soil_moisture` input; see
         `soil_moisture_init_inputs__prescribed`.
     soil_moisture_init_max_iter
         Maximum number of one-year iterations used to estimate initial soil
         moisture. If any cell in a block with a non-NaN result has not converged
-        by then, the run stops with an error. Only used by ``equilibrate``.
+        by then, the run stops with an error. Only used by `equilibrate`.
     soil_moisture_init_max_diff
         Maximum acceptable difference between year-start and year-end soil
-        moisture (millimetres). Only used by ``equilibrate``.
+        moisture (millimetres). Only used by `equilibrate`.
 
     Returns
     -------
@@ -615,9 +617,9 @@ def splash(
     Raises
     ------
     ValueError
-        If ``sunshine_fraction_method`` or ``soil_moisture_init_method`` is not a
-        known method. Without this a misspelt ``prescribed`` would silently select
-        ``equilibrate``.
+        If `sunshine_fraction_method` or `soil_moisture_init_method` is not a
+        known method. Without this a misspelt `prescribed` would silently select
+        `equilibrate`.
     """
     if sunshine_fraction_method not in _SUNSHINE_FRACTION_METHODS:
         raise ValueError(

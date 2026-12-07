@@ -2,7 +2,7 @@
 
 catena wires a pipeline by name, so a parameter's annotation describes the node
 of that name, and a function's return annotation describes the node the function
-produces: its name with any `@config.when` suffix (``vpd__dewpoint``) dropped, or
+produces: its name with any `@config.when` suffix (`vpd__dewpoint`) dropped, or
 each field of a returned `TypedDict`, which `@extract_fields` splits into nodes.
 """
 
@@ -21,7 +21,7 @@ class Hint:
     node: str
     """The name of the node it describes."""
     where: str
-    """``module.function:parameter``, or ``module.function:return``."""
+    """`module.function:parameter`, or `module.function:return`."""
     hint: typing.Any
 
 
@@ -31,7 +31,7 @@ def node_name(func_name: str) -> str:
 
 
 def node_hints(module: ModuleType, *, skip: frozenset[str] = frozenset()) -> list[Hint]:
-    """Every parameter and output annotation on ``module``'s node functions."""
+    """Every parameter and output annotation on `module`'s node functions."""
     hints: list[Hint] = []
     for name, func in find_functions(module):
         if name in skip:
@@ -52,12 +52,12 @@ def node_hints(module: ModuleType, *, skip: frozenset[str] = frozenset()) -> lis
 
 
 def declared_freq(hint: typing.Any) -> Freq | None:
-    """Return the frequency ``hint`` declares, if any."""
+    """Return the frequency `hint` declares, if any."""
     declared = declaration_from_hint(hint)
     return None if declared is None else declared.freq
 
 
 def declared_unit(hint: typing.Any) -> str | None:
-    """Return the unit ``hint`` declares, as written, if any."""
+    """Return the unit `hint` declares, as written, if any."""
     declared = declaration_from_hint(hint)
     return None if declared is None or declared.unit is None else str(declared.unit)
