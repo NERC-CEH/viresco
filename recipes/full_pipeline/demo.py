@@ -3,14 +3,14 @@
 # dependencies = [
 #     "marimo",
 #     "matplotlib==3.10.9",
-#     "ukceh-viresco==0.8.0",
+#     "ukceh-viresco @ git+https://github.com/SatTerC/viresco@v0.8.0",
 #     "ukceh-catena",
 # ]
 #
 # [tool.uv.sources]
-# ukceh-viresco = { path = "../.." }
-# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", tag = "v0.5.0rc1" }
+# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0rc1" }
 # ///
+# ruff: noqa: B018, E501, F841, RUF001, RUF003, RUF100
 
 import marimo
 

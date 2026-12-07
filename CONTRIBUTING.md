@@ -26,18 +26,21 @@ source .venv/bin/activate
 uv run pre-commit install
 ```
 
-The pre-commit hooks run `uv-lock`, pyright and ruff, not the tests.
+The pre-commit hooks run `uv-lock`, pyright, ruff and desphinx, not the tests.
 
 ## Common tasks
 
 ```sh
-just              # lint, type check and test
-just test         # the test suite
-just lint         # ruff, and marimo check on the recipe notebooks
-just typecheck    # pyright
-just docs         # render graphs and tables, then build the site into site/
-just export <x>   # render recipe notebook <x> into docs/recipes/
-just export-all   # the quickstart and every documented recipe
+just                        # lint, type check, test and build the docs
+just test                   # the test suite
+just lint                   # ruff, and marimo check on the notebooks
+just typecheck              # pyright
+just docs                   # render graphs and tables, then build the site into site/
+just docs-notebooks         # run and export every notebook with a docs page
+just docs-notebooks <path>  # just that notebook
+just run-notebook <path>    # run a notebook as a script, against the working tree
+just edit <path>            # open a notebook in marimo, against the working tree
+just --list                 # the rest
 ```
 
 ## Documentation

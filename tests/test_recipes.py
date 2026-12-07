@@ -2,8 +2,8 @@
 
 A recipe directory carries a `config.toml`, and either the data it runs on or a
 `make_data.py` that writes it. Exporting a notebook fails when a cell raises,
-but only the documented recipes are exported, and only by the docs workflow, so
-these tests are what catch a recipe that has drifted from the library.
+but only the documented recipes are exported, and only by the docs workflow,
+so these tests are what catch a recipe that has drifted from the library.
 """
 
 import re
@@ -56,22 +56,28 @@ def _config(name: str, results_dir: Path) -> catena.ParsedConfig:
 
 
 def test_documented_recipes_match_the_docs_nav():
-    """`documented_recipes` in the justfile lists exactly the Recipes in the nav.
+    """The recipes whose notebook declares a page are exactly the Recipes in the nav.
 
-    The justfile exports the notebooks the docs build needs, and the nav links them,
-    so a recipe in one and not the other is either a dead link or a stale export.
+    `just docs-notebooks` exports every notebook that declares an `output`, and the
+    nav links them, so a recipe in one and not the other is either a dead link or a
+    stale export.
     """
-    justfile = (ROOT / "justfile").read_text()
-    match = re.search(r'^documented_recipes := "(.*)"$', justfile, re.MULTILINE)
-    assert match, "justfile defines no documented_recipes"
-    exported = set(match.group(1).split())
+    pages = {}
+    for name in DIRECTORY_RECIPES:
+        notebook = RECIPES / name / "demo.py"
+        if not notebook.exists():
+            continue
+        config = _script_metadata(notebook).get("tool", {}).get("marimo-md-export", {})
+        output = config.get("output", "")
+        if output.startswith("docs/recipes/"):
+            pages[name] = output
+    assert pages == {name: f"docs/recipes/{name}.md" for name in pages}
 
     nav = tomllib.loads((ROOT / "zensical.toml").read_text())["project"]["nav"]
     (recipes,) = [section["Recipes"] for section in nav if "Recipes" in section]
     linked = {Path(page).stem for page in recipes}
 
-    assert exported == linked
-    assert exported <= set(DIRECTORY_RECIPES)
+    assert set(pages) == linked
 
 
 def _script_metadata(notebook: Path) -> dict:

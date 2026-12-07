@@ -1,112 +1,72 @@
-_: lint typecheck test
+# This project's recipes. `copier update` never writes this file; the recipes it
+# maintains are in `template.just`, imported below. A recipe here with the name
+# of one there replaces it, and then no longer receives template changes.
+#
+# To add a step without replacing a recipe, redefine its hook:
+#   pre-docs: generate     runs `generate` before `docs` builds
+#   pre-release: check     runs `check` before `release` tags
 
-# Format and lint the package using ruff, and lint the recipe notebooks using marimo.
-lint:
-  ruff format
-  ruff check --fix
-  marimo check recipes/*/demo.py recipes/quickstart/python.py
+import 'template.just'
 
-# Variant of `lint` that doesn't cause any changes to files.
-lint-check:
-  ruff format --check
-  ruff check
-  marimo check recipes/*/demo.py recipes/quickstart/python.py
+# Replaces the template's, which given no paths fails on the recipes that have no
+# page (full_pipeline, pft_parameters): given none, this exports only the notebooks
+# that declare one.
+[doc('Export notebooks into the docs, or all with a page if none given')]
+[group('docs')]
+[arg('paths', pattern='\S+\.py')]
+[script]
+docs-notebooks *paths:
+  (( $# )) || set -- $(git grep -l '^# output = "docs/' -- 'recipes/*.py')
+  uv run --quiet --script dev/notebooks.py export "$@"
 
-# Run static type checker.
-typecheck:
-  pyright
+# Renders the generated docs snippets, which are not committed: rendering takes
+# well under a second, so a committed copy would only go stale silently.
+[private]
+pre-docs: graph-all graph-couplings catalogue
+  #!/usr/bin/env bash
+  set -euo pipefail
+  # `docs` does not export notebooks, which takes minutes, but every link to a
+  # missing export would break.
+  for md in $(sed -n 's/^# output = "\(.*\)"$/\1/p' $(git ls-files 'recipes/*.py')); do
+    [[ -f $md ]] || { echo "error: $md is missing; run \`just docs-notebooks\` first" >&2; exit 1; }
+  done
 
-# Run the full test suite.
-test:
-  pytest --verbose # --log-cli-level=INFO
+# The command-line quickstart downloads its inputs from GitHub at the release tag.
+[private]
+pre-release:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  v=$(uv version --short)
+  grep -q "raw/v$v/recipes/quickstart/inputs.nc" recipes/quickstart/demo.py \
+    || { echo "recipes/quickstart/demo.py does not download inputs.nc from v$v" >&2; exit 1; }
 
-# Run tests with coverage report.
-test-cov:
-  pytest --cov=viresco --cov-report=term-missing --cov-fail-under=90
-
-# Re-record the pyrealm unit anchor in tests/data/pyrealm_golden.json.
 # Only after reviewing *why* pyrealm's output changed. If a unit convention
 # moved, correct the annotation rather than the recorded numbers.
+[doc('Re-record the pyrealm unit anchor in tests/data/pyrealm_golden.json')]
+[group('maintain')]
 regen-pyrealm-golden:
   uv run python scripts/regen_pyrealm_golden.py
 
-# Render a model's DAG to the HTML snippet its docs page includes, each node
-# linked to its API reference entry (needs Graphviz).
+# Each node links to its API reference entry. Needs Graphviz.
+[doc("Render a model's DAG to the snippet its docs page includes")]
+[group('docs')]
 graph model:
   uv run python scripts/render_model_graph.py {{model}} docs_tools/_generated/graphs/{{model}}.html
 
-# Re-render the graph of every registered model in docs_tools/_generated/graphs/.
+# Render the DAG of every registered model
+[group('docs')]
 graph-all:
   @for m in $(uv run python -c 'from viresco.registry import MODELS, registered; print(*registered(MODELS))'); do just graph "$m"; done
 
-# Render the path between each pair of connected models for the couplings page (needs
-# Graphviz).
+# Needs Graphviz.
+[doc('Render the path between each pair of connected models')]
+[group('docs')]
 graph-couplings:
   uv run python scripts/render_coupling_graphs.py docs_tools/_generated/coupling_graphs.md
 
-# Render the generated docs snippets (models table, variable catalogue, couplings
-# table, and each model page's Reference section and guide links) into
-# docs_tools/_generated/, not committed.
+# The models table, variable catalogue, couplings table, and each model page's
+# Reference section and guide links.
+[doc('Render the generated docs tables into docs_tools/_generated/')]
+[group('docs')]
 catalogue:
   uv run python scripts/render_catalogue.py docs_tools/_generated
-
-# Build the documentation using Zensical.
-# Depends on `graph-all`, `graph-couplings` and `catalogue` because the model graphs and tables are
-# generated, not committed:
-# rendering one takes well under a second, so there is nothing to gain by
-# checking in a graph that a signature change would silently invalidate.
-# `--clean` because zensical's incremental cache does not track the files pulled
-# in by `pymdownx.snippets`, so a freshly rendered graph is otherwise ignored.
-# Does not depend on `export-all`, which takes minutes, but refuses to build
-# while any recipe notebook lacks an export, since every link to it would break.
-docs: graph-all graph-couplings catalogue
-  @for md in docs/guides/quickstart.md docs/guides/quickstart-python.md $(for r in {{documented_recipes}}; do echo "docs/recipes/$r.md"; done); do [ -f "$md" ] || { echo "error: $md is missing; run \`just export-all\` first" >&2; exit 1; }; done
-  zensical build --clean
-
-# The recipes published in the docs, which must match the Recipes nav in
-# zensical.toml. The others still run in tests/test_recipes.py.
-documented_recipes := "my_first_pipeline soil_moisture"
-
-# Export a single recipe notebook, `recipes/<recipe>/demo.py`, to the page its
-# script block names under `[tool.marimo-md-export]`.
-export recipe:
-  marimo-md-export "recipes/{{recipe}}/demo.py" --overflow scroll
-
-# Export the two quickstart guides, notebooks in recipes/quickstart/ published
-# under guides/; each script block names its page and icon.
-export-quickstart:
-  marimo-md-export recipes/quickstart/demo.py --overflow scroll
-  marimo-md-export recipes/quickstart/python.py --overflow scroll
-
-# Export the quickstart and every documented recipe notebook.
-export-all: export-quickstart
-  @for r in {{documented_recipes}}; do just export "$r"; done
-
-# Tag the version in pyproject.toml and push the tag.
-tag:
-  #!/usr/bin/env bash
-  set -euo pipefail
-  v=$(uv version --short)
-  [[ $v != *dev* ]] || { echo "refusing to tag dev version $v" >&2; exit 1; }
-  [[ $(git branch --show-current) == main ]] || { echo "not on main" >&2; exit 1; }
-  git diff --quiet HEAD || { echo "uncommitted changes" >&2; exit 1; }
-  stale=$(grep -L "\"ukceh-viresco==$v\"" recipes/*/demo.py recipes/quickstart/python.py || true)
-  [[ -z $stale ]] || { echo "recipes not pinned to ukceh-viresco==$v:" $stale >&2; exit 1; }
-  grep -q "raw/v$v/recipes/quickstart/inputs.nc" recipes/quickstart/demo.py \
-    || { echo "recipes/quickstart/demo.py does not download inputs.nc from v$v" >&2; exit 1; }
-  git fetch --quiet origin main
-  [[ $(git rev-parse HEAD) == $(git rev-parse origin/main) ]] \
-    || { echo "main differs from origin/main" >&2; exit 1; }
-  git tag -a "v$v" -m "v$v"
-  git push origin "v$v"
-
-# Create a GitHub release for the tagged version, deploying the docs if stable.
-release:
-  #!/usr/bin/env bash
-  set -euo pipefail
-  v=$(uv version --short)
-  git rev-parse --quiet --verify "refs/tags/v$v" >/dev/null \
-    || { echo "no tag v$v: run 'just tag' first" >&2; exit 1; }
-  pre=()
-  [[ ! $v =~ (a|b|rc)[0-9]+$ ]] || pre=(--prerelease)
-  gh release create "v$v" --verify-tag --generate-notes "${pre[@]}"

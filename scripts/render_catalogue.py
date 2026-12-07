@@ -640,7 +640,7 @@ RECIPES = ROOT / "recipes"
 
 
 def _documented_recipes() -> list[str]:
-    """The recipes in the Recipes nav, which `documented_recipes` must match."""
+    """The recipes in the Recipes nav: those whose notebook declares a page."""
     nav = tomllib.loads((ROOT / "zensical.toml").read_text())["project"]["nav"]
     pages = next(entry["Recipes"] for entry in nav if "Recipes" in entry)
     return [Path(page).stem for page in pages]

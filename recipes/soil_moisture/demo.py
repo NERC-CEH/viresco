@@ -4,7 +4,7 @@
 #     "marimo",
 #     "matplotlib==3.10.9",
 #     "numpy==2.4.4",
-#     "ukceh-viresco==0.8.0",
+#     "ukceh-viresco @ git+https://github.com/SatTerC/viresco@v0.8.0",
 #     "ukceh-catena",
 #     "scipy==1.17.1",
 #     "xarray==2026.4.0",
@@ -13,17 +13,18 @@
 # ]
 #
 # [tool.uv.sources]
-# ukceh-viresco = { path = "../.." }
-# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", tag = "v0.5.0rc1" }
+# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0rc1" }
 # xharvest = { git = "https://github.com/NERC-CEH/xharvest", branch = "main" }
 #
 # [tool.marimo-md-export]
 # output = "docs/recipes/soil_moisture.md"
+# overflow = "scroll"
 # ///
+# ruff: noqa: B018, E501, F841, RUF001, RUF003, RUF100
 
 import marimo
 
-__generated_with = "0.23.5"
+__generated_with = "0.25.2"
 app = marimo.App(width="medium", app_title="Soil moisture calibration")
 
 
@@ -208,7 +209,13 @@ def _(catena, config_path):
 
 
 @app.cell
-def _(dates, default_max_soil_moisture, default_soil_moisture, observations, plt):
+def _(
+    dates,
+    default_max_soil_moisture,
+    default_soil_moisture,
+    observations,
+    plt,
+):
     # @output: fig-observations
     _fig, _ax = plt.subplots(figsize=(12, 4))
     _ax.plot(dates, observations, color="k", lw=1, label="Observations")

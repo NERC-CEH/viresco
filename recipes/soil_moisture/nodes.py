@@ -3,8 +3,8 @@
 COSMOS-UK measures most of what SPLASH needs, under its own names and units. These
 nodes fill the gaps: precipitation becomes a gap-free rate, temperature and
 shortwave radiation are interpolated across missing days, and shortwave radiation
-is restated as a mean flux in W m-2, from which SPLASH recovers the sunshine fraction COSMOS-UK
-does not measure.
+is restated as a mean flux in W m-2, from which SPLASH recovers the sunshine
+fraction COSMOS-UK does not measure.
 `max_soil_moisture` is a starting value for the calibration in `demo.py`, which
 overrides it on every run.
 """

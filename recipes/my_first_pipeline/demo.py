@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
-#   "ukceh-viresco==0.8.0",
+#   "ukceh-viresco @ git+https://github.com/SatTerC/viresco@v0.8.0",
 #   "ukceh-catena",
 #   "marimo",
 #   "matplotlib==3.10.9",
@@ -10,12 +10,13 @@
 # ]
 #
 # [tool.uv.sources]
-# ukceh-viresco = { path = "../.." }
-# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", tag = "v0.5.0rc1" }
+# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0rc1" }
 #
 # [tool.marimo-md-export]
 # output = "docs/recipes/my_first_pipeline.md"
+# overflow = "scroll"
 # ///
+# ruff: noqa: B018, E501, F841, RUF001, RUF003, RUF100
 
 import marimo
 
