@@ -43,6 +43,7 @@ nav = [
           "adr/0001-node-names-and-module-frequency.md",
           "adr/0002-driven-pipelines.md",
           "adr/0003-component-kinds.md",
+          "adr/0004-assumptions-are-variants.md",
       ]},
   ]},
 ]
