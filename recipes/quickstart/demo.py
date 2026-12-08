@@ -179,7 +179,7 @@ def _(mo, shutil, trimmed, workdir):
     # The guide shows the download; the notebook copies the same file from beside
     # it, so it runs offline and on versions not yet tagged.
     data_url = (
-        "https://github.com/SatTerC/viresco/raw/v0.8.0/recipes/quickstart/inputs.nc"
+        "https://github.com/SatTerC/viresco/raw/v0.9.0rc1/recipes/quickstart/inputs.nc"
     )
     shutil.copy(workdir.parent / "inputs.nc", workdir / "inputs.nc")
     data_gen = True
