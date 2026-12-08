@@ -25,6 +25,10 @@ def _(mo):
 
     This recipe builds a pipeline out of all four of Viresco's models at once: SPLASH for the water balance, the P-model for photosynthesis, SGAM for plant carbon allocation, and RothC for soil carbon.
 
+    /// warning | SGAM is experimental
+    SGAM will be removed in viresco 0.10, and warns each time it runs; the SGAM model page in the documentation says why.
+    ///
+
     The models are the easy part.
     None of the four knows the others exist, and none of them imports another.
     Each declares its inputs by parameter name and its outputs by return value, and catena matches those names when it builds the DAG.

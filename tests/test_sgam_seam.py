@@ -15,6 +15,7 @@ from xarray_annotated.units import UnitError
 
 from viresco.models.sgam import (
     _SGAM_OUTPUT_NAMES,
+    EXPERIMENTAL_WARNING,
     _build_pft_params_dataset,
     _pft_int_to_enum,
     _pft_params_from_dataset,
@@ -25,6 +26,8 @@ from viresco.models.sgam import (
 N_WEEKS = 52
 N_PIXELS = 3
 WEEKLY_DATES = pd.date_range("2020-01-01", periods=N_WEEKS, freq="7D")
+STEP_DAYS = 7.0
+"""The step length of `WEEKLY_DATES`: SGAM gains `gpp_weekly` times this per step."""
 PIXELS = np.arange(N_PIXELS)
 
 # Per-pixel metadata — deliberately distinct so a mapping bug (e.g. all pixels getting
@@ -105,7 +108,7 @@ def _reference_loop(inputs: dict) -> dict[str, np.ndarray]:
             use_dynamic_allocation=True,
             hemisphere=hemisphere,
         )(
-            gpp=col("gpp_weekly", i),
+            gpp=col("gpp_weekly", i) * STEP_DAYS,
             temperature=col("temperature_weekly", i),
             soil_moisture=col("volumetric_water_content_weekly", i),
             vpd=col("vpd_weekly", i),
@@ -236,3 +239,43 @@ def test_optional_initial_pool_is_checked(name):
     assert not np.array_equal(supplied[output].values, omitted[output].values)
     with pytest.raises(UnitError, match=name):
         _sgam_node(**{name: pool.assign_attrs(units="kg m-2")})
+
+
+def test_sgam_warns_that_it_is_experimental():
+    """The node warns on every run that it is experimental and will be removed."""
+    with pytest.warns(FutureWarning, match="SGAM is experimental"):
+        _sgam_node()
+    assert "0.10" in EXPERIMENTAL_WARNING
+
+
+@pytest.mark.parametrize(("freq", "days"), [("7D", 7.0), ("14D", 14.0)])
+def test_growth_is_gpp_rate_times_step_length(sgam_inputs, freq, days):
+    """Each step's NPP is the daily GPP rate times the step's days, times CUE.
+
+    `gpp_weekly` is a mean daily rate (g m-2 d-1), while SGAM adds one step's
+    growth per step against weekly turnover rates; passing the rate unscaled
+    made every pool 7 times too small.
+    """
+    dates = pd.date_range("2020-01-01", periods=N_WEEKS, freq=freq)
+    inputs = {
+        name: value.assign_coords(time=dates)
+        if "time" in getattr(value, "dims", ())
+        else value
+        for name, value in sgam_inputs.items()
+    }
+    inputs["dates_weekly"] = dates
+    out = _sgam(**inputs)
+    npp = out["npp_leaf_weekly"] + out["npp_stem_weekly"] + out["npp_root_weekly"]
+    expected = inputs["gpp_weekly"] * days * out["cue_weekly"]
+    np.testing.assert_allclose(npp.values, expected.values, rtol=1e-12)
+
+
+def test_step_length_needs_two_steps(sgam_inputs):
+    """One timestep gives no step length to scale GPP by."""
+    inputs = {
+        name: value.isel(time=[0]) if "time" in getattr(value, "dims", ()) else value
+        for name, value in sgam_inputs.items()
+    }
+    inputs["dates_weekly"] = WEEKLY_DATES[:1]
+    with pytest.raises(ValueError, match="at least two timesteps"):
+        _sgam(**inputs)

@@ -25,6 +25,10 @@ def _(mo):
     mo.md(r"""
     # Bayesian Inference over SGAM PFT Parameters
 
+    /// warning | SGAM is experimental
+    SGAM will be removed in viresco 0.10, and warns each time it runs; the SGAM model page in the documentation says why.
+    ///
+
     This notebook demonstrates Bayesian inference over two plant functional type (PFT)
     parameters of the SGAM vegetation model:
 

@@ -50,7 +50,7 @@ The `catena` command, the config file and the file formats are all catena's.
 - [catena][catena]: the pipeline framework, built on [Hamilton][hamilton] and [xarray][xarray].
 - [pyrealm][pyrealm]: SPLASH and the P-model.
 - [RothC_Py](https://github.com/NERC-CEH/RothC_Py): our fork of the Rothamsted carbon model.
-- [SGAM](https://github.com/SatTerC/sgam): the vegetation carbon model.
+- [SGAM](https://github.com/SatTerC/sgam): the vegetation carbon model, experimental and removed in 0.10 ([why](models/sgam.md)).
 
 ## Roadmap
 

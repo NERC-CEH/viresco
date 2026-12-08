@@ -5,6 +5,12 @@ icon: lucide/layers
 
 # Simplified Growth and Allocation Model (SGAM)
 
+!!! warning "Experimental: removed in viresco 0.10"
+
+    SGAM has the known problems listed under [Details](#known-problems), and its parameters are untraced.
+    viresco 0.10 replaces it with DALEC-style vegetation carbon nodes written in viresco ([#100](https://github.com/SatTerC/viresco/issues/100)).
+    The `sgam` node emits a `FutureWarning` each time it runs.
+
 
 ## Overview
 
@@ -128,6 +134,24 @@ Two of the `sgam` node's inputs are built here, not loaded:
 - `disturbances`: daily severity from `gpp_obs`, `lai_obs` and `temperature`.
     - SGAM reads `disturbances_weekly`, the weekly *maximum*: a mean dilutes a short event and SGAM under-responds.
     - Make it with its own `[[resample]]`, `aggfunc = "max"`.
+
+`gpp_weekly` is a weekly mean of a daily rate, in g m⁻² d⁻¹, but SGAM adds one step's growth per step against weekly turnover rates.
+The node therefore multiplies it by each step's length in days, read from the time coordinate, with the last step repeating the length of the one before.
+Before viresco 0.9.0 it was passed unscaled, which made every pool 7 times too small.
+
+### Known problems
+
+- **CUE** is a heuristic of the LUE and iWUE scores, not a carbon use efficiency: it rises when stomata close, and `iwue_max` is several times typical iWUE, so that score stays low.
+- **Respiration by pool** splits GPP × (1 − CUE) by the allocation fractions of new growth, not by tissue maintenance.
+- **The drought modifier** is a diagnostic only: no other output depends on it.
+- **Allocation's drought terms** use the wilting point, field capacity and VPD threshold differently from the drought modifier: soil stress starts at the midpoint of the two and reaches 1 only at zero moisture, and VPD stress is greatest at the threshold where the modifier's begins.
+- **The temperature modifier** saturates at `temp_optimum` ± 4 °C, not over `temp_sensitivity` (40 °C) as SGAM documents.
+- **No phenology or labile pool**: seasonality is a fixed calendar sine, so deciduous leaves persist through winter.
+- **Disturbance**: outside crops, the leaf loss is severity × `disturbance_leaf_loss_frac`, though severity is already a fractional loss, and all of it goes to litter, including fire and grazing losses; for crops, any event is a full harvest.
+- **Detection** compares consecutive days of LAI, which satellite products give as 4- to 8-day composites.
+- **Week of year** is the ISO week, which reaches 53, against a 52-week sine; the `7D` resample's bins do not follow ISO weeks.
+- **Litter to RothC**: `soil_carbon_input_monthly__sgam` differences the cumulative litter pool, so the first week's litter is dropped.
+- **Mass balance** checks only that the update equation was applied, so it cannot fail in practice, and does not cover litter or removed carbon.
 
 ## Reference
 
