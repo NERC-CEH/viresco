@@ -141,26 +141,51 @@ def _behaviour(module: ModuleType) -> str:
     return max(seen, key=BEHAVIOURS.index)
 
 
+def _main_node(entry: Module) -> tuple[str, typing.Any]:
+    """The model's own node: its function name and the function.
+
+    The node named after the model (`splash`, or a variant such as
+    `interception__none`); otherwise the model's one node that none of its
+    other nodes consumes, as `crop_evapotranspiration` is for
+    `evapotranspiration`.
+    """
+    funcs = dict(find_functions(entry.module))
+    for name, func in funcs.items():
+        if name.partition("__")[0] == entry.name:
+            return name, func
+    consumed = {
+        param for func in funcs.values() for param in inspect.signature(func).parameters
+    }
+    ends = [(n, f) for n, f in funcs.items() if n.partition("__")[0] not in consumed]
+    if len(ends) != 1:
+        raise ValueError(
+            f"{entry.name!r} has no node named after it and {len(ends)} output "
+            f"nodes ({sorted(n for n, _ in ends)}); name one after the model"
+        )
+    return ends[0]
+
+
 def _model_behaviour(entry: Module) -> str:
     """The model node's behaviour, then its other nodes that read other steps."""
-    main = time_behaviour_of(getattr(entry.module, entry.name))
+    main_name, main_func = _main_node(entry)
+    main = time_behaviour_of(main_func)
     others = defaultdict(list)
     for name, func in find_functions(entry.module):
         behaviour = time_behaviour_of(func)
-        if name != entry.name and behaviour not in (main, "pointwise"):
+        if name != main_name and behaviour not in (main, "pointwise"):
             others[behaviour].append(f"`{name}`")
     notes = "; ".join(f"{b}: {', '.join(n)}" for b, n in sorted(others.items()))
     return main.capitalize() + (f" ({notes})" if notes else "")
 
 
 def _frequency(entry: Module) -> str:
-    """The frequency of the model's own node, the one named for the model."""
-    func = getattr(entry.module, entry.name)
+    """The frequency of the model's own node (see `_main_node`)."""
+    name, func = _main_node(entry)
     returned = typing.get_type_hints(func, include_extras=True)["return"]
     hints = (
         typing.get_type_hints(returned, include_extras=True)
         if typing.is_typeddict(returned)
-        else {entry.name: returned}
+        else {name: returned}
     )
     for hint in hints.values():
         declared = declaration_from_hint(hint)

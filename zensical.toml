@@ -30,7 +30,12 @@ nav = [
       "models/drivers.md",
       "models/couplings.md",
       "models/variables.md",
-      { "Water" = ["models/splash.md", "models/bucket.md"] },
+      { "Water" = [
+          "models/splash.md",
+          "models/bucket.md",
+          "models/evapotranspiration.md",
+          "models/interception.md",
+      ]},
       { "Photosynthesis" = ["models/pmodel.md", "models/acm.md"] },
       { "Vegetation" = ["models/sgam.md"] },
       { "Soil carbon" = ["models/rothc.md"] },

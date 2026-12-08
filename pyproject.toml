@@ -41,6 +41,8 @@ classifiers = [
 [project.entry-points."catena.modules"]
 acm = "viresco.models.acm"
 bucket = "viresco.models.bucket"
+evapotranspiration = "viresco.models.evapotranspiration"
+interception = "viresco.models.interception"
 splash = "viresco.models.splash"
 pmodel = "viresco.models.pmodel"
 sgam = "viresco.models.sgam"
