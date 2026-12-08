@@ -29,7 +29,11 @@ Where a process could be modelled but is not, a node states the assumption, as t
 
 The variant lives in the module of the process it stands in for, placed by ADR 0003 as that process would be, not in the module that consumes it.
 It is selected by `<quantity>_from`, as drivers and couplings are, and is the default, so a module runs alone in the conformance tests.
-Generated configs write the key, so a pipeline reads `crop_coefficient_from = "reference"` rather than nothing.
+The default variant also takes its key as a keyword-only setting whose default is its own value, `crop_coefficient_from: str = "reference"`.
+Hamilton passes a config key to a node that names it, so:
+
+- `catena init` and `config_gen` write the key with the settings, and a generated config reads `crop_coefficient_from = "reference"` rather than nothing;
+- the node raises on a value no variant names, where `config.when_not_in` alone would fall back to the default for a typo or for a variant not yet written.
 Its docstring and its model page state it as an assumption and name the variants planned to replace it.
 A later variant is added beside it under the same key, and its consumers do not change.
 
