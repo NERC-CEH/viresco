@@ -57,8 +57,9 @@ Documentation = "https://satterc.github.io/viresco"
 # Floors, not pins: raise one only for a feature you need, never past `exclude-newer`.
 [dependency-groups]
 dev = [
-    # For `marimo check`; notebooks declare their own dependencies.
-    "marimo>=0.23.16",
+    # For `marimo check`; notebooks declare their own dependencies. From 0.26.0
+    # `marimo check --fix` deletes the bare `return` ending a cell, as ruff does.
+    "marimo>=0.26.0",
     "pre-commit>=4.6.1",
     "pyright>=1.1.411",
     "ruff>=0.16.1",

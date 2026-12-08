@@ -39,7 +39,7 @@ just docs                   # render graphs and tables, then build the site into
 just docs-notebooks         # run and export every notebook with a docs page
 just docs-notebooks <path>  # just that notebook
 just run-notebook <path>    # run a notebook as a script, against the working tree
-just edit <path>            # open a notebook in marimo, against the working tree
+just edit-notebook <path>   # open a notebook in marimo, against the working tree
 just --list                 # the rest
 ```
 
