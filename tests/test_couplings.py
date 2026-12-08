@@ -66,10 +66,15 @@ def test_target_key_selects_exactly_this_coupling(name):
     assert _built(couplings, {f"{target}_from": source}) == {target}
 
 
-def test_volumetric_water_content_is_relative_saturation_times_porosity():
-    vwc = couplings.volumetric_water_content__splash(
-        _series(75.0, "mm"), _static(150.0, "mm"), bucket_porosity=0.4
-    )
+@pytest.mark.parametrize(
+    "coupling",
+    [
+        couplings.volumetric_water_content__splash,
+        couplings.volumetric_water_content__bucket,
+    ],
+)
+def test_volumetric_water_content_is_relative_saturation_times_porosity(coupling):
+    vwc = coupling(_series(75.0, "mm"), _static(150.0, "mm"), bucket_porosity=0.4)
     np.testing.assert_allclose(vwc.values, 0.2)
 
 

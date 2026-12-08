@@ -62,7 +62,45 @@ def volumetric_water_content__splash(
         Volume fraction of the soil that is pore space, the water content of the
         full bucket. 0.45 is a representative value for a mineral soil.
     """
-    return soil_moisture / max_soil_moisture * bucket_porosity
+    return _volume_fraction(soil_moisture, max_soil_moisture, bucket_porosity)
+
+
+@config.when(volumetric_water_content_from="bucket")
+@check_annotations
+@stamp_output_units(overwrite=True)
+def volumetric_water_content__bucket(
+    soil_moisture: Annotated[DataArray, Unit("mm"), DAILY],
+    max_soil_moisture: Annotated[DataArray, Unit("mm")],
+    *,
+    bucket_porosity: float = 0.45,
+) -> Annotated[DataArray, Unit("m3 m-3"), DAILY]:
+    """Volumetric water content, from the bucket model's store.
+
+    As `volumetric_water_content__splash`: the store over its capacity is the
+    relative saturation, and multiplying by a porosity makes it a volume
+    fraction.
+
+    Parameters
+    ----------
+    soil_moisture
+        Daily soil water held in the bucket's store (millimetres).
+    max_soil_moisture
+        The store's capacity (millimetres).
+
+    Other Parameters
+    ----------------
+    bucket_porosity
+        Volume fraction of the soil that is pore space, the water content of the
+        full store. Shared with `volumetric_water_content__splash`.
+    """
+    return _volume_fraction(soil_moisture, max_soil_moisture, bucket_porosity)
+
+
+def _volume_fraction(
+    soil_moisture: DataArray, max_soil_moisture: DataArray, porosity: float
+) -> DataArray:
+    """Relative saturation of a bucket times porosity, for either source."""
+    return soil_moisture / max_soil_moisture * porosity
 
 
 @config.when(aridity_index_from="splash")

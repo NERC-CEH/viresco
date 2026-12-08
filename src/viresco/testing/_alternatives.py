@@ -17,24 +17,20 @@ from viresco.registry import MODELS, registered
 
 
 def defined_nodes(model: str) -> set[str]:
-    """The nodes `model` defines with its default variants, not its inputs."""
+    """Return the nodes `model` defines with its default variants, not its inputs."""
     module = importlib.import_module(registered(MODELS)[model])
     graph = FunctionGraph.from_modules(module, config={})
     return {name for name, node in graph.nodes.items() if not node.user_defined}
 
 
 def alternatives(models: Iterable[str]) -> set[frozenset[str]]:
-    """The pairs among `models` that define a node of the same name."""
+    """Return the pairs among `models` that define a node of the same name."""
     nodes = {model: defined_nodes(model) for model in models}
-    return {
-        frozenset((a, b))
-        for a, b in combinations(nodes, 2)
-        if nodes[a] & nodes[b]
-    }
+    return {frozenset((a, b)) for a, b in combinations(nodes, 2) if nodes[a] & nodes[b]}
 
 
 def together(models: Iterable[str]) -> list[tuple[str, ...]]:
-    """Groups of `models` that can share a pipeline, each model in at least one.
+    """Return groups of `models` that can share a pipeline, each model in one.
 
     Each group starts from one model and adds every other, in order, that is
     not an alternative to one already in it.
