@@ -3,7 +3,7 @@
 # dependencies = [
 #     "marimo",
 #     "matplotlib==3.10.9",
-#     "ukceh-viresco @ git+https://github.com/NERC-CEH/viresco@v0.9.0rc1",
+#     "ukceh-viresco @ git+https://github.com/NERC-CEH/viresco@v0.9.0",
 #     "ukceh-catena",
 # ]
 #

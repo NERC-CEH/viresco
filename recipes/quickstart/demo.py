@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
-#   "ukceh-viresco @ git+https://github.com/NERC-CEH/viresco@v0.9.0rc1",
+#   "ukceh-viresco @ git+https://github.com/NERC-CEH/viresco@v0.9.0",
 #   "ukceh-catena",
 #   "marimo",
 # ]
@@ -174,7 +174,7 @@ def _(mo, shutil, trimmed, workdir):
     # The guide shows the download; the notebook copies the same file from beside
     # it, so it runs offline and on versions not yet tagged.
     data_url = (
-        "https://github.com/NERC-CEH/viresco/raw/v0.9.0rc1/recipes/quickstart/inputs.nc"
+        "https://github.com/NERC-CEH/viresco/raw/v0.9.0/recipes/quickstart/inputs.nc"
     )
     shutil.copy(workdir.parent / "inputs.nc", workdir / "inputs.nc")
     data_gen = True

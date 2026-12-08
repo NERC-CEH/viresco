@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
-#   "ukceh-viresco @ git+https://github.com/NERC-CEH/viresco@v0.9.0rc1",
+#   "ukceh-viresco @ git+https://github.com/NERC-CEH/viresco@v0.9.0",
 #   "ukceh-catena",
 #   "marimo",
 #   "matplotlib==3.10.9",
