@@ -8,13 +8,13 @@
 # ]
 #
 # [tool.uv.sources]
-# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0rc1" }
+# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0" }
 # ///
 # ruff: noqa: B018, E501, F841, RUF001, RUF003, RUF100
 
 import marimo
 
-__generated_with = "0.24.0"
+__generated_with = "0.26.0"
 app = marimo.App(width="medium", app_title="Full pipeline")
 
 
@@ -49,7 +49,6 @@ def _(mo):
     marimo edit --sandbox viresco/recipes/full_pipeline/demo.py
     ```
     """)
-    return
 
 
 @app.cell
@@ -99,7 +98,6 @@ def _(mo):
     Read down that list and the chain is obvious: water limits photosynthesis, photosynthesis feeds allocation, allocation feeds the soil.
     Read it again looking at the *names* and the units, and the chain stops being obvious, because SPLASH does not produce anything called what the P-model asks for.
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -119,7 +117,6 @@ def _(config_path, mo):
     {config_path.read_text()}
     ```
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -139,7 +136,6 @@ def _(inspect, mo):
     {inspect.getsource(viresco.couplings)}
     ```
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -155,7 +151,6 @@ def _(mo):
     The pipeline needs some twenty inputs, so `make_data.py` writes stand-ins with viresco's synthetic-data generator, which knows a plausible range, unit and seasonal shape for each.
     Point the `[inputs.*]` paths at real files to run on your own data instead.
     """)
-    return
 
 
 @app.cell
@@ -191,7 +186,6 @@ def _(mo):
     catena's `GraphStyle` then styles Hamilton's view as `catena graph` would: it reads each node's declared unit and frequency off the whole DAG, so a node looks the same in every sub-graph, and it draws each node's settings as a table beside it.
     The shared Graphviz attributes go in its `GraphvizSpec`, and `show_path` updates a copy of them for its per-call arguments, so changing the orientation of one graph does not discard the rest.
     """)
-    return
 
 
 @app.cell
@@ -245,13 +239,11 @@ def _(mo):
     pyrealm's is climatological, potential evapotranspiration over precipitation with both terms accumulated across the whole record, so it is one number per cell rather than a time series.
     SPLASH computes PET on its way to actual evapotranspiration and exposes it, so the coupling is a sum and a divide.
     """)
-    return
 
 
 @app.cell
 def _(show_path):
     show_path("splash", "pmodel")
-    return
 
 
 @app.cell(hide_code=True)
@@ -283,13 +275,11 @@ def _(mo):
     The unconverted quantities are deliberately named so that they cannot satisfy SGAM's inputs by accident.
     Wiring them together directly would take an edit, and the contract check would reject the units even then.
     """)
-    return
 
 
 @app.cell
 def _(show_path):
     show_path("pmodel", "sgam")
-    return
 
 
 @app.cell(hide_code=True)
@@ -306,13 +296,11 @@ def _(mo):
     Only then is there a unit conversion, from SGAM's g m-2 to RothC's t ha-1.
     The coupling does it with `xra.units.convert` rather than writing the factor of 100 by hand, so the declared units carry the conversion.
     """)
-    return
 
 
 @app.cell
 def _(show_path):
     show_path("sgam", "rothc")
-    return
 
 
 @app.cell(hide_code=True)
@@ -334,13 +322,11 @@ def _(mo):
     It is potential evapotranspiration, not actual.
     RothC's water balance is rainfall minus evaporative demand, and actual evapotranspiration has already been suppressed by exactly the dryness RothC is trying to compute, so feeding it in would double-count the limitation and hold the modelled soil too wet.
     """)
-    return
 
 
 @app.cell
 def _(show_path):
     show_path("splash", "rothc", rankdir="TB")
-    return
 
 
 @app.cell(hide_code=True)
@@ -354,7 +340,6 @@ def _(mo):
     `report.outputs` is one Dataset per output section, keyed by section name, and that is what the plots below read — so the files on disk are incidental here.
     `report.written` records where each one went.
     """)
-    return
 
 
 @app.cell
@@ -380,7 +365,6 @@ def _(mo):
 
     What to look for is whether the chain behaves: soil moisture should cycle seasonally, productivity should track it, the plant pools should accumulate, and the soil pools should respond to litter arriving from above.
     """)
-    return
 
 
 @app.cell
@@ -420,7 +404,6 @@ def _(outputs, plt):
 
     _fig.tight_layout()
     _fig
-    return
 
 
 @app.cell(hide_code=True)
@@ -432,7 +415,6 @@ def _(mo):
     A wrapper that quietly converted pyrealm's GPP on the way out would leave the next person with no way to see the assumption, let alone swap it for another without editing the wrapper.
     Here each conversion is under the name of the node it produces, with a docstring or comment that says why and units that catena checks.
     """)
-    return
 
 
 if __name__ == "__main__":

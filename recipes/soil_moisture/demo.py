@@ -13,7 +13,7 @@
 # ]
 #
 # [tool.uv.sources]
-# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0rc1" }
+# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0" }
 # xharvest = { git = "https://github.com/NERC-CEH/xharvest", branch = "main" }
 #
 # [tool.marimo-md-export]
@@ -24,7 +24,7 @@
 
 import marimo
 
-__generated_with = "0.25.2"
+__generated_with = "0.26.0"
 app = marimo.App(width="medium", app_title="Soil moisture calibration")
 
 
@@ -94,7 +94,6 @@ def _(mo):
 
     COSMOS-UK data is under the [Open Government Licence](http://www.nationalarchives.gov.uk/doc/open-government-licence); [xharvest's docs](https://nerc-ceh.github.io/xharvest/providers/cosmos-uk/#citing-the-data) say how to cite it.
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -113,7 +112,6 @@ def _(config_path, mo):
     {config_path.read_text()}
     ```
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -128,7 +126,6 @@ def _(mo, nodes_path):
     {nodes_path.read_text()}
     ```
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -136,13 +133,11 @@ def _(mo):
     mo.md(r"""
     ## The DAG
     """)
-    return
 
 
 @app.cell
 def _(catena, config_path):
     catena.build_graph(config_path)
-    return
 
 
 @app.cell(hide_code=True)
@@ -150,7 +145,6 @@ def _(mo):
     mo.md(r"""
     ## Validate, then run
     """)
-    return
 
 
 @app.cell
@@ -164,7 +158,6 @@ def _(catena, config_path, mo):
             for stage in dry.stages
         )
     )
-    return
 
 
 @app.cell
@@ -198,7 +191,6 @@ def _(mo):
 
     COSMOS-UK's daily volumetric water content, snow days masked, against SPLASH's soil moisture at the starting `max_soil_moisture`.
     """)
-    return
 
 
 @app.cell
@@ -232,7 +224,6 @@ def _(
     _fig.legend(loc="lower left", bbox_to_anchor=(0.06, 0.12))
     _fig.tight_layout()
     _fig
-    return
 
 
 @app.cell(hide_code=True)
@@ -243,7 +234,6 @@ def _(mo):
     - The calibration runs SPLASH hundreds of times.
     - It builds the driver once, and passes each trial value as an override of the `max_soil_moisture` node, so nothing upstream of SPLASH is recomputed.
     """)
-    return
 
 
 @app.cell
@@ -285,7 +275,6 @@ def _(mo):
     - What remains to calibrate is the *shape* of the curve, which $W_m$ sets through when the bucket overflows and how fast it supplies evaporation.
     - Objective: the mean squared residual of that fit, over days with an observation.
     """)
-    return
 
 
 @app.cell
@@ -312,7 +301,6 @@ def _(mo):
     mo.md(r"""
     ## Parameter optimisation
     """)
-    return
 
 
 @app.cell
@@ -358,7 +346,6 @@ def _(np, optimisation_history, plt):
 
     _fig.tight_layout()
     _fig
-    return
 
 
 @app.cell
@@ -402,7 +389,6 @@ def _(
     _ax.grid(True)
     _fig.tight_layout()
     _fig
-    return
 
 
 @app.cell(hide_code=True)
@@ -420,7 +406,6 @@ def _(mo):
     - Proposal step: from the Laplace approximation, the curvature of the log posterior at the optimum by finite differences.
     - Caveat: residuals are treated as independent, but they are strongly autocorrelated (a missed wet spell stays missed), so this posterior is narrower than the data justify.
     """)
-    return
 
 
 @app.cell
@@ -551,7 +536,6 @@ def _(best_max_soil_moisture, burn_in, laplace_sd, mcmc_history, np, plt):
 
     _fig.tight_layout()
     _fig
-    return
 
 
 if __name__ == "__main__":

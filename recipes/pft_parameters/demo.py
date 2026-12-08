@@ -10,13 +10,13 @@
 # ]
 #
 # [tool.uv.sources]
-# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0rc1" }
+# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0" }
 # ///
 # ruff: noqa: B018, E501, F841, RUF001, RUF003, RUF100
 
 import marimo
 
-__generated_with = "0.23.5"
+__generated_with = "0.26.0"
 app = marimo.App(width="medium", app_title="PFT parameters")
 
 
@@ -50,7 +50,6 @@ def _(mo):
     marimo edit --sandbox viresco/recipes/pft_parameters/demo.py
     ```
     """)
-    return
 
 
 @app.cell
@@ -92,7 +91,6 @@ def _(config_path, mo):
     {config_path.read_text()}
     ```
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -103,7 +101,6 @@ def _(mo):
     `make_data.py` writes two years of stand-in inputs on a grid of one row and two columns with viresco's synthetic-data generator.
     The generator cycles plant type through tree, grass, shrub and crop cell by cell, so the second cell, at `x` index 1, is the grassland this notebook calibrates.
     """)
-    return
 
 
 @app.cell
@@ -134,7 +131,6 @@ def _(mo):
     to the SGAM node — so that each MCMC step only needs to re-execute SGAM itself,
     rather than the entire SPLASH → P-model chain.
     """)
-    return
 
 
 @app.cell
@@ -192,7 +188,6 @@ def _(mo):
       than a point estimate, we want a posterior distribution that honestly
       reflects the residual uncertainty.
     """)
-    return
 
 
 @app.cell
@@ -268,7 +263,6 @@ def _(np, opt_history, plt, true_leaf_turnover, true_lue_max):
 
     _fig.tight_layout()
     _fig
-    return
 
 
 @app.cell(hide_code=True)
@@ -316,7 +310,6 @@ def _(mo):
     Note that with uniform priors the posterior is proportional to the likelihood
     alone — p(θ|y) ∝ p(y|θ) — so the posterior means coincide with the MLE.
     """)
-    return
 
 
 @app.cell
@@ -460,7 +453,6 @@ def _(burn_in, mcmc_history, np, plt, true_leaf_turnover, true_lue_max):
 
     _fig.tight_layout()
     _fig
-    return
 
 
 @app.cell
@@ -531,7 +523,6 @@ def _(burn_in, mcmc_history, np, plt, true_leaf_turnover, true_lue_max):
 
     _fig.tight_layout()
     _fig
-    return
 
 
 @app.cell
@@ -545,7 +536,6 @@ def _(burn_in, mcmc_history, mo, np, true_leaf_turnover, true_lue_max):
     | lue_max (gC MJ⁻¹) | {true_lue_max:.3f} | {np.mean(_posterior_summary[:, 0]):.3f} | {np.std(_posterior_summary[:, 0]):.3f} |
     | leaf_turnover_rate (week⁻¹) | {true_leaf_turnover:.4f} | {np.mean(_posterior_summary[:, 1]):.4f} | {np.std(_posterior_summary[:, 1]):.4f} |
     """)
-    return
 
 
 if __name__ == "__main__":

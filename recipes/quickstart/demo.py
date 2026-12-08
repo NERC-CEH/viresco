@@ -7,7 +7,7 @@
 # ]
 #
 # [tool.uv.sources]
-# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0rc1" }
+# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0" }
 #
 # [tool.marimo-md-export]
 # output = "docs/guides/quickstart.md"
@@ -20,7 +20,7 @@
 
 import marimo
 
-__generated_with = "0.25.2"
+__generated_with = "0.26.0"
 app = marimo.App(width="medium", app_title="Quickstart: command line")
 
 
@@ -43,7 +43,6 @@ def _(mo):
 
     - `--sandbox` installs everything it needs, viresco included; otherwise [install viresco](../index.md#installation) first.
     """)
-    return
 
 
 @app.cell
@@ -107,7 +106,6 @@ def _(mo):
 
     `catena init` writes a config for the models you choose; `-m splash` chooses SPLASH (omit it to be asked).
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -136,7 +134,6 @@ def _(mo):
     - Paths are placeholders, relative to the config.
     - Every section: catena's [configuration reference](https://nerc-ceh.github.io/catena/reference/configuration.html).
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -148,7 +145,6 @@ def _(mo):
     - Leave the input path, `inputs.nc`: the next step downloads it.
     - The notebook makes the edit for you; the file is now:
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -170,7 +166,6 @@ def _(mo):
     - Saved as `inputs.nc`, the path the config already gives.
     - [Synthetic data](../contributing/synthetic-data.md) says how it was made, and how to make more.
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -195,7 +190,6 @@ def _(mo):
     A dry run checks the config, the inputs, every node's inputs, the units and the outputs, without running the model.
     Run it whenever you change the config.
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -214,7 +208,6 @@ def _(mo):
     - `catena graph` draws the pipeline's graph; it needs [Graphviz](https://graphviz.org/download/).
     - `--png` writes `pipeline.png`, beside its source, `pipeline.dot`.
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -229,7 +222,6 @@ def _(dry_run, sh):
 def _(graph, mo, workdir):
     assert graph
     mo.image(workdir / "pipeline.png")
-    return
 
 
 @app.cell(hide_code=True)
@@ -244,7 +236,6 @@ def _(mo):
     - `catena run` writes soil moisture to `outputs/daily.nc`, an ordinary netCDF file.
     - The file's attributes hold the config that made it, and its hash.
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -252,7 +243,6 @@ def _(dry_run, sh):
     assert dry_run
     run = sh("catena run config.toml")
     run
-    return
 
 
 @app.cell(hide_code=True)
@@ -266,7 +256,6 @@ def _(mo):
     - [Models](../models/index.md): what each model does and needs.
     - catena: [CLI reference](https://nerc-ceh.github.io/catena/reference/cli.html), and [scale up](https://nerc-ceh.github.io/catena/guides/run/scale-up.html) for caching, blocking and parallel runs.
     """)
-    return
 
 
 if __name__ == "__main__":

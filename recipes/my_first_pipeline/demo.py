@@ -10,7 +10,7 @@
 # ]
 #
 # [tool.uv.sources]
-# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0rc1" }
+# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0" }
 #
 # [tool.marimo-md-export]
 # output = "docs/recipes/my_first_pipeline.md"
@@ -20,7 +20,7 @@
 
 import marimo
 
-__generated_with = "0.25.2"
+__generated_with = "0.26.0"
 app = marimo.App(width="medium", app_title="My first pipeline")
 
 
@@ -48,7 +48,6 @@ def _(mo):
     marimo edit --sandbox viresco/recipes/my_first_pipeline/demo.py
     ```
     """)
-    return
 
 
 @app.cell
@@ -83,7 +82,6 @@ def _(config_path, mo):
     - `[outputs.daily]`: what to save. `suffix = ""` because daily nodes have [bare names](../models/index.md#naming).
     - Paths are relative to the config.
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -115,7 +113,6 @@ def _(mo):
     - `xharvest cosmos sites` lists every site and its period of record.
     ///
     """)
-    return
 
 
 @app.cell
@@ -131,7 +128,6 @@ def _(mo):
     - Every variable carries a `units` attribute, checked against what each model declares before anything runs.
     - A missing or different unit is an error, even one pint could convert: `swin` is in megajoules where SPLASH declares joules.
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -151,7 +147,6 @@ def _(mo, recipe_dir):
     - `bucket_capacity`, after the `*`, is a setting from `[cosmos_nodes]`, not a node. COSMOS-UK doesn't measure it, so it is a guess here; the [soil moisture recipe](soil_moisture.md) calibrates it.
     - Sunshine fraction has no function: COSMOS-UK doesn't measure it, and `sunshine_fraction_method = "shortwave"` recovers it from shortwave radiation ([SPLASH](../models/splash.md#sunshine-fraction-from-measured-radiation)).
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -162,13 +157,11 @@ def _(mo):
     - The graph shows where the functions in `nodes.py` sit: between the COSMOS-UK inputs and SPLASH.
     - Checking and running are as in the [quickstarts](../guides/quickstart.md); [Quickstart: Python](../guides/quickstart-python.md) explains what `catena.run` returns.
     """)
-    return
 
 
 @app.cell
 def _(catena, config_path):
     catena.build_graph(config_path)
-    return
 
 
 @app.cell
@@ -188,7 +181,6 @@ def _(mo):
     - So compare shapes, on separate axes: when the soil wets up and dries out.
     - The [soil moisture recipe](soil_moisture.md) fits `bucket_capacity` so the shapes agree.
     """)
-    return
 
 
 @app.cell
@@ -204,7 +196,6 @@ def _(cosmos, plt, report):
     twin.set_ylabel("COSMOS-UK water content (%)")
     fig.tight_layout()
     fig
-    return
 
 
 if __name__ == "__main__":

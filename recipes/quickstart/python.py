@@ -9,7 +9,7 @@
 # ]
 #
 # [tool.uv.sources]
-# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0rc1" }
+# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0" }
 #
 # [tool.marimo-md-export]
 # output = "docs/guides/quickstart-python.md"
@@ -22,7 +22,7 @@
 
 import marimo
 
-__generated_with = "0.25.2"
+__generated_with = "0.26.0"
 app = marimo.App(width="medium", app_title="Quickstart: Python")
 
 
@@ -42,7 +42,6 @@ def _(mo):
     marimo edit --sandbox viresco/recipes/quickstart/python.py
     ```
     """)
-    return
 
 
 @app.cell
@@ -69,7 +68,6 @@ def _(config_path, mo):
     {config_path.read_text()}
     ```
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -80,7 +78,6 @@ def _(mo):
     - `catena.dry_run` makes the same checks as `catena run --dry-run`, without running the model.
     - It returns a report with one entry per stage, rather than printing.
     """)
-    return
 
 
 @app.cell
@@ -94,7 +91,6 @@ def _(catena, config_path, mo):
             for stage in dry.stages
         )
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -104,13 +100,11 @@ def _(mo):
 
     `catena.build_graph` returns the drawing `catena graph` writes; a notebook displays it as it is.
     """)
-    return
 
 
 @app.cell
 def _(catena, config_path):
     catena.build_graph(config_path)
-    return
 
 
 @app.cell(hide_code=True)
@@ -122,7 +116,6 @@ def _(mo):
     - It also returns a `RunReport`: `report.outputs` holds one Dataset per output section, here `outputs`, so the results are already in memory.
     - `report.written` says where each file went.
     """)
-    return
 
 
 @app.cell
@@ -139,7 +132,6 @@ def _(plt, report):
     _ax.set(title="", ylabel="Soil moisture (mm)")
     _fig.tight_layout()
     _fig
-    return
 
 
 @app.cell(hide_code=True)
@@ -155,7 +147,6 @@ def _(mo):
     - An override must carry its units, as a loaded input does.
     - The [soil moisture recipe](../recipes/soil_moisture.md) calibrates `max_soil_moisture` this way.
     """)
-    return
 
 
 @app.cell
@@ -188,7 +179,6 @@ def _(plt, sweep):
     _ax.legend(title="max_soil_moisture")
     _fig.tight_layout()
     _fig
-    return
 
 
 @app.cell(hide_code=True)
@@ -200,7 +190,6 @@ def _(mo):
     - [My first pipeline](../recipes/my_first_pipeline.md): SPLASH on real data from a COSMOS-UK site, with nodes of your own.
     - catena: [driving a pipeline from Python](https://nerc-ceh.github.io/catena/guides/run/drive-from-python.html) and its [Python API](https://nerc-ceh.github.io/catena/reference/python-api.html).
     """)
-    return
 
 
 if __name__ == "__main__":

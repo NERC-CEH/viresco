@@ -15,7 +15,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
-    "ukceh-catena[cli,viz]>=0.5.0rc1",
+    "ukceh-catena[cli,viz]>=0.5.0",
     "numpy>=2.4.2",
     "xarray>=2026.2.0",
     "xarray-annotated>=0.8.0",
@@ -57,8 +57,9 @@ Documentation = "https://satterc.github.io/viresco"
 # Floors, not pins: raise one only for a feature you need, never past `exclude-newer`.
 [dependency-groups]
 dev = [
-    # For `marimo check`; notebooks declare their own dependencies.
-    "marimo>=0.23.16",
+    # For `marimo check`; notebooks declare their own dependencies. From 0.26.0
+    # `marimo check --fix` deletes the bare `return` ending a cell, as ruff does.
+    "marimo>=0.26.0",
     "pre-commit>=4.6.1",
     "pyright>=1.1.411",
     "ruff>=0.16.1",
@@ -138,7 +139,7 @@ exclude-newer = "1 week"
 exclude-newer-package = { xarray-annotated = false , ukceh-catena = false , dotdoc = false , sgam = false , rothc-py = false , xharvest = false , zensical-pandoc-citations = false }
 
 [tool.uv.sources]
-rothc-py = { git = "https://github.com/SatTerC/rothc_py.git" }
-sgam = { git = "https://github.com/SatTerC/sgam.git" }
-ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0rc1" }
+rothc-py = { git = "https://github.com/NERC-CEH/RothC_Py.git", rev = "efce300ef0dd71a6db69f50b62f320ded74a22df" }
+sgam = { git = "https://github.com/SatTerC/sgam.git", rev = "1caedf1e5034e27d122a6998c8e2be2346b54e9b" }
+ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0" }
 xharvest = { git = "https://github.com/NERC-CEH/xharvest", branch = "main" }
