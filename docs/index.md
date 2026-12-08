@@ -11,7 +11,7 @@ Composable intermediate-complexity terrestrial ecosystem models of the carbon an
 
     `viresco` is an early-stage project under active development. Things will change without warning.
 
-<!-- stub: two or three sentences in your own words: what viresco is for, who it is for, and what it is not. -->
+viresco is a library of terrestrial ecosystem models (soil water, photosynthesis, vegetation and soil carbon) written as [catena](https://github.com/NERC-CEH/catena) nodes which operate on and return [xarray](https://docs.xarray.dev/en/stable/) `DataArray`s.
 
 ## Installation
 
@@ -23,9 +23,7 @@ Composable intermediate-complexity terrestrial ecosystem models of the carbon an
     ```
 
 - That installs `main`. Pin a release by appending its tag: `git+https://github.com/NERC-CEH/viresco@v0.8.0`.
-- It brings in catena, whose `catena` command runs every pipeline; viresco has no command of its own.
 - `catena graph` also needs the Graphviz binaries: `sudo apt install graphviz`, or `brew install graphviz`.
-- Check it worked: `catena --version` and `python -c "import viresco; print(viresco.__version__)"`.
 
 ## Where to start
 
@@ -54,11 +52,14 @@ The `catena` command, the config file and the file formats are all catena's.
 
 ## Roadmap
 
-<!-- stub: more models (e.g. from pyrealm); a state machine in place of the DAG for prognostic modelling. -->
+- 0.10 replaces SGAM with DALEC-style vegetation carbon nodes written in viresco ([#100](https://github.com/NERC-CEH/viresco/issues/100)).
+- More of [pyrealm](https://pyrealm.readthedocs.io/)'s models ([#51](https://github.com/NERC-CEH/viresco/issues/51)).
+- Soil layers and plant functional types as dimensions ([#66](https://github.com/NERC-CEH/viresco/issues/66)), which multi-layer soil water, soil temperature profiles and vegetation dynamics need.
+- A state machine in place of the DAG, so that models can feed back on one another in prognostic runs.
 
 ## Acknowledgements
 
-<!-- stub: funding bodies, grant numbers, contributors. -->
+This work was funded by NC-International.
 
 [pyrealm]: https://github.com/ImperialCollegeLondon/pyrealm
 [catena]: https://github.com/NERC-CEH/catena

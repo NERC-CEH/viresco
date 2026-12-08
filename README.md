@@ -20,3 +20,7 @@ Append a tag such as `@v0.8.0` to install a release rather than `main`.
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Acknowledgements
+
+This work was funded by NC-International.
