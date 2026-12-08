@@ -15,11 +15,9 @@ from xarray_annotated import Unit, check_annotations, stamp_output_units
 from .._chunks import chunk_like
 from ..temporal import DAILY, WEEKLY, time_behaviour, time_index
 
-#: The process this model represents; see `viresco.registry.DOMAINS`.
 DOMAIN = "vegetation"
+"""The process this model represents; see `viresco.registry.DOMAINS`."""
 
-#: `SgamOut` fields, in the order `_sgam_1px` returns them. The units are
-#: declared on `SgamOut` and stamped by `sgam`.
 _SGAM_OUTPUT_NAMES: tuple[str, ...] = (
     "leaf_pool_weekly",
     "stem_pool_weekly",
@@ -46,6 +44,9 @@ _SGAM_OUTPUT_NAMES: tuple[str, ...] = (
     "lue_score_weekly",
     "iwue_score_weekly",
 )
+"""`SgamOut` fields, in the order `_sgam_1px` returns them. The units are
+declared on `SgamOut` and stamped by `sgam`.
+"""
 
 
 class SgamOut(TypedDict):
@@ -134,7 +135,7 @@ class SgamOut(TypedDict):
 
 
 def _pft_int_to_enum(value: int) -> PlantFunctionalType:
-    """Map a ``plant_type`` integer onto `sgam.pft.PlantFunctionalType`.
+    """Map a `plant_type` integer onto `sgam.pft.PlantFunctionalType`.
 
     The integer is a 0-based index into the enum's declaration order
     (0=tree, 1=grass, 2=shrub, 3=crop).
@@ -217,7 +218,7 @@ def pft_params(plant_type: xr.DataArray) -> xr.Dataset:
     Returns
     -------
     xr.Dataset
-        PFT parameters for each cell, on ``plant_type``'s dimensions.
+        PFT parameters for each cell, on `plant_type`'s dimensions.
     """
     return _build_pft_params_dataset(plant_type)
 
@@ -231,7 +232,7 @@ def leaf_area_index_weekly(
     """Leaf area index of SGAM's leaf pool.
 
     Leaf carbon per unit ground area over the plant type's leaf carbon per unit
-    leaf area. Modelled, so distinct from the observed ``lai_obs`` that drives
+    leaf area. Modelled, so distinct from the observed `lai_obs` that drives
     SGAM's disturbance detection.
 
     Parameters
@@ -240,7 +241,7 @@ def leaf_area_index_weekly(
         SGAM's leaf carbon pool (grams of carbon per square metre).
     pft_params
         The plant type's parameters, from the `pft_params` node; only
-        ``leaf_carbon_area`` is read.
+        `leaf_carbon_area` is read.
     """
     return leaf_pool_weekly / pft_params["leaf_carbon_area"]
 
@@ -268,12 +269,12 @@ def _sgam_1px(
 ) -> tuple[NDArray[np.float64], ...]:
     """Run SGAM for a single cell.
 
-    The climate/driver arguments are 1D ``(time,)`` arrays for one cell;
-    ``plant_type``, ``latitude`` and the init pools are per-cell scalars and
-    ``pft_params`` is the per-cell `PftParams` object (threaded
-    through ``apply_ufunc`` as one element of an object-dtype array).
-    ``week_of_year`` depends only on the date range, so it is computed once in
-    `_sgam` and passed through unchanged. Returns one ``(time,)`` array per
+    The climate/driver arguments are 1D `(time,)` arrays for one cell;
+    `plant_type`, `latitude` and the init pools are per-cell scalars and
+    `pft_params` is the per-cell `PftParams` object (threaded
+    through `apply_ufunc` as one element of an object-dtype array).
+    `week_of_year` depends only on the date range, so it is computed once in
+    `_sgam` and passed through unchanged. Returns one `(time,)` array per
     output, ordered as `_SGAM_OUTPUT_NAMES`. This is the per-cell kernel mapped
     over the spatial dimension by `_sgam` via `xarray.apply_ufunc`.
     """
@@ -339,17 +340,17 @@ def _disturbances_block(
 ) -> NDArray[np.float64]:
     """Run disturbance detection on a whole block (vectorised over cells).
 
-    ``apply_ufunc`` places the ``time`` core dim last, so each time series arrives
-    as ``(*cells, time)``, where ``cells`` is the block's other dimensions, however
-    many there are, and the per-cell ``disturbance_threshold`` as ``(*cells,)``.
-    `Disturbances.forward` diffs GPP/LAI along axis 0, so ``time`` is moved to
+    `apply_ufunc` places the `time` core dim last, so each time series arrives
+    as `(*cells, time)`, where `cells` is the block's other dimensions, however
+    many there are, and the per-cell `disturbance_threshold` as `(*cells,)`.
+    `Disturbances.forward` diffs GPP/LAI along axis 0, so `time` is moved to
     the front for the call and the result moved back to the end.
 
-    With ``time`` leading, the threshold broadcasts against the time series along
+    With `time` leading, the threshold broadcasts against the time series along
     the trailing axes, so the whole block is still one call:
-    `Disturbances.forward` only ever uses ``disturbance_threshold`` in an
+    `Disturbances.forward` only ever uses `disturbance_threshold` in an
     elementwise numpy comparison, so an array of per-cell thresholds works exactly
-    like a scalar and no ``vectorize=True`` map over cells is needed.
+    like a scalar and no `vectorize=True` map over cells is needed.
     """
     temp = np.moveaxis(np.asarray(temperature, dtype=float), -1, 0)
     g = np.moveaxis(np.asarray(gpp, dtype=float), -1, 0)
@@ -374,10 +375,10 @@ def _disturbances(
 
     Disturbance detection diffs along time (so time is the input/output core dim)
     but is otherwise element-wise over every other dimension, which is broadcast
-    (mapped). ``disturbance_threshold`` is a per-cell input with no core dim, so it
+    (mapped). `disturbance_threshold` is a per-cell input with no core dim, so it
     broadcasts alongside the time series.
-    ``vectorize`` is left ``False`` so the whole block reaches the numpy kernel in
-    one call; ``dask="parallelized"`` keeps a future dask-backed (chunked over
+    `vectorize` is left `False` so the whole block reaches the numpy kernel in
+    one call; `dask="parallelized"` keeps a future dask-backed (chunked over
     space) run reachable.
     """
     time = sole_time_dim(temperature, "temperature")
@@ -414,16 +415,16 @@ def disturbances(
     """Detect daily disturbance events from anomalous declines in GPP and LAI.
 
     A disturbance is flagged on a day that is (a) within the growing season, i.e.
-    warmer than ``growing_season_limit``, and (b) shows a relative decline in
-    *both* GPP and LAI larger than the PFT's ``disturbance_threshold``. The
-    threshold is taken per cell from the ``pft_params`` node, so crops (0.1)
+    warmer than `growing_season_limit`, and (b) shows a relative decline in
+    *both* GPP and LAI larger than the PFT's `disturbance_threshold`. The
+    threshold is taken per cell from the `pft_params` node, so crops (0.1)
     register far more events than trees (0.3), with shrubs (0.25) and grass
     (0.2) in between.
 
     SGAM consumes this as a weekly maximum, which a config makes with a
-    ``[[resample]]`` entry using ``aggfunc = "max"``; the config generator reads
+    `[[resample]]` entry using `aggfunc = "max"`; the config generator reads
     that from `viresco.testing.aggregations`. It is the one daily node
-    of this weekly module, allowed by name in ``tests/test_module_frequency.py``.
+    of this weekly module, allowed by name in `tests/test_module_frequency.py`.
 
     Parameters
     ----------
@@ -432,13 +433,13 @@ def disturbances(
     gpp_obs
         Observed daily gross primary productivity (grams of carbon per square
         metre per day). Named apart from the P-model's modelled GPP,
-        ``gpp_flux``, so observation and model never satisfy each other's
+        `gpp_flux`, so observation and model never satisfy each other's
         inputs by accident.
     lai_obs
         Observed daily leaf area index (dimensionless).
     pft_params
         PFT parameters for each cell. Output of the
-        `viresco.models.sgam.pft_params` node; only ``disturbance_threshold`` is
+        `viresco.models.sgam.pft_params` node; only `disturbance_threshold` is
         used here.
 
     Other Parameters
@@ -447,7 +448,7 @@ def disturbances(
         Minimum daily mean temperature for a day to count as within the growing
         season (degrees Celsius). This is a temperature gate, not a calendar
         one, so it needs no hemisphere correction: the seasonal phase is already
-        carried by ``temperature``.
+        carried by `temperature`.
 
     Returns
     -------
@@ -492,8 +493,8 @@ def _sgam(
     climate/driver inputs declare time as their core dim; the static metadata and
     init-pool inputs declare no core dim (so each call gets a per-cell scalar). The
     structured per-cell `PftParams` are passed as one object-dtype array on
-    ``plant_type``'s dimensions. ``week_of_year`` and the boolean flags are
-    cell-invariant constants passed through ``kwargs``. ``dask="parallelized"`` is
+    `plant_type`'s dimensions. `week_of_year` and the boolean flags are
+    cell-invariant constants passed through `kwargs`. `dask="parallelized"` is
     a no-op for eager numpy inputs but keeps the node compatible with a future
     dask-backed (chunked over space) execution strategy.
     """
@@ -602,10 +603,10 @@ def sgam(
     volumetric_water_content_weekly
         Weekly mean volumetric soil water content: the fraction of soil volume
         occupied by water (cubic metres of water per cubic metre of soil). SGAM
-        compares this against the PFT's ``wilting_point`` and ``field_capacity``,
+        compares this against the PFT's `wilting_point` and `field_capacity`,
         which are volume fractions, so it is *not* SPLASH's soil moisture — that
         is a depth of water in millimetres. See the
-        ``volumetric_water_content_weekly`` node in the example config for the
+        `volumetric_water_content_weekly` node in the example config for the
         conversion.
     vpd_weekly
         Weekly mean vapour pressure deficit (pascals).

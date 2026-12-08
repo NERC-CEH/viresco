@@ -2,7 +2,7 @@
 
 `viresco.temporal` exists because the models, the config generator and the
 synthetic data generator all have to agree on what "weekly" means. They used to
-carry three separate spellings of ``"7D"`` and ``"1ME"``, kept in step by a
+carry three separate spellings of `"7D"` and `"1ME"`, kept in step by a
 comment. These tests pin the agreement so it cannot drift back apart silently —
 the failure mode being a contract mismatch that only shows up at runtime.
 """
@@ -38,7 +38,7 @@ class TestOffsets:
     def test_offsets_are_unanchored(self):
         """A weekly series must be accepted whichever weekday it starts on.
 
-        Pinning the phase (``W-SUN``) would reject a pipeline whose resample
+        Pinning the phase (`W-SUN`) would reject a pipeline whose resample
         happens to land on a Wednesday.
         """
         assert offset("weekly") == "7D"

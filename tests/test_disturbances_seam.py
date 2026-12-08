@@ -1,16 +1,16 @@
-"""Tests for the disturbance-detection ``apply_ufunc`` block seam
-(``viresco.models.sgam._disturbances``).
+"""Tests for the disturbance-detection `apply_ufunc` block seam
+(`viresco.models.sgam._disturbances`).
 
-``sgam.Disturbances.forward`` is a *whole-block* computation: it diffs GPP/LAI along the
-time axis and is otherwise element-wise over pixels, so it vectorises over ``pixel``
-exactly like SPLASH. The seam replaces a bespoke ``xarray_io`` ``.data`` pull with
-``xr.apply_ufunc`` (``time`` the core dim, ``pixel`` the broadcast dim,
-``vectorize=False`` so the kernel still vectorises the whole block), retiring the last
-use of ``xarray_io``.
+`sgam.Disturbances.forward` is a *whole-block* computation: it diffs GPP/LAI along the
+time axis and is otherwise element-wise over pixels, so it vectorises over `pixel`
+exactly like SPLASH. The seam replaces a bespoke `xarray_io` `.data` pull with
+`xr.apply_ufunc` (`time` the core dim, `pixel` the broadcast dim,
+`vectorize=False` so the kernel still vectorises the whole block), retiring the last
+use of `xarray_io`.
 
-``disturbance_threshold`` is per-PFT and therefore per-pixel: it enters the block as a
-``(pixel,)`` array that broadcasts inside ``Disturbances.forward``. The reference below
-is deliberately built the *other* way -- one scalar-threshold ``Disturbances`` call per
+`disturbance_threshold` is per-PFT and therefore per-pixel: it enters the block as a
+`(pixel,)` array that broadcasts inside `Disturbances.forward`. The reference below
+is deliberately built the *other* way -- one scalar-threshold `Disturbances` call per
 pixel column -- so it is an independent check that the broadcast is doing what a
 per-pixel loop would.
 
@@ -87,7 +87,7 @@ def disturbance_inputs() -> dict:
 
 
 def _reference_block(inputs: dict) -> np.ndarray:
-    """Independent per-pixel reference: one scalar-threshold ``Disturbances`` call per
+    """Independent per-pixel reference: one scalar-threshold `Disturbances` call per
     column, with the threshold looked up straight from the sgam PFT defaults."""
     members = list(PlantFunctionalType)
     columns = []

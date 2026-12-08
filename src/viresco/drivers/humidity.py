@@ -2,11 +2,11 @@
 
 Climate datasets rarely distribute VPD. They give temperature and one measure of
 humidity: dewpoint temperature (ERA5, ERA5-Land), specific humidity (CHESS-met)
-or relative humidity (HadUK-Grid, station data). This module derives ``vpd``, in
+or relative humidity (HadUK-Grid, station data). This module derives `vpd`, in
 the pascals the P-model and SGAM take, from whichever one a pipeline has.
 
-The config key ``vpd_from`` chooses the variant: ``"dewpoint"`` (the default,
-used when the key is unset), ``"specific_humidity"`` or ``"relative_humidity"``.
+The config key `vpd_from` chooses the variant: `"dewpoint"` (the default,
+used when the key is unset), `"specific_humidity"` or `"relative_humidity"`.
 Saturation vapour pressure is pyrealm's Magnus equation
 (`pyrealm.core.hygro.calc_vp_sat`), the one its own conversions use.
 
@@ -35,11 +35,11 @@ from xarray_annotated import Unit, check_annotations, stamp_output_units
 
 from ..temporal import DAILY
 
-#: The non-default ``vpd_from`` values; any other value, or none, is dewpoint.
 _OTHER_SOURCES = ["specific_humidity", "relative_humidity"]
+"""The non-default `vpd_from` values; any other value, or none, is dewpoint."""
 
-#: pyrealm's hygrometric functions work in kilopascals.
 _PA_PER_KPA = 1000.0
+"""pyrealm's hygrometric functions work in kilopascals."""
 
 
 def _deficit(conversion: Callable[..., object], *args: DataArray) -> DataArray:
@@ -78,7 +78,7 @@ def vpd__dewpoint(
         Daily mean air temperature (degrees Celsius).
     dewpoint_temperature
         Daily mean dewpoint temperature (degrees Celsius). ERA5 distributes
-        this in kelvin, as ``d2m``: convert it before it reaches this node.
+        this in kelvin, as `d2m`: convert it before it reaches this node.
     """
     return _deficit(_vp_to_vpd_from_dewpoint, dewpoint_temperature, temperature)
 

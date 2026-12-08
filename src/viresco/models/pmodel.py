@@ -7,10 +7,10 @@ every output pyrealm declares: gross primary productivity (GPP), light use effic
 temperature, and stomatal conductance.
 
 Some of pyrealm's methods need inputs beyond the core drivers. Each method axis
-that has any such method gets an ``<axis>_inputs`` node, defined once per set of
-requirements and selected by ``@config.when`` on the configured method, so a
+that has any such method gets an `<axis>_inputs` node, defined once per set of
+requirements and selected by `@config.when` on the configured method, so a
 pipeline only asks for what its chosen methods consume. Each variant returns the
-extra inputs keyed by their pyrealm ``PModelEnvironment`` argument names, and
+extra inputs keyed by their pyrealm `PModelEnvironment` argument names, and
 `pmodel` passes the union through.
 """
 
@@ -30,8 +30,8 @@ from xarray_annotated import Unit, check_annotations, stamp_output_units
 
 from ..temporal import DAILY, time_behaviour
 
-#: The process this model represents; see `viresco.registry.DOMAINS`.
 DOMAIN = "photosynthesis"
+"""The process this model represents; see `viresco.registry.DOMAINS`."""
 
 
 class PModelOut(TypedDict):
@@ -41,40 +41,39 @@ class PModelOut(TypedDict):
     """Carbon fixed by photosynthesis, as the flux pyrealm reports (micrograms of
     carbon per square metre per second), averaged over the day as the drivers are.
 
-    Not a daily total. A consumer wanting ``g m-2 d-1`` multiplies by 0.0864
+    Not a daily total. A consumer wanting `g m-2 d-1` multiplies by 0.0864
     (86400 s d-1 x 1e-6 g ug-1). The example config does that in its
-    ``gpp_weekly`` node, after a weekly mean."""
+    `gpp_weekly` node, after a weekly mean."""
     lue_photon: Annotated[DataArray, Unit("g mol-1"), DAILY]
     """Light use efficiency, as carbon fixed per *mole of absorbed photons*
     (grams of carbon per mole).
 
     pyrealm defines LUE against PPFD, a photon flux, so the denominator counts
-    photons rather than energy. SGAM wants ``g MJ-1`` instead, and the two differ
+    photons rather than energy. SGAM wants `g MJ-1` instead, and the two differ
     by the energy content of PAR, roughly 4.57 mol MJ-1."""
     iwue: Annotated[DataArray, Unit("umol mol-1"), DAILY]
     """Intrinsic water use efficiency (micromoles of CO2 per mole of air).
 
-    pyrealm computes ``(5/8)(ca - ci) / P`` with the partial pressures in Pa and
-    ``P`` in megapascals, so this is a mixing ratio rather than a pressure."""
+    pyrealm computes `(5/8)(ca - ci) / P` with the partial pressures in Pa and
+    `P` in megapascals, so this is a mixing ratio rather than a pressure."""
     vcmax: Annotated[DataArray, Unit("umol m-2 s-1"), DAILY]
     """Maximum rate of carboxylation at the growth temperature."""
     vcmax25: Annotated[DataArray, Unit("umol m-2 s-1"), DAILY]
     """Maximum rate of carboxylation at 25 degC, scaled from Vcmax by
-    ``method_arrhenius``."""
+    `method_arrhenius`."""
     jmax: Annotated[DataArray, Unit("umol m-2 s-1"), DAILY]
     """Maximum rate of electron transport at the growth temperature."""
     jmax25: Annotated[DataArray, Unit("umol m-2 s-1"), DAILY]
     """Maximum rate of electron transport at 25 degC, scaled from Jmax by
-    ``method_arrhenius``."""
+    `method_arrhenius`."""
     gs: Annotated[DataArray, Unit("umol m-2 s-1"), DAILY]
-    """Stomatal conductance, NaN where VPD is 0 or ``ca - ci`` is not positive.
+    """Stomatal conductance, NaN where VPD is 0 or `ca - ci` is not positive.
 
     The units are the ones pyrealm declares. pyrealm computes this as
-    ``A_c / (ca - ci)`` with the partial pressures in Pa, which is dimensionally
+    `A_c / (ca - ci)` with the partial pressures in Pa, which is dimensionally
     also per pascal."""
 
 
-#: `PModelOut` field -> the `pyrealm.pmodel.PModel` attribute holding it.
 _OUTPUT_ATTRIBUTES = {
     "gpp_flux": "gpp",
     "lue_photon": "lue",
@@ -85,6 +84,7 @@ _OUTPUT_ATTRIBUTES = {
     "jmax25": "jmax25",
     "gs": "gs",
 }
+"""`PModelOut` field -> the `pyrealm.pmodel.PModel` attribute holding it."""
 
 
 def _pmodel_block(
@@ -106,9 +106,9 @@ def _pmodel_block(
 
     pyrealm's P-Model is vectorised over the spatial axis, so this kernel runs on the
     full array — or a single dask chunk — in one call; there is no per-cell loop.
-    ``extra_values`` are the method-dependent inputs, passed positionally because
+    `extra_values` are the method-dependent inputs, passed positionally because
     `xarray.apply_ufunc` only maps over positional arguments, and named by
-    ``extra_names`` in the same order.
+    `extra_names` in the same order.
     Returns one array per entry of `_OUTPUT_ATTRIBUTES`, in that order, matching the
     input shape, in pyrealm's own units. Nothing is rescaled here. This is the unit
     mapped over the block by `_pmodel` via `xarray.apply_ufunc`.
@@ -153,16 +153,16 @@ def _pmodel(
     method_arrhenius: str,
     reference_kphio: float | None = None,
 ) -> PModelOut:
-    """Apply the P-Model to a ``(time, space)`` block via `xarray.apply_ufunc`.
+    """Apply the P-Model to a `(time, space)` block via `xarray.apply_ufunc`.
 
     The P-Model is element-wise (every cell independent), so no core dimensions are
-    declared and ``apply_ufunc`` broadcasts over every dimension, whatever its name;
-    pyrealm still vectorises within each call. ``dask="parallelized"`` is a no-op
+    declared and `apply_ufunc` broadcasts over every dimension, whatever its name;
+    pyrealm still vectorises within each call. `dask="parallelized"` is a no-op
     for eager numpy inputs but keeps the node compatible with a future dask-backed
     (chunked) execution strategy.
 
-    ``extra_inputs`` holds the method-dependent inputs, keyed by pyrealm's
-    ``PModelEnvironment`` argument names, as the ``<axis>_inputs`` nodes return
+    `extra_inputs` holds the method-dependent inputs, keyed by pyrealm's
+    `PModelEnvironment` argument names, as the `<axis>_inputs` nodes return
     them.
     """
     # Some extra inputs (`mean_growth_temperature`, `aridity_index`) are
@@ -230,8 +230,8 @@ def pmodel(
     accepted values are pyrealm's, and the
     [pyrealm P-model documentation](https://pyrealm.readthedocs.io/en/latest/users/pmodel/module_overview.html)
     is the authoritative list. pyrealm's own warnings reach you unfiltered: it
-    warns that some of these methods are experimental, and recommends ``simple``
-    over the other ``method_arrhenius`` choices.
+    warns that some of these methods are experimental, and recommends `simple`
+    over the other `method_arrhenius` choices.
 
     Parameters
     ----------
@@ -252,35 +252,35 @@ def pmodel(
         `viresco.drivers.radiation` for deriving it from shortwave radiation or
         from SPLASH.
     optchi_inputs
-        Extra inputs for the configured ``method_optchi``.
+        Extra inputs for the configured `method_optchi`.
     kphio_inputs
-        Extra inputs for the configured ``method_kphio``.
+        Extra inputs for the configured `method_kphio`.
     arrhenius_inputs
-        Extra inputs for the configured ``method_arrhenius``.
+        Extra inputs for the configured `method_arrhenius`.
 
     Other Parameters
     ----------------
     method_optchi
         Formulation for optimal chi, the ratio of leaf-internal to ambient CO2:
-        ``prentice14``, ``prentice14_rootzonestress``, ``c4``,
-        ``c4_rootzonestress``, ``c4_no_gamma``, ``c4_no_gamma_rootzonestress``,
-        ``lavergne20_c3`` or ``lavergne20_c4``. The ``lavergne20`` methods need
-        soil moisture and the ``rootzonestress`` methods a root zone stress
+        `prentice14`, `prentice14_rootzonestress`, `c4`,
+        `c4_rootzonestress`, `c4_no_gamma`, `c4_no_gamma_rootzonestress`,
+        `lavergne20_c3` or `lavergne20_c4`. The `lavergne20` methods need
+        soil moisture and the `rootzonestress` methods a root zone stress
         factor; see `optchi_inputs__theta` and `optchi_inputs__rootzonestress`.
     method_jmaxlim
-        Jmax limitation: ``wang17``, ``smith19`` or ``none``.
+        Jmax limitation: `wang17`, `smith19` or `none`.
     method_kphio
         Temperature dependence of the quantum yield efficiency (phi0):
-        ``temperature``, ``fixed`` or ``sandoval``. ``sandoval`` needs
+        `temperature`, `fixed` or `sandoval`. `sandoval` needs
         climatological inputs; see `kphio_inputs__sandoval`.
     method_arrhenius
-        Arrhenius temperature scaling of ``vcmax25`` and ``jmax25``,
-        the only outputs it affects: ``simple`` or ``kattge_knorr``.
-        ``kattge_knorr`` needs the mean growth temperature; see
+        Arrhenius temperature scaling of `vcmax25` and `jmax25`,
+        the only outputs it affects: `simple` or `kattge_knorr`.
+        `kattge_knorr` needs the mean growth temperature; see
         `arrhenius_inputs__kattge_knorr`.
     reference_kphio
         Reference value of the quantum yield efficiency, as one number for the
-        whole run. Unset, ``method_kphio`` uses pyrealm's default for that method.
+        whole run. Unset, `method_kphio` uses pyrealm's default for that method.
 
     Returns
     -------
@@ -358,7 +358,7 @@ _ARRHENIUS_KATTGE_KNORR = _methods_requiring(
 
 @config.when_not_in(method_optchi=[*_OPTCHI_THETA, *_OPTCHI_ROOTZONESTRESS])
 def optchi_inputs__none() -> dict[str, DataArray]:
-    """No extra inputs, for the ``method_optchi`` choices that need none."""
+    """No extra inputs, for the `method_optchi` choices that need none."""
     return {}
 
 
@@ -367,15 +367,15 @@ def optchi_inputs__none() -> dict[str, DataArray]:
 def optchi_inputs__theta(
     volumetric_water_content: Annotated[DataArray, Unit("m3 m-3"), DAILY],
 ) -> dict[str, DataArray]:
-    """Soil moisture, for ``method_optchi = "lavergne20_c3"`` or ``"lavergne20_c4"``.
+    """Soil moisture, for `method_optchi = "lavergne20_c3"` or `"lavergne20_c4"`.
 
     Parameters
     ----------
     volumetric_water_content
         Volumetric soil water content: the fraction of soil volume occupied by
         water (cubic metres of water per cubic metre of soil). This is pyrealm's
-        ``theta``, not SPLASH's soil moisture, which is a depth of water in
-        millimetres — see the ``volumetric_water_content`` node in the example
+        `theta`, not SPLASH's soil moisture, which is a depth of water in
+        millimetres — see the `volumetric_water_content` node in the example
         config for the conversion.
     """
     return {"theta": volumetric_water_content}
@@ -386,7 +386,7 @@ def optchi_inputs__theta(
 def optchi_inputs__rootzonestress(
     rootzonestress: Annotated[DataArray, Unit("1"), DAILY],
 ) -> dict[str, DataArray]:
-    """Root zone stress, for the ``*_rootzonestress`` ``method_optchi`` choices.
+    """Root zone stress, for the `*_rootzonestress` `method_optchi` choices.
 
     Parameters
     ----------
@@ -399,7 +399,7 @@ def optchi_inputs__rootzonestress(
 
 @config.when_not_in(method_kphio=list(_KPHIO_SANDOVAL))
 def kphio_inputs__none() -> dict[str, DataArray]:
-    """No extra inputs, for the ``method_kphio`` choices that need none."""
+    """No extra inputs, for the `method_kphio` choices that need none."""
     return {}
 
 
@@ -409,7 +409,7 @@ def kphio_inputs__sandoval(
     aridity_index: Annotated[DataArray, Unit("1")],
     mean_growth_temperature: Annotated[DataArray, Unit("degC")],
 ) -> dict[str, DataArray]:
-    """Climatological inputs, for ``method_kphio = "sandoval"``.
+    """Climatological inputs, for `method_kphio = "sandoval"`.
 
     Parameters
     ----------
@@ -430,7 +430,7 @@ def kphio_inputs__sandoval(
 
 @config.when_not_in(method_arrhenius=list(_ARRHENIUS_KATTGE_KNORR))
 def arrhenius_inputs__none() -> dict[str, DataArray]:
-    """No extra inputs, for the ``method_arrhenius`` choices that need none."""
+    """No extra inputs, for the `method_arrhenius` choices that need none."""
     return {}
 
 
@@ -439,7 +439,7 @@ def arrhenius_inputs__none() -> dict[str, DataArray]:
 def arrhenius_inputs__kattge_knorr(
     mean_growth_temperature: Annotated[DataArray, Unit("degC")],
 ) -> dict[str, DataArray]:
-    """Mean growth temperature, for ``method_arrhenius = "kattge_knorr"``.
+    """Mean growth temperature, for `method_arrhenius = "kattge_knorr"`.
 
     Parameters
     ----------
@@ -464,19 +464,19 @@ def mean_growth_temperature(
 ) -> Annotated[DataArray, Unit("degC")]:
     """Mean temperature over the growing days of the record, one value per cell.
 
-    pyrealm consumes this as an *acclimation* quantity: the ``sandoval`` quantum
+    pyrealm consumes this as an *acclimation* quantity: the `sandoval` quantum
     yield method uses it to set the temperature at which the highest kphio is
-    attained, and the ``kattge_knorr`` Arrhenius method to set the activation
+    attained, and the `kattge_knorr` Arrhenius method to set the activation
     entropy of its temperature scaling. The instantaneous temperature response is a
-    separate term, driven by ``tc``.
+    separate term, driven by `tc`.
 
     The mean is taken over the whole record, not a rolling window, and over days
     above 0 degC only. A cell that never rises above 0 degC over the record
-    yields NaN. Under ``sandoval`` that propagates through kphio into GPP; under
-    ``kattge_knorr`` it reaches only ``vcmax25`` and ``jmax25``.
+    yields NaN. Under `sandoval` that propagates through kphio into GPP; under
+    `kattge_knorr` it reaches only `vcmax25` and `jmax25`.
 
-    The node exists only when the configured ``method_kphio`` or
-    ``method_arrhenius`` consumes it.
+    The node exists only when the configured `method_kphio` or
+    `method_arrhenius` consumes it.
 
     Parameters
     ----------

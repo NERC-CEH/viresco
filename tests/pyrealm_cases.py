@@ -1,6 +1,6 @@
 """The fixed pyrealm cases behind the unit anchor, shared by test and generator.
 
-`tests/test_pyrealm_units.py` asserts against ``tests/data/pyrealm_golden.json``,
+`tests/test_pyrealm_units.py` asserts against `tests/data/pyrealm_golden.json`,
 and `scripts/regen_pyrealm_golden.py` writes it. Both have to drive the models
 with byte-identical inputs or the comparison means nothing, so the inputs are
 defined once, here, and use no RNG.
@@ -66,7 +66,7 @@ def _offsets(spread: float) -> NDArray[np.float64]:
 
 
 def _seasonal(n: int) -> NDArray[np.float64]:
-    """One smooth annual cycle over ``n`` steps."""
+    """One smooth annual cycle over `n` steps."""
     return np.sin(2 * np.pi * np.arange(n) / 365)
 
 
@@ -141,6 +141,6 @@ def declared_unit(hint: object) -> str:
 
 
 def declared_input_units(fn) -> dict[str, str]:
-    """The unit string each of ``fn``'s declared inputs carries, keyed by name."""
+    """The unit string each of `fn`'s declared inputs carries, keyed by name."""
     inputs, _ = xra.declarations_from_signature(fn)
     return {name: d.unit.unit for name, d in inputs.items() if d.unit is not None}

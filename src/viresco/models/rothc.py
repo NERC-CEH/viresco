@@ -15,8 +15,8 @@ from xarray_annotated import Unit, check_annotations, stamp_output_units
 
 from ..temporal import MONTHLY, time_behaviour, time_index
 
-#: The process this model represents; see `viresco.registry.DOMAINS`.
 DOMAIN = "soil carbon"
+"""The process this model represents; see `viresco.registry.DOMAINS`."""
 
 
 class RothCOut(TypedDict):
@@ -54,8 +54,6 @@ _ROTHC_OUTPUT_KEYS: tuple[str, ...] = (
     "CO2_t_C_ha",
 )
 
-#: `RothCOut` fields, matching `_ROTHC_OUTPUT_KEYS` position by position. The
-#: units are declared on `RothCOut` and stamped by `rothc`.
 _ROTHC_OUTPUT_NAMES: tuple[str, ...] = (
     "decomposable_plant_material_monthly",
     "resistant_plant_material_monthly",
@@ -64,6 +62,9 @@ _ROTHC_OUTPUT_NAMES: tuple[str, ...] = (
     "soil_organic_carbon_monthly",
     "heterotrophic_respiration_monthly",
 )
+"""`RothCOut` fields, matching `_ROTHC_OUTPUT_KEYS` position by position. The
+units are declared on `RothCOut` and stamped by `rothc`.
+"""
 
 
 def _rothc_1px(
@@ -90,10 +91,10 @@ def _rothc_1px(
 ) -> tuple[NDArray[np.float64], ...]:
     """Run RothC for a single cell.
 
-    The climate/driver arguments are 1D ``(time,)`` arrays for one cell; ``clay``,
-    ``depth`` and ``iom`` are per-cell scalars. ``t_mod`` (the percent-modern-carbon
+    The climate/driver arguments are 1D `(time,)` arrays for one cell; `clay`,
+    `depth` and `iom` are per-cell scalars. `t_mod` (the percent-modern-carbon
     series) depends only on the date range, so it is computed once in `_rothc`
-    and passed through unchanged. Returns one ``(time,)`` array per output pool/flux,
+    and passed through unchanged. Returns one `(time,)` array per output pool/flux,
     ordered as `_ROTHC_OUTPUT_KEYS`. This is the per-cell kernel mapped over the
     spatial dimension by `_rothc` via `xarray.apply_ufunc`.
     """
@@ -110,10 +111,10 @@ def _rothc_1px(
         zero_threshold=zero_threshold,
     )
     model = RothC(params)
-    # rothc_py's ``t_evap`` slot is nominally open-pan evaporation, which it scales
-    # by ``evap_factor`` to get evapotranspiration. We supply potential
+    # rothc_py's `t_evap` slot is nominally open-pan evaporation, which it scales
+    # by `evap_factor` to get evapotranspiration. We supply potential
     # evapotranspiration directly (SPLASH computes it via Priestley-Taylor), so
-    # ``evap_factor`` defaults to 1.0 here and no conversion is applied.
+    # `evap_factor` defaults to 1.0 here and no conversion is applied.
     data: InputData = {
         "t_tmp": temperature.tolist(),
         "t_rain": precipitation.tolist(),
@@ -166,9 +167,9 @@ def _rothc(
     The per-cell RothC kernel is applied via `xarray.apply_ufunc` with time as the
     input/output core dimension and every other dimension broadcast (mapped). The
     climate/driver inputs declare time as their core dim; the static soil inputs
-    declare no core dim (so each call receives a per-cell scalar). ``t_mod`` and
-    the rate constants are cell-invariant constants passed through ``kwargs``.
-    ``dask="parallelized"`` is a no-op for eager numpy inputs but keeps the node
+    declare no core dim (so each call receives a per-cell scalar). `t_mod` and
+    the rate constants are cell-invariant constants passed through `kwargs`.
+    `dask="parallelized"` is a no-op for eager numpy inputs but keeps the node
     compatible with a future dask-backed (chunked over space) execution strategy.
     """
     time = sole_time_dim(temperature_monthly, "temperature_monthly")
@@ -345,7 +346,7 @@ def rothc(
 # --- Input-building nodes, needed for RothC --- #
 # Each of these produces a monthly series out of per-cell static data, so it needs
 # a monthly calendar to build that series against. The time axis lives on the data,
-# so each takes ``temperature_monthly`` purely for its time coordinate.
+# so each takes `temperature_monthly` purely for its time coordinate.
 
 
 @check_annotations
@@ -367,7 +368,7 @@ def plant_cover_monthly(
         Plant functional type as an integer (0=tree, 1=grass, 2=shrub, 3=crop),
         one per cell.
     latitude
-        Latitude of each cell, on any of ``plant_type``'s dimensions.
+        Latitude of each cell, on any of `plant_type`'s dimensions.
     temperature_monthly
         Read only for its monthly time coordinate, which sets the returned
         series' calendar.
@@ -375,7 +376,7 @@ def plant_cover_monthly(
     Returns
     -------
     DataArray
-        Boolean plant cover, on ``time`` then the inputs' other dimensions.
+        Boolean plant cover, on `time` then the inputs' other dimensions.
     """
     time = sole_time_dim(temperature_monthly, "temperature_monthly")
     dates_monthly = time_index(temperature_monthly, "temperature_monthly")
@@ -424,7 +425,7 @@ def dpm_rpm_ratio_monthly(
     Returns
     -------
     DataArray
-        DPM/RPM ratio, on ``time`` then ``plant_type``'s dimensions.
+        DPM/RPM ratio, on `time` then `plant_type`'s dimensions.
     """
     ratio_map = {
         0: dpm_rpm_ratio_tree,
@@ -436,7 +437,7 @@ def dpm_rpm_ratio_monthly(
     dates_monthly = time_index(temperature_monthly, "temperature_monthly")
     values = [ratio_map[int(t)] for t in plant_type.values.ravel()]
     ratio = plant_type.copy(data=np.reshape(values, plant_type.shape))
-    # Built on ``plant_type`` only for its dims and coords, so drop its attrs for
+    # Built on `plant_type` only for its dims and coords, so drop its attrs for
     # the stamp to fill.
     ratio.attrs.clear()
     return ratio.expand_dims({time: dates_monthly}).copy()
@@ -462,13 +463,13 @@ def farmyard_manure_input_monthly(
     Returns
     -------
     DataArray
-        Monthly farmyard manure carbon input, all zeros, on ``time`` then
-        ``plant_type``'s dimensions (tonnes of carbon per hectare).
+        Monthly farmyard manure carbon input, all zeros, on `time` then
+        `plant_type`'s dimensions (tonnes of carbon per hectare).
     """
     time = sole_time_dim(temperature_monthly, "temperature_monthly")
     dates_monthly = time_index(temperature_monthly, "temperature_monthly")
-    # Built from ``plant_type`` only for its shape/coords, so drop its inherited
-    # attrs (``plant_type``'s "dimensionless") for the stamp to fill.
+    # Built from `plant_type` only for its shape/coords, so drop its inherited
+    # attrs (`plant_type`'s "dimensionless") for the stamp to fill.
     zeros = xr.zeros_like(plant_type.expand_dims({time: dates_monthly}), dtype=float)
     zeros.attrs.clear()
     return zeros
@@ -482,10 +483,10 @@ def inert_organic_matter__falloon(
 ) -> Annotated[DataArray, Unit("t ha-1")]:
     """Inert organic matter from total soil organic carbon, after Falloon et al.
 
-    For ``inert_organic_matter_from = "falloon"``; with the key unset,
-    ``inert_organic_matter`` is read as data. RothC's inert pool is rarely
+    For `inert_organic_matter_from = "falloon"`; with the key unset,
+    `inert_organic_matter` is read as data. RothC's inert pool is rarely
     measured, and Falloon et al. (1998) fitted it to total soil organic carbon
-    as ``IOM = 0.049 SOC^1.139``, both in tonnes of carbon per hectare.
+    as `IOM = 0.049 SOC^1.139`, both in tonnes of carbon per hectare.
 
     Parameters
     ----------

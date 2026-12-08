@@ -1,10 +1,10 @@
 # /// script
-# requires-python = ">=3.13"
+# requires-python = ">=3.12"
 # dependencies = [
 #     "marimo",
 #     "matplotlib==3.10.9",
 #     "numpy==2.4.4",
-#     "ukceh-viresco==0.8.0",
+#     "ukceh-viresco @ git+https://github.com/SatTerC/viresco@v0.8.0",
 #     "ukceh-catena",
 #     "scipy==1.17.1",
 #     "xarray==2026.4.0",
@@ -13,17 +13,18 @@
 # ]
 #
 # [tool.uv.sources]
-# ukceh-viresco = { path = "../.." }
-# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", tag = "v0.5.0rc1" }
+# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0rc1" }
 # xharvest = { git = "https://github.com/NERC-CEH/xharvest", branch = "main" }
 #
 # [tool.marimo-md-export]
 # output = "docs/recipes/soil_moisture.md"
+# overflow = "scroll"
 # ///
+# ruff: noqa: B018, E501, F841, RUF001, RUF003, RUF100
 
 import marimo
 
-__generated_with = "0.23.5"
+__generated_with = "0.25.2"
 app = marimo.App(width="medium", app_title="Soil moisture calibration")
 
 
@@ -208,7 +209,13 @@ def _(catena, config_path):
 
 
 @app.cell
-def _(dates, default_max_soil_moisture, default_soil_moisture, observations, plt):
+def _(
+    dates,
+    default_max_soil_moisture,
+    default_soil_moisture,
+    observations,
+    plt,
+):
     # @output: fig-observations
     _fig, _ax = plt.subplots(figsize=(12, 4))
     _ax.plot(dates, observations, color="k", lw=1, label="Observations")
@@ -255,7 +262,7 @@ def _(catena, config, xr):
     )
 
     def simulate(max_soil_moisture):
-        """Run SPLASH with a uniform ``max_soil_moisture``, returning the one site."""
+        """Run SPLASH with a uniform `max_soil_moisture`, returning the one site."""
         capacity = xr.DataArray(float(max_soil_moisture), attrs={"units": "mm"})
         outputs = driver.execute(
             ["soil_moisture"],
@@ -284,9 +291,9 @@ def _(mo):
 @app.cell
 def _(np, observations, simulate):
     def fit_linear_map(modelled):
-        """Fit ``observations ≈ a + b * modelled`` on the observed days.
+        """Fit `observations ≈ a + b * modelled` on the observed days.
 
-        Returns the coefficients ``(a, b)`` and the mean squared residual.
+        Returns the coefficients `(a, b)` and the mean squared residual.
         """
         observed = ~np.isnan(observations)
         design = np.column_stack([np.ones(observed.sum()), modelled[observed]])

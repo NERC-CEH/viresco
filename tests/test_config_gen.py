@@ -301,7 +301,7 @@ class TestGenerateConfigBuiltinModels:
     def test_every_resample_declares_its_output_units(self):
         """Each coarsened node declares units, so its edge out is checked.
 
-        catena checks the edge out of a ``[[resample]]`` before compute only for
+        catena checks the edge out of a `[[resample]]` before compute only for
         what the entry declares, and propagates nothing across it.
         """
         resamples = generate_config(

@@ -1,21 +1,22 @@
 # /// script
-# requires-python = ">=3.13"
+# requires-python = ">=3.12"
 # dependencies = [
-#   "ukceh-viresco==0.8.0",
+#   "ukceh-viresco @ git+https://github.com/SatTerC/viresco@v0.8.0",
 #   "ukceh-catena",
 #   "marimo",
 # ]
 #
 # [tool.uv.sources]
-# ukceh-viresco = { path = "../.." }
-# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", tag = "v0.5.0rc1" }
+# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0rc1" }
 #
 # [tool.marimo-md-export]
 # output = "docs/guides/quickstart.md"
+# overflow = "scroll"
 #
 # [tool.marimo-md-export.frontmatter]
 # icon = "lucide/square-terminal"
 # ///
+# ruff: noqa: B018, E501, F841, RUF001, RUF003, RUF100
 
 import marimo
 
@@ -58,17 +59,7 @@ def _():
     import catena
     import marimo as mo
 
-    return (
-        Path,
-        catena,
-        mo,
-        os,
-        shlex,
-        shutil,
-        subprocess,
-        sys,
-        tomllib,
-    )
+    return Path, catena, mo, os, shlex, shutil, subprocess, sys, tomllib
 
 
 @app.cell(hide_code=True)
@@ -78,10 +69,10 @@ def _(Path, mo, os, shlex, shutil, subprocess, sys):
     workdir.mkdir()
 
     def sh(command: str) -> mo.Html:
-        """Run ``command`` in ``workdir`` and show it with its output, as a terminal would.
+        """Run `command` in `workdir` and show it with its output, as a terminal would.
 
-        Executables are looked up beside this Python first, so that ``catena``
-        resolves in a ``--sandbox`` environment.
+        Executables are looked up beside this Python first, so that `catena`
+        resolves in a `--sandbox` environment.
         """
         args = shlex.split(command)
         local = Path(sys.executable).parent / args[0]
@@ -261,7 +252,7 @@ def _(dry_run, sh):
     assert dry_run
     run = sh("catena run config.toml")
     run
-    return (run,)
+    return
 
 
 @app.cell(hide_code=True)

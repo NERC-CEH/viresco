@@ -10,10 +10,10 @@ check:
   `viresco.testing` writes, filled with its synthetic data, executed with
   every contract enforced, on a grid, on the same data stacked to sites, and with
   every dimension renamed. A model that runs only inside the four-model example
-  pipeline, or only on ``(time, y, x)``, fails here. Each `@config.when*` variant
+  pipeline, or only on `(time, y, x)`, fails here. Each `@config.when*` variant
   also runs alone, on a grid, with the setting that selects it.
 
-The conventions themselves are in ``AGENTS.md``; the frequency rule has its own
+The conventions themselves are in `AGENTS.md`; the frequency rule has its own
 test, `test_module_frequency`.
 """
 
@@ -40,38 +40,40 @@ from viresco.registry import import_all
 from viresco.testing.config_gen import generate_config, get_builtin_models
 from viresco.testing.data_gen import generate_synthetic_data
 
-#: The registered modules, and a test-only model written as a subpackage, whose
-#: node lives in a submodule (see `toy_subpackage`).
 MODULES: dict[str, ModuleType] = {
     **import_all(),
     "toy_subpackage": toy_subpackage,
 }
+"""The registered modules, and a test-only model written as a subpackage, whose
+node lives in a submodule (see `toy_subpackage`).
+"""
 
-#: Variables with no unit to declare, each with the reason.
 UNITLESS = {
     "plant_type": "a category",
     "plant_cover_monthly": "a boolean mask",
     "latitude": "often bound from a coordinate that carries no units attribute",
 }
+"""Variables with no unit to declare, each with the reason."""
 
-#: Inputs read only for their time coordinate, as ``(node, parameter)``.
 TIME_ONLY = {
     ("viresco.models.acm.acm_days_from_midsummer", "lai_obs"),
     ("viresco.models.rothc.plant_cover_monthly", "temperature_monthly"),
     ("viresco.models.rothc.dpm_rpm_ratio_monthly", "temperature_monthly"),
     ("viresco.models.rothc.farmyard_manure_input_monthly", "temperature_monthly"),
 }
+"""Inputs read only for their time coordinate, as `(node, parameter)`."""
 
-#: Set by `xarray_annotated.check_annotations` on what it wraps. Private to
-#: xarray-annotated, which has no public way to ask.
 _CHECKED = "_xarray_annotated_checked"
+"""Set by `xarray_annotated.check_annotations` on what it wraps. Private to
+xarray-annotated, which has no public way to ask.
+"""
 
 
 def _nodes() -> list[tuple[str, typing.Callable]]:
     """Every node function of a registered module, by qualified name.
 
     The node functions are Hamilton's, so a subpackage's include those its
-    ``__init__.py`` imports from submodules.
+    `__init__.py` imports from submodules.
     """
     return [
         (f"{module.__name__}.{name}", func)
@@ -85,12 +87,12 @@ NODE_IDS = [name for name, _ in NODE_FUNCS]
 
 
 def test_nodes_in_a_subpackage_are_checked():
-    """A larger model is a subpackage whose ``__init__.py`` exports its nodes."""
+    """A larger model is a subpackage whose `__init__.py` exports its nodes."""
     assert "toy_subpackage.toy" in NODE_IDS
 
 
 def _is_dataarray(hint: typing.Any) -> bool:
-    """Whether ``hint`` is a DataArray, also inside an optional input's union."""
+    """Whether `hint` is a DataArray, also inside an optional input's union."""
     if typing.get_origin(hint) in (typing.Union, types.UnionType):
         return any(_is_dataarray(arg) for arg in typing.get_args(hint))
     if typing.get_origin(hint) is typing.Annotated:
@@ -120,7 +122,7 @@ def _settings(func) -> dict[str, inspect.Parameter]:
 
 
 def _outputs(name: str, func) -> dict[str, typing.Any]:
-    """Each node ``func`` produces, with its hint: one per field of a TypedDict."""
+    """Each node `func` produces, with its hint: one per field of a TypedDict."""
     returned = typing.get_type_hints(func, include_extras=True).get("return")
     if typing.is_typeddict(returned):
         return typing.get_type_hints(returned, include_extras=True)
@@ -202,10 +204,10 @@ def test_settings_have_defaults(name, func):
 
 @pytest.mark.parametrize(("name", "func"), NODE_FUNCS, ids=NODE_IDS)
 def test_docstring_splits_data_inputs_from_settings(name, func):
-    """Data inputs under ``Parameters``, settings under ``Other Parameters``.
+    """Data inputs under `Parameters`, settings under `Other Parameters`.
 
     A model page renders one node twice, once per section, so a setting under
-    ``Parameters`` shows up among the model's data inputs.
+    `Parameters` shows up among the model's data inputs.
     """
     sections = _doc_sections(func)
     for section, expected in [
@@ -265,16 +267,16 @@ def test_output_fields_have_docstrings(name, cls):
 
 # --- Each model alone, on synthetic data ---
 
-#: Two years: RothC spins up over one, and frequency inference needs timesteps.
 GRID = (2, 2)
+"""Two years: RothC spins up over one, and frequency inference needs timesteps."""
 N_DAYS = 730
 
-#: Placeholder file names for every section `generate_config` may write.
 SECTIONS = [
     f"{kind}_{label}"
     for kind in ("inputs", "outputs")
     for label in ("daily", "weekly", "monthly", "static")
 ]
+"""Placeholder file names for every section `generate_config` may write."""
 
 
 def _run(config, reshape=lambda da: da) -> dict[str, xr.DataArray]:
@@ -285,7 +287,7 @@ def _run(config, reshape=lambda da: da) -> dict[str, xr.DataArray]:
 
 
 def _alone(model, data_dir, settings=None):
-    """``model``'s generated config, filled with synthetic data, and its run."""
+    """`model`'s generated config, filled with synthetic data, and its run."""
     paths = {section: str(data_dir / f"{section}.nc") for section in SECTIONS}
     generate_config([model], [], paths, settings=settings).dump(
         data_dir / "config.toml"
@@ -312,9 +314,6 @@ def test_model_runs_alone_with_contracts_enforced(alone):
     _assert_runs(*alone)
 
 
-#: Every value a `@config.when*` decorator names, for each setting of each
-#: module, as (module, setting, value). catena lists them; every other value
-#: selects the defaults the runs above cover.
 VARIANTS = [
     (model, setting, value)
     for model in get_builtin_models()
@@ -322,15 +321,20 @@ VARIANTS = [
     for value in values
     if value is not ANY_OTHER
 ]
+"""Every value a `@config.when*` decorator names, for each setting of each
+module, as (module, setting, value). catena lists them; every other value
+selects the defaults the runs above cover.
+"""
 
-#: Variants that fail for a reason outside viresco, each with that reason. The
-#: marks are strict, so a fix upstream fails the test until its entry goes.
 KNOWN_FAILURES = {
     ("pmodel", "method_optchi", "c4_no_gamma_rootzonestress"): (
         "pyrealm 2.0.0 raises where rootzonestress is 0: its mc is 0, so mjoc is "
         "infinite and A_c is NaN. The synthetic data has exact zeros."
     ),
 }
+"""Variants that fail for a reason outside viresco, each with that reason. The
+marks are strict, so a fix upstream fails the test until its entry goes.
+"""
 
 
 def _variant_param(variant):

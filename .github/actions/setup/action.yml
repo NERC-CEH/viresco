@@ -1,0 +1,7 @@
+name: Setup
+description: System dependencies that every CI job needs before uv.
+runs:
+  using: composite
+  steps:
+    # The model graphs and the quickstart's `catena graph --png` need Graphviz.
+    - uses: ts-graphviz/setup-graphviz@v2

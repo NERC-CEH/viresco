@@ -1,10 +1,10 @@
 """The modules viresco registers with catena.
 
-The ``catena.modules`` entry points in ``pyproject.toml`` are the one list of
+The `catena.modules` entry points in `pyproject.toml` are the one list of
 viresco's model, driver and coupling modules. Everything else that
 enumerates them reads it from here, or is checked against it by
-``tests/test_registry.py``, so registering a module is one line in
-``pyproject.toml`` (and a ``uv sync``, which is what refreshes the installed
+`tests/test_registry.py`, so registering a module is one line in
+`pyproject.toml` (and a `uv sync`, which is what refreshes the installed
 entry points).
 """
 
@@ -23,15 +23,12 @@ __all__ = [
     "registered",
 ]
 
-#: Package holding the model modules: one per process model.
 MODELS = "viresco.models"
-#: Package holding the driver modules: forcing variables derived from data.
+"""Package holding the model modules: one per process model."""
 DRIVERS = "viresco.drivers"
-#: The one coupling module: model outputs into other models' inputs.
+"""Package holding the driver modules: forcing variables derived from data."""
 COUPLINGS = "viresco.couplings"
-#: The processes a model may represent, as each model module's ``DOMAIN`` names
-#: one. The documentation groups models by domain, so that alternatives sit side
-#: by side.
+"""The one coupling module: model outputs into other models' inputs."""
 DOMAINS = (
     "water",
     "soil heat",
@@ -41,13 +38,18 @@ DOMAINS = (
     "soil carbon",
     "soil properties",
 )
-#: Where each kind of registered module lives: a package of modules, or, for
-#: `COUPLINGS`, the module itself.
+"""The processes a model may represent, as each model module's `DOMAIN` names
+one. The documentation groups models by domain, so that alternatives sit side
+by side.
+"""
 KINDS = (MODELS, DRIVERS, COUPLINGS)
+"""Where each kind of registered module lives: a package of modules, or, for
+`COUPLINGS`, the module itself.
+"""
 
 
 def registered(package: str) -> dict[str, str]:
-    """Return the section name and module path of each module ``package`` holds.
+    """Return the section name and module path of each module `package` holds.
 
     Parameters
     ----------
@@ -68,7 +70,7 @@ def registered(package: str) -> dict[str, str]:
 
 
 def import_registered(package: str) -> dict[str, ModuleType]:
-    """Return each module `registered` lists for ``package``, imported."""
+    """Return each module `registered` lists for `package`, imported."""
     return {name: import_module(path) for name, path in registered(package).items()}
 
 

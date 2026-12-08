@@ -1,5 +1,6 @@
+# `just bump` keeps this in step with the uv-pre-commit rev.
 [build-system]
-requires = ["uv_build>=0.8.10,<0.9.0"]
+requires = ["uv_build>=0.13.0,<0.14.0"]
 build-backend = "uv_build"
 
 [project]
@@ -12,8 +13,7 @@ authors = [
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-classifiers = ["Development Status :: 2 - Pre-Alpha"]
-requires-python = ">=3.13"
+requires-python = ">=3.12"
 dependencies = [
     "ukceh-catena[cli,viz]>=0.5.0rc1",
     "numpy>=2.4.2",
@@ -24,7 +24,15 @@ dependencies = [
     "rothc-py",
     "sgam",
 ]
-
+keywords = []
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Intended Audience :: Developers",
+  # CI tests exactly the Pythons listed here.
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+]
 
 # Registering the model and node modules under catena's entry-point group makes
 # each one addressable by a bare section name, so a config writes `[splash]` with
@@ -43,27 +51,27 @@ radiation = "viresco.drivers.radiation"
 couplings = "viresco.couplings"
 
 [project.urls]
-Homepage = "https://satterc.github.io/viresco"
 Repository = "https://github.com/SatTerC/viresco"
 Documentation = "https://satterc.github.io/viresco"
 
+# Floors, not pins: raise one only for a feature you need, never past `exclude-newer`.
 [dependency-groups]
 dev = [
+    # For `marimo check`; notebooks declare their own dependencies.
+    "marimo>=0.23.16",
+    "pre-commit>=4.6.1",
+    "pyright>=1.1.411",
+    "ruff>=0.16.1",
+    "rust-just>=1.57.0",
     {include-group = "docs"},
     {include-group = "test"},
-    "pre-commit>=4.5.1",
-    "pyright>=1.1.409",
-    "ruff>=0.15.4",
-    "rust-just>=1.46.0",
 ]
 # dotdoc draws the model graphs, linking each node to its API reference entry.
 docs = [
     {include-group = "recipes"},
     "dotdoc[hamilton]>=0.1.0",
-    "marimo>=0.23.0",
-    "marimo-md-export>=0.11.0rc2",
-    "mkdocstrings-python>=2.0.3",
-    "zensical>=0.0.24,<0.0.74",
+    "mkdocstrings-python>=2.0.5",
+    "zensical>=0.0.52,<0.0.74",
     "zensical-pandoc-citations>=0.1.0rc1",
 ]
 recipes = [
@@ -72,35 +80,36 @@ recipes = [
 ]
 test = [
     "coverage>=7.13.5",
-    "pytest>=9.0.2",
+    "pytest>=9.1.1",
     "pytest-cov>=7.1.0",
 ]
 
+# The import name, which uv_build would otherwise derive from `name`.
 [tool.uv.build-backend]
-# The distribution is ukceh-viresco but the import name is viresco.
 module-name = "viresco"
 
-[tool.uv]
-exclude-newer = "1 week"
-exclude-newer-package = { marimo-md-export = false , xarray-annotated = false , ukceh-catena = false , dotdoc = false , sgam = false , rothc-py = false , xharvest = false , zensical-pandoc-citations = false }
-
-[tool.uv.sources]
-rothc-py = { git = "https://github.com/SatTerC/rothc_py.git" }
-sgam = { git = "https://github.com/SatTerC/sgam.git" }
-ukceh-catena = { git = "https://github.com/NERC-CEH/catena", tag = "v0.5.0rc1" }
-xharvest = { git = "https://github.com/NERC-CEH/xharvest", branch = "main" }
+[tool.pytest]
+testpaths = ["tests"]
+filterwarnings = [
+    "ignore:'where' used without 'out':UserWarning",
+    # Ignore warnings from pyrealm
+    "ignore:\\s*Pyrealm 2\\.0\\.0 uses a new default.*:UserWarning",
+    "ignore::pyrealm.core.experimental.ExperimentalFeatureWarning",
+    "ignore:Setting the shape on a NumPy array:DeprecationWarning",
+    "ignore:The 'generic' unit for NumPy timedelta is deprecated:DeprecationWarning",
+    "ignore:Class-scoped fixture defined as instance method:DeprecationWarning",
+]
 
 [tool.pyright]
 venvPath = "."
 venv = ".venv"
-include = ["src/", "tests/"]
+include = ["src/", "tests/", "dev/"]
 
 [tool.ruff]
 line-length = 88
-indent-width = 4
-target-version = "py313"
 
 [tool.ruff.lint]
+# Explicit, so a ruff upgrade cannot change which rules apply.
 select = [
     "E",   # pycodestyle errors
     "D",   # pydocstyle
@@ -115,27 +124,21 @@ select = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-# Except tests and scripts from docstring requirements
-"tests/**" = ["D", "E501"]
-"scripts/**" = ["D"]
-# Marimo recipe notebooks use bare expressions for display output (B018),
-# contain prose that naturally exceeds 88 chars (E501),
-# include academic citations with en dashes (RUF001),
-# may have unused variables from exploratory cells (F841),
-# use scientific notation with Greek letters (RUF003),
-# and are exploratory notebooks without module docstrings (D100, D401).
-"recipes/**" = ["B018", "E501", "F841", "RUF001", "RUF003", "D100", "D401"]
+# Docstrings are required in the package only.
+"!src/**" = ["D"]
+"tests/**" = ["E501"]
+# Notebooks exempt themselves with a `# ruff: noqa:` line; dev/notebooks.py explains it.
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
 
-[tool.pytest.ini_options]
-filterwarnings = [
-    "ignore:'where' used without 'out':UserWarning",
-    # Ignore warnings from pyrealm
-    "ignore:\\s*Pyrealm 2\\.0\\.0 uses a new default.*:UserWarning",
-    "ignore::pyrealm.core.experimental.ExperimentalFeatureWarning",
-    "ignore:Setting the shape on a NumPy array:DeprecationWarning",
-    "ignore:The 'generic' unit for NumPy timedelta is deprecated:DeprecationWarning",
-    "ignore:Class-scoped fixture defined as instance method:DeprecationWarning",
-]
+[tool.uv]
+# A same-day release cannot break `uv sync`; every floor above must predate the cutoff.
+exclude-newer = "1 week"
+exclude-newer-package = { xarray-annotated = false , ukceh-catena = false , dotdoc = false , sgam = false , rothc-py = false , xharvest = false , zensical-pandoc-citations = false }
+
+[tool.uv.sources]
+rothc-py = { git = "https://github.com/SatTerC/rothc_py.git" }
+sgam = { git = "https://github.com/SatTerC/sgam.git" }
+ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0rc1" }
+xharvest = { git = "https://github.com/NERC-CEH/xharvest", branch = "main" }

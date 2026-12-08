@@ -21,12 +21,23 @@ The **catena tag pinned in `pyproject.toml`** (`[tool.uv.sources]`) is the sourc
 of truth — read catena at that tag (or the local checkout, if present) rather
 than guessing at its API. The recipe notebooks' inline metadata pins the same
 tag; `tests/test_recipes.py` checks they agree, so a catena bump updates both.
+Both name it with `rev =`, not `tag =`: `dev/notebooks.py` carries a notebook's
+source over as a `@<ref>` URL, which uv will not unify with a `tag =` source for
+the same package.
+
+## Template
+
+viresco is generated from [python-package-template](https://github.com/jmarshrossney/python-package-template), at the version `.copier-answers.yml` records, and `copier update` merges the template's changes.
+The template maintains `template.just`, `dev/notebooks.py`, the workflows and `.pre-commit-config.yaml`: a local edit there conflicts when the template changes the same lines.
+viresco's own recipes are in `justfile`, which imports `template.just`.
+A recipe there with a template recipe's name replaces it, as `docs-notebooks` is replaced; `pre-docs` and `pre-release` add steps to `docs` and `release` instead.
+CI's system dependencies (Graphviz) are in `.github/actions/setup/action.yml`, and CI tests the Pythons named by the classifiers in `pyproject.toml`.
 
 ## Gotchas
 
 - All common tasks run via `just` (see `justfile`) — no need to invoke `pytest`/`uv run` directly.
-- Pre-commit hooks only run `uv-lock`, `pyright`, and `ruff` — not the full test suite.
-- A recipe is a directory, `recipes/<name>/`, holding a `config.toml`, any node module it needs, its data (with the notebook giving the xharvest commands that fetched it) or a `make_data.py` that writes it, and the marimo notebook as `demo.py`, as catena's recipes do. A conversion between two models is a coupling in `viresco.couplings`, never a function in the recipe; put any other conversion (of a dataset's variables) in the node module as a real function rather than a `[[node]]` expression, and prefer real data to synthetic. `just export <name>` renders the notebook to the page its script block names in `[tool.marimo-md-export]` (`output`, under `docs/recipes/`); extra front matter, such as an `icon`, goes in `[tool.marimo-md-export.frontmatter]`, and a cell that raises fails the export unless marked `# @raises`. Only the recipes in `documented_recipes` in the `justfile`, which must match the Recipes nav in `zensical.toml`, are published, while `tests/test_recipes.py` dry-runs and runs every recipe's config. The exception is `recipes/quickstart/`, which holds the two quickstart guides rather than a recipe: `demo.py`, the command-line guide, runs `catena init` and the other catena commands in a scratch `my_pipeline/`, and `python.py`, the Python guide, runs the same pipeline from the committed `config.toml` and `inputs.nc` (written by `make_data.py`). `just export-quickstart` publishes them as `docs/guides/quickstart.md` and `quickstart-python.md`, the paths their script blocks name; `tests/test_quickstart.py` runs both, and fails if the config `demo.py` writes differs from the committed one. The command-line guide tells users to download `inputs.nc` from GitHub at the release tag, and `just tag` refuses a tag that URL does not name. Notebooks pin `ukceh-viresco==<version>` in inline `# dependencies` — update when bumping the package version, then re-export with `just export-all`.
+- Pre-commit hooks only run `uv-lock`, `pyright`, `ruff` and `desphinx`, which rewrites reST markup in docstrings and comments as Markdown — not the full test suite.
+- A recipe is a directory, `recipes/<name>/`, holding a `config.toml`, any node module it needs, its data (with the notebook giving the xharvest commands that fetched it) or a `make_data.py` that writes it, and the marimo notebook as `demo.py`, as catena's recipes do. A conversion between two models is a coupling in `viresco.couplings`, never a function in the recipe; put any other conversion (of a dataset's variables) in the node module as a real function rather than a `[[node]]` expression, and prefer real data to synthetic. `just docs-notebooks recipes/<name>/demo.py` renders the notebook to the page its script block names in `[tool.marimo-md-export]` (`output`, under `docs/recipes/`), beside its other export options (`overflow`); extra front matter, such as an `icon`, goes in `[tool.marimo-md-export.frontmatter]`, and a cell that raises fails the export unless marked `# @raises`. Only the recipes whose notebook declares an `output`, which must match the Recipes nav in `zensical.toml`, are published, and `just docs-notebooks` with no paths exports exactly those, while `tests/test_recipes.py` dry-runs and runs every recipe's config. The exception is `recipes/quickstart/`, which holds the two quickstart guides rather than a recipe: `demo.py`, the command-line guide, runs `catena init` and the other catena commands in a scratch `my_pipeline/`, and `python.py`, the Python guide, runs the same pipeline from the committed `config.toml` and `inputs.nc` (written by `make_data.py`). `just docs-notebooks` publishes them as `docs/guides/quickstart.md` and `quickstart-python.md`, the paths their script blocks name; `tests/test_quickstart.py` runs both, and fails if the config `demo.py` writes differs from the committed one. The command-line guide tells users to download `inputs.nc` from GitHub at the release tag, and `just release` refuses a version that URL does not name. Notebooks name `ukceh-viresco @ git+https://github.com/SatTerC/viresco@v<version>` in their inline `dependencies`, as a reader installs it; `just pin-notebooks` moves the tag, and `just run-notebook`, `just edit` and the export install the working tree in its place.
 - Plain config files under `recipes/` are **not** loaded by any code or tooling — they are user-facing references only, so nothing will catch a mistake in them. Check `recipes/config.toml` by filling its inputs with `viresco.testing.data_gen.generate_synthetic_data`, then `catena run --dry-run`.
 - Documentation uses **zensical** (markdown, mkdocstrings-material-like), **not** Sphinx/rst.
   Two rendering traps: `pymdownx.snippets` acts on a `--8<--` line even inside a
@@ -184,14 +195,15 @@ Every PR merges to `main`; a release is a tag on it, made by the maintainer only
 Nothing is published to PyPI: users install a tag from GitHub.
 
 1. `uv version --bump rc` (giving e.g. `0.9.0rc1`), or `--bump stable` for a
-   full release. Update the `ukceh-viresco==` pins in `recipes/*/demo.py` and
-   `recipes/quickstart/python.py`, and the `raw/v<version>/` download URL in
-   `recipes/quickstart/demo.py`, to match; run `just export-all`, and commit.
-   `just tag` refuses if a pin or the URL is stale.
-2. `just tag`, then `just release`.
-3. After a full release, `uv version --bump minor --bump dev`, update the recipe
-   pins again (not the download URL, which must name a tag that exists), and
-   commit, so a git install of `main` does not report the released version.
+   full release. Set the `raw/v<version>/` download URL in
+   `recipes/quickstart/demo.py` to match, run `just pin-notebooks` and
+   `just docs-notebooks`, and commit.
+2. `just release` tags, pushes and creates the GitHub release. It refuses if a
+   notebook pin or the download URL is stale and, for a full release, if a
+   runtime dependency is a pre-release (`ukceh-catena`, while catena has none).
+3. After a full release, `uv version --bump minor --bump dev` and commit, so a
+   git install of `main` does not report the released version. The pins and
+   the download URL keep naming the released tag, which exists.
 
 The docs site deploys only on a stable release (or a manual `workflow_dispatch`),
 so it documents the latest release.

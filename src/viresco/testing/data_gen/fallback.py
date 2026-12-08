@@ -18,8 +18,6 @@ from .spec import Var
 
 logger = logging.getLogger(__name__)
 
-#: Name fragments mapped to a shape of distribution. First match wins, so more
-#: specific fragments must come first.
 _NAME_RULES: list[tuple[list[str], str]] = [
     (["_fraction", "_ratio", "fapar", "sunshine", "stress"], "bounded"),
     (
@@ -28,6 +26,9 @@ _NAME_RULES: list[tuple[list[str], str]] = [
     ),
     (["_type", "_class", "_flag"], "integer"),
 ]
+"""Name fragments mapped to a shape of distribution. First match wins, so more
+specific fragments must come first.
+"""
 
 _FALLBACK_VARS: dict[str, Var] = {
     "bounded": Var("1", "", lambda g: g.normal(0.5, 0.2), bounds=(0.0, 1.0)),
@@ -40,7 +41,7 @@ _FALLBACK_VARS: dict[str, Var] = {
 def infer_kind(var_name: str) -> str:
     """Infer a distribution shape from a variable name.
 
-    Returns one of ``"bounded"``, ``"positive"``, ``"integer"`` or ``"gaussian"``.
+    Returns one of `"bounded"`, `"positive"`, `"integer"` or `"gaussian"`.
     """
     name = var_name.lower()
     for fragments, kind in _NAME_RULES:
@@ -50,7 +51,7 @@ def infer_kind(var_name: str) -> str:
 
 
 def fallback_var(var_name: str) -> Var:
-    """Build a plausible `Var` for ``var_name`` from its name alone.
+    """Build a plausible `Var` for `var_name` from its name alone.
 
     The result works as either a daily or a static variable: it draws at whatever
     shape the context it is given asks for.

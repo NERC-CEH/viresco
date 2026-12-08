@@ -2,25 +2,25 @@
 
 The snippets, each read from the code so that it cannot drift from it:
 
-- ``models.md``: the models overview table, with each model's domain, frequency,
+- `models.md`: the models overview table, with each model's domain, frequency,
   time behaviour and alternatives;
-- ``variables.md``: every node a registered module reads or writes, with its unit,
+- `variables.md`: every node a registered module reads or writes, with its unit,
   frequency, and the modules that produce and consume it;
-- ``couplings.md``: each coupling, the key that selects it, and the modules on
+- `couplings.md`: each coupling, the key that selects it, and the modules on
   either side, then each coupling's API entry;
-- ``drivers.md``: each driver node, the inputs it starts from and the key that
+- `drivers.md`: each driver node, the inputs it starts from and the key that
   selects it, then a section per driver module with its nodes' API entries;
-- ``reference/<model>.md``: each model page's Reference section, from the
-  config ``catena init -m <model>`` writes: its settings, inputs, outputs and
+- `reference/<model>.md`: each model page's Reference section, from the
+  config `catena init -m <model>` writes: its settings, inputs, outputs and
   intermediate nodes, each with the unit and frequency it declares and the
   docstring that describes it;
-- ``guides/<model>.md``: links to the documented recipes and guides that run
+- `guides/<model>.md`: links to the documented recipes and guides that run
   the model, empty where there are none;
-- ``synthetic.md``: every variable with a row in the synthetic data tables,
+- `synthetic.md`: every variable with a row in the synthetic data tables,
   with its units and the first sentence of its docstring.
 
-Run through ``just catalogue``, which ``just docs`` runs first. Nothing here is
-committed: the pages include the snippets with ``pymdownx.snippets``.
+Run through `just catalogue`, which `just docs` runs first. Nothing here is
+committed: the pages include the snippets with `pymdownx.snippets`.
 """
 
 import argparse
@@ -50,9 +50,10 @@ from viresco.temporal import time_behaviour_of
 ROOT = Path(__file__).parent.parent
 DOCS = ROOT / "docs"
 
-#: Ordered from least to most a user must think about, so a module's behaviour is
-#: the most demanding of its nodes'.
 BEHAVIOURS = ("pointwise", "record", "stateful")
+"""Ordered from least to most a user must think about, so a module's behaviour is
+the most demanding of its nodes'.
+"""
 FREQUENCIES = {freq: label for label, freq in temporal.BY_LABEL.items()}
 
 
@@ -76,7 +77,7 @@ class Module:
 
     @property
     def link(self) -> str:
-        """Its documentation, relative to ``docs/models/``."""
+        """Its documentation, relative to `docs/models/`."""
         if self.kind == MODELS:
             return f"{self.name}.md"
         if self.kind == DRIVERS:
@@ -171,7 +172,7 @@ def _frequency(entry: Module) -> str:
 
 
 def _title(name: str, *, short: bool = False) -> str:
-    """A model page's heading, or with ``short`` its front-matter title."""
+    """A model page's heading, or with `short` its front-matter title."""
     text = (DOCS / "models" / f"{name}.md").read_text()
     pattern = r"^title: (.+)$" if short else r"^# (.+)$"
     match = re.search(pattern, text, re.MULTILINE)
@@ -190,7 +191,7 @@ def _provides(entry: Module, found: dict[str, Variable]) -> set[str]:
 
 
 def models_table(modules: list[Module], found: dict[str, Variable]) -> str:
-    """The models overview table, relative to ``docs/models/``."""
+    """The models overview table, relative to `docs/models/`."""
     models = [entry for entry in modules if entry.kind == MODELS]
     provides = {entry.name: _provides(entry, found) for entry in models}
     rows = [
@@ -222,7 +223,7 @@ def _links(names: set[str], by_name: dict[str, Module]) -> str:
 
 
 def variables_table(modules: list[Module], found: dict[str, Variable]) -> str:
-    """The variable catalogue, relative to ``docs/models/``."""
+    """The variable catalogue, relative to `docs/models/`."""
     by_name = {entry.name: entry for entry in modules}
     rows = [
         "| Variable | Units | Frequency | Produced by | Consumed by |",
@@ -245,7 +246,7 @@ def variables_table(modules: list[Module], found: dict[str, Variable]) -> str:
 
 
 def couplings_table(modules: list[Module], found: dict[str, Variable]) -> str:
-    """The couplings table, relative to ``docs/models/``."""
+    """The couplings table, relative to `docs/models/`."""
     by_name = {entry.name: entry for entry in modules}
     coupling_module = import_registered(COUPLINGS)["couplings"]
     rows = [
@@ -292,7 +293,7 @@ def _one_line(text: str) -> str:
 
 
 def _documented(func: typing.Any, kind: griffe.DocstringSectionKind) -> dict[str, str]:
-    """Each name a function's ``kind`` section documents, with its description."""
+    """Each name a function's `kind` section documents, with its description."""
     return {
         item.name: _one_line(item.description)
         for section in _doc_sections(func)
@@ -302,7 +303,7 @@ def _documented(func: typing.Any, kind: griffe.DocstringSectionKind) -> dict[str
 
 
 def _returns(func: typing.Any) -> str:
-    """The description under a function's ``Returns``, else its summary line."""
+    """The description under a function's `Returns`, else its summary line."""
     returns = _documented(func, griffe.DocstringSectionKind.returns)
     if returns:
         return next(iter(returns.values()))
@@ -341,8 +342,6 @@ def _code_list(names: typing.Iterable[str]) -> str:
     return ", ".join(f"`{name}`" for name in names)
 
 
-#: The mkdocstrings options for a node rendered on a Models page rather than
-#: its API page.
 _NODE_OPTIONS = (
     "    options:\n"
     "      show_root_full_path: false\n"
@@ -350,14 +349,18 @@ _NODE_OPTIONS = (
     "      heading_level: {level}\n"
     "      docstring_section_style: spacy\n"
 )
+"""The mkdocstrings options for a node rendered on a Models page rather than
+its API page.
+"""
 
 
-#: Added for a model's nodes, whose parameters and settings the Reference
-#: tables above them already list.
 _NO_PARAMETERS = (
     "      show_docstring_parameters: false\n"
     "      show_docstring_other_parameters: false\n"
 )
+"""Added for a model's nodes, whose parameters and settings the Reference
+tables above them already list.
+"""
 
 
 def _api_block(identifier: str, level: int, *, parameters: bool = True) -> str:
@@ -368,7 +371,7 @@ def _api_block(identifier: str, level: int, *, parameters: bool = True) -> str:
 
 
 def coupling_nodes() -> str:
-    """Each coupling's API entry, for ``models/couplings.md``."""
+    """Each coupling's API entry, for `models/couplings.md`."""
     module = import_registered(COUPLINGS)["couplings"]
     return "".join(
         _api_block(f"{module.__name__}.{name}", 3) for name, _ in find_functions(module)
@@ -386,9 +389,9 @@ def _data_inputs(func: typing.Callable) -> list[str]:
 
 
 def _selected_by(module_name: str, function_name: str) -> str:
-    """The config that selects a driver node, from its ``<target>__<source>`` name.
+    """The config that selects a driver node, from its `<target>__<source>` name.
 
-    A source the module's ``@config.when`` decorators do not name is the
+    A source the module's `@config.when` decorators do not name is the
     default, chosen when the key is unset.
     """
     target, _, source = function_name.partition("__")
@@ -402,7 +405,7 @@ def _selected_by(module_name: str, function_name: str) -> str:
 
 
 def drivers_page(modules: list[Module]) -> str:
-    """The drivers table and each driver module's nodes, for ``models/drivers.md``."""
+    """The drivers table and each driver module's nodes, for `models/drivers.md`."""
     drivers = [entry for entry in modules if entry.kind == DRIVERS]
     rows, sections = [], []
     for entry in drivers:
@@ -490,7 +493,7 @@ def _settings_rows(module: ModuleType) -> list[tuple[str, ...]]:
 
 
 def _output_hint(func: typing.Any, node: str) -> tuple[typing.Any, str]:
-    """The hint a node function declares for ``node``, and its description."""
+    """The hint a node function declares for `node`, and its description."""
     returned = typing.get_type_hints(func, include_extras=True).get("return")
     if typing.is_typeddict(returned):
         hints = typing.get_type_hints(returned, include_extras=True)
@@ -499,7 +502,7 @@ def _output_hint(func: typing.Any, node: str) -> tuple[typing.Any, str]:
 
 
 def _input_rows(nodes: dict[str, typing.Any], only: set[str] | None = None) -> list:
-    """A row for each data input of the driver ``nodes``, or of those ``only``."""
+    """A row for each data input of the driver `nodes`, or of those `only`."""
     consumed: dict[str, list[tuple[typing.Any, typing.Any, DependencyType]]] = (
         defaultdict(list)
     )
@@ -572,9 +575,9 @@ def _variant_sections(entry: Module, settings: dict[str, typing.Any]) -> list[st
 
 
 def reference(entry: Module) -> str:
-    """A model page's Reference section, relative to ``docs/models/``.
+    """A model page's Reference section, relative to `docs/models/`.
 
-    The inputs and outputs are those of the config ``catena init -m <model>``
+    The inputs and outputs are those of the config `catena init -m <model>`
     writes, from the variants its settings select by default, followed by the
     inputs each other variant adds.
     """
@@ -637,7 +640,7 @@ RECIPES = ROOT / "recipes"
 
 
 def _documented_recipes() -> list[str]:
-    """The recipes in the Recipes nav, which ``documented_recipes`` must match."""
+    """The recipes in the Recipes nav: those whose notebook declares a page."""
     nav = tomllib.loads((ROOT / "zensical.toml").read_text())["project"]["nav"]
     pages = next(entry["Recipes"] for entry in nav if "Recipes" in entry)
     return [Path(page).stem for page in pages]
@@ -651,8 +654,8 @@ def _notebook_title(path: Path) -> str:
 def guides(models: list[str]) -> dict[str, list[tuple[str, str]]]:
     """For each model, the documented guides that run it, as (title, link).
 
-    Links are relative to ``docs/models/``. A guide or recipe runs the models
-    its ``config.toml`` has sections for.
+    Links are relative to `docs/models/`. A guide or recipe runs the models
+    its `config.toml` has sections for.
     """
     found: dict[str, list[tuple[str, str]]] = {model: [] for model in models}
     documents = [

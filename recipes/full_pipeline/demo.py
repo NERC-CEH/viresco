@@ -1,16 +1,16 @@
 # /// script
-# requires-python = ">=3.13"
+# requires-python = ">=3.12"
 # dependencies = [
 #     "marimo",
 #     "matplotlib==3.10.9",
-#     "ukceh-viresco==0.8.0",
+#     "ukceh-viresco @ git+https://github.com/SatTerC/viresco@v0.8.0",
 #     "ukceh-catena",
 # ]
 #
 # [tool.uv.sources]
-# ukceh-viresco = { path = "../.." }
-# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", tag = "v0.5.0rc1" }
+# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0rc1" }
 # ///
+# ruff: noqa: B018, E501, F841, RUF001, RUF003, RUF100
 
 import marimo
 
@@ -196,7 +196,6 @@ def _(mo):
 
 @app.cell
 def _(GraphStyle, GraphvizSpec, dr):
-    #: Shared appearance for every sub-graph drawn below.
     GRAPH_STYLE = GraphvizSpec(
         show_legend=False,
         graphviz_kwargs={
@@ -204,12 +203,13 @@ def _(GraphStyle, GraphvizSpec, dr):
             "node_attr": {"fontsize": "11"},
         },
     )
+    """Shared appearance for every sub-graph drawn below."""
     style = GraphStyle.from_driver(dr, spec=GRAPH_STYLE)
 
     def show_path(upstream, downstream, **graph_attr):
         """Draw the sub-DAG connecting two nodes, using the shared style.
 
-        Keyword arguments update a copy of the shared ``graph_attr`` rather
+        Keyword arguments update a copy of the shared `graph_attr` rather
         than replacing it, so one graph can change its orientation and keep the
         rest of the style.
         """

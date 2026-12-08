@@ -2,6 +2,12 @@
 .venv/
 venv/
 __pycache__/
+*.egg-info/
+.cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+.DS_Store
 site/
 .coverage
 coverage.json

@@ -1,14 +1,14 @@
 """How a variable is aggregated when the generator coarsens it.
 
-catena's ``[[resample]]`` defaults to a mean, which is right for most of what
+catena's `[[resample]]` defaults to a mean, which is right for most of what
 viresco coarsens: temperatures, fluxes and efficiencies averaged over a week or
 a month. This table lists the exceptions, the variables whose consumer wants
 another aggregation of the same units. The config generator reads it to give
-each exception its own ``[[resample]]`` entry with that ``aggfunc``, and
+each exception its own `[[resample]]` entry with that `aggfunc`, and
 `recipes/config.toml` writes the same entries by hand.
 
 A rate wanted as a per-period total is not listed here: the generator decides it
-from the declared units alone, and emits a summing ``[[resample]]`` that
+from the declared units alone, and emits a summing `[[resample]]` that
 overwrites the rate's label with the consumer's units.
 """
 
@@ -24,8 +24,8 @@ class Aggregation:
     variable : str
         Base name (no frequency suffix) of the node being coarsened.
     aggfunc : str
-        The ``aggfunc`` of its ``[[resample]]`` entry: one of catena's
-        ``"sum"``, ``"max"``, ``"min"``, ``"first"`` or ``"last"``.
+        The `aggfunc` of its `[[resample]]` entry: one of catena's
+        `"sum"`, `"max"`, `"min"`, `"first"` or `"last"`.
     note : str
         Why the mean is wrong for this variable, for the reader of this table.
     """
@@ -35,8 +35,6 @@ class Aggregation:
     note: str = ""
 
 
-#: Every variable viresco coarsens by something other than a mean. Adding one
-#: means adding a row here, not editing the generator.
 AGGREGATIONS: tuple[Aggregation, ...] = (
     Aggregation(
         variable="disturbances",
@@ -48,10 +46,13 @@ AGGREGATIONS: tuple[Aggregation, ...] = (
         ),
     ),
 )
+"""Every variable viresco coarsens by something other than a mean. Adding one
+means adding a row here, not editing the generator.
+"""
 
 
 def aggfunc_for(variable: str) -> str:
-    """Return the ``aggfunc`` that coarsens ``variable``, ``"mean"`` by default."""
+    """Return the `aggfunc` that coarsens `variable`, `"mean"` by default."""
     for aggregation in AGGREGATIONS:
         if aggregation.variable == variable:
             return aggregation.aggfunc

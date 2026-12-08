@@ -1,19 +1,19 @@
 """Each node's declared time behaviour is checked, not trusted.
 
-`viresco.temporal.time_behaviour` declares a node ``pointwise`` (the default),
-``record`` or ``stateful``. A declaration that is wrong misleads a user about
+`viresco.temporal.time_behaviour` declares a node `pointwise` (the default),
+`record` or `stateful`. A declaration that is wrong misleads a user about
 whether a result depends on when a run starts, so both ends are tested:
 
-- the outputs of a chain of ``pointwise`` nodes are the same when the run starts
+- the outputs of a chain of `pointwise` nodes are the same when the run starts
   half-way through the record, which catches a node that reads the whole record
   or carries state from its first steps, and the same, reordered, when the
   record runs backwards, which catches one that reads the step before, as a
   difference does. Cutting the end instead would catch neither: no step sees a
   later one;
-- a ``stateful`` node says how its state is initialised, by a spin-up setting or
+- a `stateful` node says how its state is initialised, by a spin-up setting or
   an initial-state input.
 
-See ``docs/adr/0003-component-kinds.md``.
+See `docs/adr/0003-component-kinds.md`.
 """
 
 import inspect
@@ -33,21 +33,22 @@ from viresco.temporal import time_behaviour_of
 from viresco.testing.config_gen import generate_config, get_builtin_models
 from viresco.testing.data_gen import generate_synthetic_data
 
-#: Three years, so the second half still holds the full year SPLASH needs to
-#: equilibrate its soil moisture.
 N_DAYS = 3 * 365
+"""Three years, so the second half still holds the full year SPLASH needs to
+equilibrate its soil moisture.
+"""
 SECTIONS = [
     f"{kind}_{label}"
     for kind in ("inputs", "outputs")
     for label in ("daily", "weekly", "monthly", "static")
 ]
 
-#: Every node function of every registered module, by the function itself.
 NODE_FUNCS = {
     func: f"{module.__name__}.{name}"
     for module in import_all().values()
     for name, func in find_functions(module)
 }
+"""Every node function of every registered module, by the function itself."""
 
 
 def _second_half(inputs: dict[str, xr.DataArray]) -> dict[str, xr.DataArray]:
@@ -83,9 +84,9 @@ def _run(config, reshape=lambda inputs: inputs, final_vars=None, *, checked=True
 
 
 def _all_pointwise(dr, name: str) -> bool:
-    """Report whether every node ``name`` depends on is a pointwise viresco node.
+    """Report whether every node `name` depends on is a pointwise viresco node.
 
-    A node built by catena, such as a ``[[resample]]``, has no viresco function
+    A node built by catena, such as a `[[resample]]`, has no viresco function
     behind it, and a resample is not pointwise, so it counts against.
     """
     upstream, _ = dr.graph.get_upstream_nodes([name])
@@ -190,7 +191,7 @@ def test_a_stateful_node_says_how_its_state_starts(name, func):
 
 
 def _synthetic(func, n_steps: int = 120) -> dict[str, xr.DataArray]:
-    """Positive random inputs for ``func``, shaped by its declared frequencies."""
+    """Positive random inputs for `func`, shaped by its declared frequencies."""
     rng = np.random.default_rng(3)
     inputs = {}
     for param, hint in typing.get_type_hints(func, include_extras=True).items():

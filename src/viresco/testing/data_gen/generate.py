@@ -41,9 +41,10 @@ from .spec import (
 )
 from .static import STATIC_VARS
 
-#: Resolutions ordered fine to coarse, so the finest one a variable is wanted at
-#: can label its fallback.
 _ORDER = ("daily", *(label for label in BY_LABEL if label != "daily"), "static")
+"""Resolutions ordered fine to coarse, so the finest one a variable is wanted at
+can label its fallback.
+"""
 
 
 def _resolution(file_var: str, requirement: InputRequirement, label: str) -> str:
@@ -70,7 +71,7 @@ def _base_name(file_var: str, resolution: str) -> str:
     """Strip the suffix a coarser frequency carries, as viresco names its nodes.
 
     The tables hold each variable once, under its daily or static name, so a
-    weekly ``temperature_weekly`` is generated from ``temperature``.
+    weekly `temperature_weekly` is generated from `temperature`.
     """
     if resolution in ("daily", "static"):
         return file_var
@@ -78,27 +79,28 @@ def _base_name(file_var: str, resolution: str) -> str:
 
 
 def _declared_unit(requirement: InputRequirement) -> str | None:
-    """Return the unit the first consumer declaring one gives, else ``None``."""
+    """Return the unit the first consumer declaring one gives, else `None`."""
     return next((d.unit.unit for d in requirement.declared if d.unit is not None), None)
 
 
-#: CF grid mapping for the synthetic grid, whose ``y`` and ``x`` are latitude and
-#: longitude on WGS 84. Written by hand, so that writing it needs no geospatial
-#: dependency.
 _GRID_MAPPING = {
     "grid_mapping_name": "latitude_longitude",
     "semi_major_axis": 6378137.0,
     "inverse_flattening": 298.257223563,
     "longitude_of_prime_meridian": 0.0,
 }
+"""CF grid mapping for the synthetic grid, whose `y` and `x` are latitude and
+longitude on WGS 84. Written by hand, so that writing it needs no geospatial
+dependency.
+"""
 
 
 def _save_dataset_with_crs(ds: xr.Dataset, path: str | PathLike) -> None:
-    """Save a dataset, with its CRS, in whichever format ``path``'s extension names.
+    """Save a dataset, with its CRS, in whichever format `path`'s extension names.
 
     Dispatch is catena's: `catena.formats` is the one table of supported
     formats, and raises for any other extension. Each variable points at a CF
-    grid-mapping variable, ``crs``, which is what catena's ``crs_equal`` input
+    grid-mapping variable, `crs`, which is what catena's `crs_equal` input
     check compares.
     """
     p = Path(path)
@@ -141,7 +143,7 @@ def generate_synthetic_data(
         derived from this seed and the variable's name, so its values do not
         depend on what else the config asked for.
     lat_range, lon_range : tuple[float, float]
-        Bounding box, as ``(min, max)`` degrees. The temporal generators are
+        Bounding box, as `(min, max)` degrees. The temporal generators are
         written against latitude itself, so moving the box moves the climate with
         it — a tropical box really does come out warm and aseasonal.
     start_date : str

@@ -24,16 +24,18 @@ from xarray_annotated import Freq
 from viresco.models import sgam
 from viresco.registry import MODELS, import_registered
 
-#: The registered models, and a test-only model written as a subpackage, whose
-#: node lives in a submodule: if its frequency is not found, nor would a real
-#: subpackage's be.
 MODEL_MODULES = [*import_registered(MODELS).values(), toy_subpackage]
+"""The registered models, and a test-only model written as a subpackage, whose
+node lives in a submodule: if its frequency is not found, nor would a real
+subpackage's be.
+"""
 
-#: Nodes allowed to run at another frequency than their module, each used by
-#: that model alone: SGAM's disturbance detection runs on daily observations.
 OFF_FREQUENCY: set[tuple[ModuleType, str]] = {
     (sgam, "disturbances"),
 }
+"""Nodes allowed to run at another frequency than their module, each used by
+that model alone: SGAM's disturbance detection runs on daily observations.
+"""
 
 
 def _qualname(entry: tuple[ModuleType, str]) -> str:
@@ -42,7 +44,7 @@ def _qualname(entry: tuple[ModuleType, str]) -> str:
 
 
 def _module_frequency(module: ModuleType) -> Freq | None:
-    """Return the one frequency ``module`` declares outside `OFF_FREQUENCY`.
+    """Return the one frequency `module` declares outside `OFF_FREQUENCY`.
 
     None for a static module, one whose nodes declare no frequency at all, such
     as a set of pedotransfer functions.

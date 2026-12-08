@@ -28,12 +28,13 @@ PIXEL_COORDS = np.arange(N_PIXELS)
 MONTHLY_DATES = pd.date_range("2020-01-01", periods=N_MONTHS, freq="ME")
 DAILY_DATES = pd.date_range("2020-01-01", periods=N_DAYS, freq="D")
 
-#: The RothC input-building nodes take a monthly DataArray purely for its time
-#: coordinate (catena no longer supplies a `dates_monthly` node), so a bare
-#: time axis is all they need — the values and pixel dim are never read.
 MONTHLY_CLOCK = xr.DataArray(
     np.zeros(N_MONTHS), dims=["time"], coords={"time": MONTHLY_DATES}
 )
+"""The RothC input-building nodes take a monthly DataArray purely for its time
+coordinate (catena no longer supplies a `dates_monthly` node), so a bare
+time axis is all they need — the values and pixel dim are never read.
+"""
 RNG = np.random.default_rng(42)
 
 

@@ -7,10 +7,12 @@ execution. Run a pipeline with `catena.run("config.toml")`, or check one without
 computing with `catena.dry_run`.
 
 viresco registers its four model modules with catena, so a config addresses one
-by section name alone::
+by section name alone:
 
-    [rothc]
-    rothc_spinup_years = 1
+```toml
+[rothc]
+rothc_spinup_years = 1
+```
 
 Import the models from `viresco.models` to call their functions directly.
 """

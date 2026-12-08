@@ -1,13 +1,13 @@
 """Photosynthetic photon flux density in the units the P-model takes.
 
-The P-model wants ``ppfd`` as a mean photon flux over the day, in micromoles per
+The P-model wants `ppfd` as a mean photon flux over the day, in micromoles per
 square metre per second. Datasets give downwelling shortwave radiation instead
-(ERA5 ``ssrd``, CHESS-met ``rsds``), and this module derives ``ppfd`` from it.
+(ERA5 `ssrd`, CHESS-met `rsds`), and this module derives `ppfd` from it.
 
 SPLASH also estimates a daily photon total from sunshine fraction. Turning that
-into ``ppfd`` consumes a model's output, so it is a coupling,
-`viresco.couplings.ppfd__splash`, selected by ``ppfd_from = "splash"``; that key
-also turns this module's ``ppfd`` off.
+into `ppfd` consumes a model's output, so it is a coupling,
+`viresco.couplings.ppfd__splash`, selected by `ppfd_from = "splash"`; that key
+also turns this module's `ppfd` off.
 """
 
 from typing import Annotated
@@ -37,7 +37,7 @@ def ppfd__shortwave(
     ----------
     shortwave_radiation
         Daily mean downwelling shortwave radiation at the surface (watts per
-        square metre). ERA5's ``ssrd`` is an accumulated energy in J m-2:
+        square metre). ERA5's `ssrd` is an accumulated energy in J m-2:
         divide a daily total by 86400 s before it reaches this node.
 
     Other Parameters

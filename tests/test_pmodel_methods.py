@@ -1,8 +1,8 @@
 """Every pyrealm P-Model method gets exactly the extra inputs it declares.
 
-`viresco.models.pmodel` selects an ``<axis>_inputs`` variant per configured method,
-grouping methods by what pyrealm declares they need on each method class (``requires``,
-or ``required_env_variables`` for the Arrhenius classes). A new method with a known
+`viresco.models.pmodel` selects an `<axis>_inputs` variant per configured method,
+grouping methods by what pyrealm declares they need on each method class (`requires`,
+or `required_env_variables` for the Arrhenius classes). A new method with a known
 requirement set joins its group by itself. These tests catch one whose set has no
 variant, so that fails here instead of in a pipeline run.
 """
@@ -28,7 +28,6 @@ from viresco.testing.config_gen import _unwrap_annotated
 
 MODULE = "viresco.models.pmodel"
 
-#: config key -> (pyrealm registry, attribute naming its requirements, node)
 AXES = {
     "method_optchi": (OPTIMAL_CHI_CLASS_REGISTRY, "requires", "optchi_inputs"),
     "method_kphio": (QUANTUM_YIELD_CLASS_REGISTRY, "requires", "kphio_inputs"),
@@ -38,6 +37,7 @@ AXES = {
         "arrhenius_inputs",
     ),
 }
+"""config key -> (pyrealm registry, attribute naming its requirements, node)"""
 
 CASES = [
     pytest.param(key, method, id=f"{key}={method}")
@@ -74,7 +74,6 @@ def _static(value: float) -> xr.DataArray:
     )
 
 
-#: A plausible value for every input any configuration can ask for.
 INPUTS = {
     # Also feeds the `mean_growth_temperature` node.
     "temperature": _daily(15.0),
@@ -87,6 +86,7 @@ INPUTS = {
     "rootzonestress": _daily(0.7),
     "aridity_index": _static(1.0),
 }
+"""A plausible value for every input any configuration can ask for."""
 
 
 def _required_inputs(dr) -> set[str]:
@@ -171,7 +171,7 @@ def test_mean_growth_temperature_exists_only_for_its_consumers(config, derived):
 
 
 def test_arrhenius_method_changes_only_the_standard_temperature_rates():
-    """``method_arrhenius`` reaches `vcmax25` and `jmax25`, nothing else."""
+    """`method_arrhenius` reaches `vcmax25` and `jmax25`, nothing else."""
 
     def run(method):
         dr = build_driver([MODULE], {"method_arrhenius": method})

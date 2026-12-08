@@ -1,4 +1,4 @@
-"""Tests for ACM (``viresco.models.acm``).
+"""Tests for ACM (`viresco.models.acm`).
 
 ACM is a set of stateless nodes, so its seam is their composition, run through a
 catena driver (`seam.driver_seam`). There is no upstream package to loop over,
@@ -36,15 +36,15 @@ DAILY_DATES = pd.date_range("2021-01-01", periods=N_DAYS, freq="D")
 PIXELS = np.arange(N_PIXELS)
 LATITUDE = np.array([51.5, -33.0, 10.0])  # north, south, tropics
 
-#: Every node's settings and defaults: the paper's parameters and Harvard Forest.
 SETTINGS = {
     name: p.default
     for _, func in find_functions(acm_module)
     for name, p in inspect.signature(func).parameters.items()
     if p.kind is inspect.Parameter.KEYWORD_ONLY
 }
-#: The same, without the prefix, as the scalar reference takes them.
+"""Every node's settings and defaults: the paper's parameters and Harvard Forest."""
 DEFAULTS = {name.removeprefix("acm_"): value for name, value in SETTINGS.items()}
+"""The same, without the prefix, as the scalar reference takes them."""
 
 
 def _temporal(values: np.ndarray) -> xr.DataArray:
@@ -59,7 +59,7 @@ def _static(values: np.ndarray) -> xr.DataArray:
 
 @pytest.fixture(scope="module")
 def acm_inputs() -> dict:
-    """Seasonal drivers whose columns differ, on ``(time, pixel)``."""
+    """Seasonal drivers whose columns differ, on `(time, pixel)`."""
     rng = np.random.default_rng(0)
     season = np.sin(2 * np.pi * (np.arange(N_DAYS)[:, None] - 80) / 365)
     offsets = np.array([0.0, -2.0, 4.0])[None, :]
@@ -154,9 +154,6 @@ class TestAcmSeam(SeamContract):
         return acm_inputs
 
 
-#: Toolik Lake, 1994 (Table 5): LAI, foliar N (g m-2), mean temperature and
-#: half-range (degC), irradiance (MJ m-2 d-1), day of year; and the aggregated
-#: model's GPP (g m-2 d-1) read off Fig. 3 to about 0.1.
 TOOLIK = {
     "inlet control": (0.2, 3.3, 17.1, 5.7, 10.5, 200, 0.75),
     "inlet greenhouse": (0.4, 3.1, 19.8, 8.3, 8.7, 200, 1.6),
@@ -165,6 +162,10 @@ TOOLIK = {
     "outlet greenhouse": (0.9, 2.7, 12.2, 4.9, 7.5, 204, 3.05),
     "outlet N+P": (1.7, 3.6, 11.0, 4.9, 14.3, 204, 7.45),
 }
+"""Toolik Lake, 1994 (Table 5): LAI, foliar N (g m-2), mean temperature and
+half-range (degC), irradiance (MJ m-2 d-1), day of year; and the aggregated
+model's GPP (g m-2 d-1) read off Fig. 3 to about 0.1.
+"""
 TOOLIK_LATITUDE = 68.63
 
 

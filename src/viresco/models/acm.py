@@ -29,19 +29,19 @@ from xarray_annotated import Unit, check_annotations, stamp_output_units
 
 from ..temporal import DAILY, time_index
 
-#: The process this model represents; see `viresco.registry.DOMAINS`.
 DOMAIN = "photosynthesis"
+"""The process this model represents; see `viresco.registry.DOMAINS`."""
 
-#: Day of year of the June solstice, the paper's midsummer (22 June).
 _MIDSUMMER_NORTH = 173
-#: Day of year of the December solstice, midsummer in the southern hemisphere.
+"""Day of year of the June solstice, the paper's midsummer (22 June)."""
 _MIDSUMMER_SOUTH = 355
-#: Days from midsummer used everywhere in the tropics, as the paper prescribes.
+"""Day of year of the December solstice, midsummer in the southern hemisphere."""
 _TROPICAL_DAYS_FROM_MIDSUMMER = 80.0
-#: Latitude of the tropics of Cancer and Capricorn (degrees).
+"""Days from midsummer used everywhere in the tropics, as the paper prescribes."""
 _TROPIC_LATITUDE = 23.44
-#: Daily mean irradiance in W m-2 to a daily total in MJ m-2 d-1.
+"""Latitude of the tropics of Cancer and Capricorn (degrees)."""
 _W_M2_TO_MJ_M2_D = 86400.0 / 1e6
+"""Daily mean irradiance in W m-2 to a daily total in MJ m-2 d-1."""
 
 
 def _time_first(da: DataArray, like: DataArray, name: str) -> DataArray:
@@ -72,7 +72,7 @@ def acm_days_from_midsummer(
     Returns
     -------
     DataArray
-        Days from midsummer, on ``time`` then ``latitude``'s dimensions.
+        Days from midsummer, on `time` then `latitude`'s dimensions.
     """
     time = sole_time_dim(lai_obs, "lai_obs")
     dates = time_index(lai_obs, "lai_obs")

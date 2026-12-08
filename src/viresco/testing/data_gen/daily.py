@@ -58,7 +58,7 @@ temperature = Var(
 """Warm at the equator and cold towards the poles, with a mild west-east gradient
 across the grid and a seasonal swing that grows with latitude.
 
-Scaling the seasonal term by ``sin(latitude)`` does two jobs: the swing shrinks to
+Scaling the seasonal term by `sin(latitude)` does two jobs: the swing shrinks to
 nothing at the equator, and it changes sign in the southern hemisphere, so July is
 winter there. Over the default UK box this is ~10 degC year-round with a ~10 degC
 seasonal amplitude, which is what the values were checked against.
@@ -151,7 +151,7 @@ co2 = Var(
 )
 """A rising trend with a seasonal wobble, spatially uniform.
 
-The ``(n_days, 1)`` column broadcasts across pixels, which is how a variable
+The `(n_days, 1)` column broadcasts across pixels, which is how a variable
 declares that it does not vary in space.
 """
 
@@ -266,7 +266,7 @@ volumetric_water_content = Var(
 A pipeline that runs SPLASH derives this from its soil moisture rather than
 loading it (see the `volumetric_water_content` node in the example config). This
 entry is for a config that runs the P-model or SGAM without SPLASH, where it has
-to come from a file. The bounds keep it inside pyrealm's ``(0, 0.8)`` range for
+to come from a file. The bounds keep it inside pyrealm's `(0, 0.8)` range for
 `theta` and above the PFT wilting points SGAM compares it against.
 """
 
@@ -291,5 +291,5 @@ dummy_variable = Var(
 """All-NaN placeholder, for exercising a config's plumbing without any physics."""
 
 
-#: Daily variables, keyed by the name used in a config's ``[inputs]`` section.
 DAILY_VARS: dict[str, Var] = collect_vars(sys.modules[__name__])
+"""Daily variables, keyed by the name used in a config's `[inputs]` section."""

@@ -3,9 +3,9 @@
 COSMOS-UK measures most of what SPLASH needs, under its own names and units. These
 nodes fill the gaps: precipitation becomes a gap-free rate, temperature and
 shortwave radiation are interpolated across missing days, and shortwave radiation
-is restated as a mean flux in W m-2, from which SPLASH recovers the sunshine fraction COSMOS-UK
-does not measure.
-``max_soil_moisture`` is a starting value for the calibration in ``demo.py``, which
+is restated as a mean flux in W m-2, from which SPLASH recovers the sunshine
+fraction COSMOS-UK does not measure.
+`max_soil_moisture` is a starting value for the calibration in `demo.py`, which
 overrides it on every run.
 """
 
@@ -45,7 +45,7 @@ def shortwave_radiation(
     """Incoming shortwave radiation in watts, filling gaps by linear interpolation.
 
     SPLASH recovers its sunshine fraction from this, with
-    ``sunshine_fraction_method = "shortwave"``.
+    `sunshine_fraction_method = "shortwave"`.
     """
     filled = swin.interpolate_na(sole_time_dim(swin, "swin"))
     return xra.units.convert(filled, "W m-2")
