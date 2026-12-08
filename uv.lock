@@ -2223,7 +2223,7 @@ wheels = [
 [[package]]
 name = "rothc-py"
 version = "1.9.1"
-source = { git = "https://github.com/NERC-CEH/RothC_Py.git#efce300ef0dd71a6db69f50b62f320ded74a22df" }
+source = { git = "https://github.com/NERC-CEH/RothC_Py.git?rev=efce300ef0dd71a6db69f50b62f320ded74a22df#efce300ef0dd71a6db69f50b62f320ded74a22df" }
 
 [[package]]
 name = "ruff"
@@ -2348,7 +2348,7 @@ wheels = [
 [[package]]
 name = "sgam"
 version = "0.2.2"
-source = { git = "https://github.com/SatTerC/sgam.git#1caedf1e5034e27d122a6998c8e2be2346b54e9b" }
+source = { git = "https://github.com/SatTerC/sgam.git?rev=1caedf1e5034e27d122a6998c8e2be2346b54e9b#1caedf1e5034e27d122a6998c8e2be2346b54e9b" }
 dependencies = [
     { name = "numpy" },
 ]
@@ -2623,8 +2623,8 @@ test = [
 requires-dist = [
     { name = "numpy", specifier = ">=2.4.2" },
     { name = "pyrealm", specifier = ">=2.0.0,<3" },
-    { name = "rothc-py", git = "https://github.com/NERC-CEH/RothC_Py.git" },
-    { name = "sgam", git = "https://github.com/SatTerC/sgam.git" },
+    { name = "rothc-py", git = "https://github.com/NERC-CEH/RothC_Py.git?rev=efce300ef0dd71a6db69f50b62f320ded74a22df" },
+    { name = "sgam", git = "https://github.com/SatTerC/sgam.git?rev=1caedf1e5034e27d122a6998c8e2be2346b54e9b" },
     { name = "ukceh-catena", extras = ["cli", "viz"], git = "https://github.com/NERC-CEH/catena?rev=v0.5.0" },
     { name = "xarray", specifier = ">=2026.2.0" },
     { name = "xarray-annotated", specifier = ">=0.8.0" },

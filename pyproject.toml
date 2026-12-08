@@ -138,7 +138,7 @@ exclude-newer = "1 week"
 exclude-newer-package = { xarray-annotated = false , ukceh-catena = false , dotdoc = false , sgam = false , rothc-py = false , xharvest = false , zensical-pandoc-citations = false }
 
 [tool.uv.sources]
-rothc-py = { git = "https://github.com/NERC-CEH/RothC_Py.git" }
-sgam = { git = "https://github.com/SatTerC/sgam.git" }
+rothc-py = { git = "https://github.com/NERC-CEH/RothC_Py.git", rev = "efce300ef0dd71a6db69f50b62f320ded74a22df" }
+sgam = { git = "https://github.com/SatTerC/sgam.git", rev = "1caedf1e5034e27d122a6998c8e2be2346b54e9b" }
 ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0" }
 xharvest = { git = "https://github.com/NERC-CEH/xharvest", branch = "main" }
