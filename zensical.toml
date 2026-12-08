@@ -3,12 +3,12 @@
 use_directory_urls = false
 
 site_name = "viresco"
-site_description = "Composable models of the terrestrial carbon and water cycles, for catena pipelines."
+site_description = "Composable intermediate-complexity terrestrial ecosystem models of the carbon and water cycles, for catena pipelines."
 site_author = "Joe Marsh Rossney"
-site_url = "https://satterc.github.io/viresco"
+site_url = "https://nerc-ceh.github.io/viresco"
 
-repo_name = "SatTerC/viresco"
-repo_url = "https://github.com/SatTerC/viresco"
+repo_name = "NERC-CEH/viresco"
+repo_url = "https://github.com/NERC-CEH/viresco"
 
 copyright = "Copyright &copy; 2026 The authors"
 

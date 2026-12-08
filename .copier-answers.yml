@@ -6,10 +6,10 @@ author_email: 17361029+jmarshrossney@users.noreply.github.com
 author_name: jmarshrossney
 copyright_holder: UK Centre for Ecology & Hydrology
 docstring_style: numpy
-github_owner: SatTerC
+github_owner: NERC-CEH
 kind: software
 package_name: viresco
-project_description: Carbon-cycle model modules for conduit pipelines.
+project_description: Composable intermediate-complexity terrestrial ecosystem models of the carbon and water cycles, for catena pipelines.
 project_name: ukceh-viresco
 release: github
 repo_name: viresco

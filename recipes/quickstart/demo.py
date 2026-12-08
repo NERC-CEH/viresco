@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
-#   "ukceh-viresco @ git+https://github.com/SatTerC/viresco@v0.9.0rc1",
+#   "ukceh-viresco @ git+https://github.com/NERC-CEH/viresco@v0.9.0rc1",
 #   "ukceh-catena",
 #   "marimo",
 # ]
@@ -34,10 +34,10 @@ def _(mo):
     - Builds and runs a one-model pipeline (SPLASH: soil moisture, evapotranspiration, runoff) on synthetic data; no data of your own needed.
     - Each step is one command, run from the pipeline's directory; type the line after the `$`.
     - [Quickstart: Python](quickstart-python.md) picks up from the files this one leaves.
-    - This page is a [marimo](https://marimo.io) notebook, [`recipes/quickstart/demo.py`](https://github.com/SatTerC/viresco/tree/main/recipes/quickstart/demo.py), which runs the commands in `my_pipeline/` beside it. To run it yourself, with [uv](https://docs.astral.sh/uv/):
+    - This page is a [marimo](https://marimo.io) notebook, [`recipes/quickstart/demo.py`](https://github.com/NERC-CEH/viresco/tree/main/recipes/quickstart/demo.py), which runs the commands in `my_pipeline/` beside it. To run it yourself, with [uv](https://docs.astral.sh/uv/):
 
     ```sh
-    git clone https://github.com/SatTerC/viresco.git
+    git clone https://github.com/NERC-CEH/viresco.git
     marimo edit --sandbox viresco/recipes/quickstart/demo.py
     ```
 
@@ -174,7 +174,7 @@ def _(mo, shutil, trimmed, workdir):
     # The guide shows the download; the notebook copies the same file from beside
     # it, so it runs offline and on versions not yet tagged.
     data_url = (
-        "https://github.com/SatTerC/viresco/raw/v0.9.0rc1/recipes/quickstart/inputs.nc"
+        "https://github.com/NERC-CEH/viresco/raw/v0.9.0rc1/recipes/quickstart/inputs.nc"
     )
     shutil.copy(workdir.parent / "inputs.nc", workdir / "inputs.nc")
     data_gen = True

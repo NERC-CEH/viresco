@@ -99,4 +99,4 @@ A recipe in `recipes/<name>/` is welcome but not required.
 - Each corner cut has an issue.
 - `just` passes.
 
-[proposal]: https://github.com/SatTerC/viresco/issues/new?template=model-proposal.yml
+[proposal]: https://github.com/NERC-CEH/viresco/issues/new?template=model-proposal.yml

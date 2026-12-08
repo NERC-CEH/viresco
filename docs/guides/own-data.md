@@ -43,7 +43,7 @@ For anything a rename can't fix: unit changes, gap filling, a derived variable.
 - A node is a function in a `.py` file beside the config: its name is the node it produces, its parameters the nodes it reads.
 - Declare units with `Unit` annotations; catena checks them before anything runs.
 - Load the file with a section of any name: `_import_path = "nodes.py"`.
-- [`recipes/my_first_pipeline/nodes.py`](https://github.com/SatTerC/viresco/blob/main/recipes/my_first_pipeline/nodes.py) is a short example.
+- [`recipes/my_first_pipeline/nodes.py`](https://github.com/NERC-CEH/viresco/blob/main/recipes/my_first_pipeline/nodes.py) is a short example.
 - [Bringing your own models](own-models.md) covers modules, settings and units in more detail.
 
 ## Grids and sites

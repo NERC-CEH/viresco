@@ -3,7 +3,7 @@
 # dependencies = [
 #     "marimo",
 #     "matplotlib==3.10.9",
-#     "ukceh-viresco @ git+https://github.com/SatTerC/viresco@v0.9.0rc1",
+#     "ukceh-viresco @ git+https://github.com/NERC-CEH/viresco@v0.9.0rc1",
 #     "ukceh-catena",
 # ]
 #
@@ -38,7 +38,7 @@ def _(mo):
     Two models connect only when the name *and* the units line up, and between these four they mostly do not, so the recipe enables Viresco's couplings, each converting one model's output into the next one's input.
     We will draw each join as its own small graph before running anything.
 
-    The recipe is a directory, [`recipes/full_pipeline`](https://github.com/SatTerC/viresco/tree/main/recipes/full_pipeline):
+    The recipe is a directory, [`recipes/full_pipeline`](https://github.com/NERC-CEH/viresco/tree/main/recipes/full_pipeline):
 
     | File | Contents |
     |---|---|
@@ -49,7 +49,7 @@ def _(mo):
     To run it, download the directory, or clone the repository, and open the notebook with [marimo](https://marimo.io):
 
     ```sh
-    git clone https://github.com/SatTerC/viresco.git
+    git clone https://github.com/NERC-CEH/viresco.git
     marimo edit --sandbox viresco/recipes/full_pipeline/demo.py
     ```
     """)

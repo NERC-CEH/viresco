@@ -4,7 +4,7 @@
 #     "marimo",
 #     "matplotlib==3.10.9",
 #     "numpy==2.4.4",
-#     "ukceh-viresco @ git+https://github.com/SatTerC/viresco@v0.9.0rc1",
+#     "ukceh-viresco @ git+https://github.com/NERC-CEH/viresco@v0.9.0rc1",
 #     "ukceh-catena",
 #     "scipy==1.17.1",
 #     "xarray==2026.4.0",
@@ -74,10 +74,10 @@ def _(mo):
     | `data/cosmos.nc` | Two years of daily data at Chimney Meadows, Oxfordshire (lowland grassland), including the dry summer of 2022 |
     | `demo.py` | This notebook |
 
-    The recipe is [`recipes/soil_moisture`](https://github.com/SatTerC/viresco/tree/main/recipes/soil_moisture). To run it:
+    The recipe is [`recipes/soil_moisture`](https://github.com/NERC-CEH/viresco/tree/main/recipes/soil_moisture). To run it:
 
     ```sh
-    git clone https://github.com/SatTerC/viresco.git
+    git clone https://github.com/NERC-CEH/viresco.git
     marimo edit --sandbox viresco/recipes/soil_moisture/demo.py
     ```
 

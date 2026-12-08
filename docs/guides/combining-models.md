@@ -12,7 +12,7 @@ icon: lucide/workflow
 - Where they don't, add the joins by hand:
     - a key in `[couplings]` for each [coupling](../models/couplings.md) you want;
     - a `[[resample]]` for each daily node a weekly or monthly model reads.
-- [`recipes/config.toml`](https://github.com/SatTerC/viresco/blob/main/recipes/config.toml) wires SPLASH, the P-model, SGAM and RothC together; copy from it.
+- [`recipes/config.toml`](https://github.com/NERC-CEH/viresco/blob/main/recipes/config.toml) wires SPLASH, the P-model, SGAM and RothC together; copy from it.
 - `catena run --dry-run config.toml` reports any input nothing produces, and any unit or frequency that does not match.
 - [How the models connect](../models/couplings.md#connections) draws the path between each pair of models.
 

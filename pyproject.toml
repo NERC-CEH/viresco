@@ -6,9 +6,9 @@ build-backend = "uv_build"
 [project]
 name = "ukceh-viresco"
 version = "0.9.0rc1"
-description = "Carbon-cycle model modules for conduit pipelines."
+description = "Composable intermediate-complexity terrestrial ecosystem models of the carbon and water cycles, for catena pipelines."
 authors = [
-    { name = "jmarshrossney", email = "17361029+jmarshrossney@users.noreply.github.com" }
+    { name = "Joe Marsh Rossney", email = "17361029+jmarshrossney@users.noreply.github.com" }
 ]
 readme = "README.md"
 license = "MIT"
@@ -27,7 +27,7 @@ dependencies = [
 keywords = []
 classifiers = [
   "Development Status :: 2 - Pre-Alpha",
-  "Intended Audience :: Developers",
+  "Intended Audience :: Developers", # TODO: should be scientists
   # CI tests exactly the Pythons listed here.
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
@@ -51,8 +51,9 @@ radiation = "viresco.drivers.radiation"
 couplings = "viresco.couplings"
 
 [project.urls]
-Repository = "https://github.com/SatTerC/viresco"
-Documentation = "https://satterc.github.io/viresco"
+Documentation = "https://nerc-ceh.github.io/viresco"
+Repository = "https://github.com/NERC-CEH/viresco"
+Issues = "https://github.com/NERC-CEH/viresco/issues"
 
 # Floors, not pins: raise one only for a feature you need, never past `exclude-newer`.
 [dependency-groups]

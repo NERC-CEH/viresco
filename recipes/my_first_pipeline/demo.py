@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
-#   "ukceh-viresco @ git+https://github.com/SatTerC/viresco@v0.9.0rc1",
+#   "ukceh-viresco @ git+https://github.com/NERC-CEH/viresco@v0.9.0rc1",
 #   "ukceh-catena",
 #   "marimo",
 #   "matplotlib==3.10.9",
@@ -41,10 +41,10 @@ def _(mo):
     | `data/cosmos.nc` | The COSMOS-UK data, downloaded with [xharvest](https://nerc-ceh.github.io/xharvest/) |
     | `demo.py` | This notebook |
 
-    The recipe is [`recipes/my_first_pipeline`](https://github.com/SatTerC/viresco/tree/main/recipes/my_first_pipeline). To run it, with [uv](https://docs.astral.sh/uv/):
+    The recipe is [`recipes/my_first_pipeline`](https://github.com/NERC-CEH/viresco/tree/main/recipes/my_first_pipeline). To run it, with [uv](https://docs.astral.sh/uv/):
 
     ```sh
-    git clone https://github.com/SatTerC/viresco.git
+    git clone https://github.com/NERC-CEH/viresco.git
     marimo edit --sandbox viresco/recipes/my_first_pipeline/demo.py
     ```
     """)

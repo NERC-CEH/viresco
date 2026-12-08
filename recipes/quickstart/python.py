@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
-#   "ukceh-viresco @ git+https://github.com/SatTerC/viresco@v0.9.0rc1",
+#   "ukceh-viresco @ git+https://github.com/NERC-CEH/viresco@v0.9.0rc1",
 #   "ukceh-catena",
 #   "marimo",
 #   "matplotlib==3.10.9",
@@ -35,10 +35,10 @@ def _(mo):
 
     - The same pipeline as [Quickstart: command line](quickstart.md), run from Python, then run again with different settings without rebuilding it.
     - Starts from the files that guide leaves: `config.toml` and `inputs.nc`. Run this in the same directory.
-    - This page is a [marimo](https://marimo.io) notebook, [`recipes/quickstart/python.py`](https://github.com/SatTerC/viresco/tree/main/recipes/quickstart/python.py), beside a copy of both files. To run it yourself, with [uv](https://docs.astral.sh/uv/):
+    - This page is a [marimo](https://marimo.io) notebook, [`recipes/quickstart/python.py`](https://github.com/NERC-CEH/viresco/tree/main/recipes/quickstart/python.py), beside a copy of both files. To run it yourself, with [uv](https://docs.astral.sh/uv/):
 
     ```sh
-    git clone https://github.com/SatTerC/viresco.git
+    git clone https://github.com/NERC-CEH/viresco.git
     marimo edit --sandbox viresco/recipes/quickstart/python.py
     ```
     """)

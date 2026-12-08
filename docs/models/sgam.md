@@ -8,7 +8,7 @@ icon: lucide/layers
 !!! warning "Experimental: removed in viresco 0.10"
 
     SGAM has the known problems listed under [Details](#known-problems), and its parameters are untraced.
-    viresco 0.10 replaces it with DALEC-style vegetation carbon nodes written in viresco ([#100](https://github.com/SatTerC/viresco/issues/100)).
+    viresco 0.10 replaces it with DALEC-style vegetation carbon nodes written in viresco ([#100](https://github.com/NERC-CEH/viresco/issues/100)).
     The `sgam` node emits a `FutureWarning` each time it runs.
 
 

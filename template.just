@@ -79,7 +79,7 @@ run-notebook path:
 [group('notebooks')]
 [arg('path', pattern='\S+\.py')]
 new-notebook path:
-  uv run --quiet --script dev/notebooks.py new "$1" --release github --repo SatTerC/viresco --docs
+  uv run --quiet --script dev/notebooks.py new "$1" --release github --repo NERC-CEH/viresco --docs
 
 # `--clean`: zensical's cache does not see a change to a file included with
 # `pymdownx.snippets`, so a regenerated snippet would be ignored.
@@ -140,7 +140,7 @@ bump:
 release: _on-pushed-main pre-release
   v=$(uv version --short)
   [[ $v != *dev* ]] || { echo "refusing to release dev version $v" >&2; exit 1; }
-  stale=$(uv run --quiet --script dev/notebooks.py pins check "$v" --repo SatTerC/viresco)
+  stale=$(uv run --quiet --script dev/notebooks.py pins check "$v" --repo NERC-CEH/viresco)
   [[ -z $stale ]] || { echo "notebooks not pinned to v$v (run \`just pin-notebooks\` and commit):" $stale >&2; exit 1; }
   just check-release-deps
   pre=
@@ -266,5 +266,5 @@ check-release-deps:
 # Pin notebooks to this version's tag
 [group('release')]
 pin-notebooks:
-  @uv run --quiet --script dev/notebooks.py pins write "$(uv version --short)" --repo SatTerC/viresco
+  @uv run --quiet --script dev/notebooks.py pins write "$(uv version --short)" --repo NERC-CEH/viresco
   @git --no-pager diff --stat
