@@ -40,6 +40,7 @@ classifiers = [
 # same.
 [project.entry-points."catena.modules"]
 acm = "viresco.models.acm"
+bucket = "viresco.models.bucket"
 splash = "viresco.models.splash"
 pmodel = "viresco.models.pmodel"
 sgam = "viresco.models.sgam"

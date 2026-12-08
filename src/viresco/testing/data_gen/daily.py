@@ -283,6 +283,19 @@ running RothC on its own. Non-negative because RothC takes the logarithm of its
 pools.
 """
 
+potential_evapotranspiration = Var(
+    "mm d-1",
+    "potential evapotranspiration",
+    lambda g: 0.2 * (g.daily("temperature") + 3.0) + g.uniform(0.0, 0.3),
+    bounds=(0.0, None),
+)
+"""Rising with temperature, so a summer drawdown follows the seasonal cycle.
+
+Over the default UK box this is about 0.6 to 4.6 mm a day, near the
+Penman-Monteith values COSMOS-UK reports. A pipeline running SPLASH derives it
+from radiation; this entry covers the bucket on its own.
+"""
+
 dummy_variable = Var(
     "1",
     "dummy variable",

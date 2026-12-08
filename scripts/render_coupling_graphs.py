@@ -33,6 +33,7 @@ from render_catalogue import _title
 from render_model_graph import PATHS, link
 
 from viresco.registry import MODELS, registered
+from viresco.testing._alternatives import alternatives
 from viresco.testing.config_gen import generate_config
 
 SETTINGS: dict[tuple[str, str], dict[str, dict[str, Any]]] = {
@@ -77,8 +78,18 @@ def digraph(source: str, target: str) -> graphviz.Digraph | None:
 
 
 def pairs() -> dict[tuple[str, str], graphviz.Digraph]:
-    """Every ordered pair of registered models with a path between, drawn."""
-    drawn = {pair: digraph(*pair) for pair in permutations(registered(MODELS), 2)}
+    """Every ordered pair of registered models with a path between, drawn.
+
+    Alternatives, which define the same node, cannot share a pipeline, so
+    they are never a pair.
+    """
+    models = registered(MODELS)
+    clashes = alternatives(models)
+    drawn = {
+        pair: digraph(*pair)
+        for pair in permutations(models, 2)
+        if frozenset(pair) not in clashes
+    }
     return {pair: graph for pair, graph in drawn.items() if graph is not None}
 
 
