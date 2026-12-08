@@ -289,21 +289,22 @@ def edit(path: str) -> None:
     sys.exit(run(p, ["marimo", "edit", "--no-sandbox", p]))
 
 
-def requirement(release: str, repo: str) -> str:
-    """Return how a new notebook's metadata names this package.
+def requirement(release: str, repo: str, version: str | None = None) -> str:
+    """Return how a notebook's metadata names this package.
 
     As a reader installs it, never by path: `run` swaps in the working tree.
-    For `pypi`, the floor is the current major.minor, which a reader can install
-    only once it is published; for `github`, the current version's tag, which
-    `pins` moves at each release; for `none`, main, as the docs track.
+    For `pypi`, the floor is the major.minor of `version`, which a reader can
+    install only once it is published; for `github`, the tag of `version`,
+    which `pins` moves at each release; for `none`, main, as the docs track.
+    `version` defaults to the project's current version.
     """
     meta = project()
-    name, version = meta["name"], meta["version"]
+    name, current = meta["name"], version or meta["version"]
     if release == "pypi":
-        major, minor = Version(version).release[:2]
+        major, minor = Version(current).release[:2]
         return f"{name}>={major}.{minor}"
     url = f"{name} @ git+https://github.com/{repo}"
-    return f"{url}@v{version}" if release == "github" else url
+    return f"{url}@v{current}" if release == "github" else url
 
 
 def new(path: str, release: str, repo: str, docs: bool) -> None:
@@ -421,33 +422,43 @@ def export(paths: list[str]) -> None:
 def pins(mode: str, version: str, repo: str) -> None:
     """Pin every notebook to the release tag `v<version>`, or list those that aren't.
 
-    With `write`, sets the tag on every requirement in a notebook's script
-    metadata that names `repo`, adding one if it has none; with `check`, prints
-    the notebooks where any such tag is not `v<version>`. Only the metadata is
-    touched, never a link to the repository in a cell.
+    The project's dependency is found by name, so a bare name or a URL under
+    another owner is caught as well as a stale tag. With `write`, it is set to
+    what `requirement` gives for a GitHub release of `version`, keeping its
+    extras and marker; with `check`, the notebooks where it differs are
+    printed. Only the metadata is touched, never a link to the repository in a
+    cell, and a notebook that does not depend on the project is left alone.
     """
-    owner, name = repo.split("/")
-    url = re.compile(
-        rf"(github\.com/{re.escape(owner)}/{re.escape(name)}(?:\.git)?)"
-        r"(@[^\"#\s]*)?(?=[\"#])",
-        re.IGNORECASE,
-    )
-    pin = f"@v{version}"
+    own = canonicalize_name(project()["name"])
+    url = Requirement(requirement("github", repo, version)).url
     for path in all_notebooks():
-        lines = Path(path).read_text(encoding="utf-8").splitlines(keepends=True)
-        block, stale = False, False
-        for i, line in enumerate(lines):
-            if line.rstrip("\n") == "# /// script":
-                block = True
-            elif line.rstrip("\n") == "# ///":
+        text = Path(path).read_text(encoding="utf-8")
+        block = METADATA.search(text)
+        if block is None:
+            continue
+        content = block["content"]
+        for dep in metadata(path).get("dependencies", []):
+            req = Requirement(dep)
+            if canonicalize_name(req.name) != own:
+                continue
+            pinned = with_extras(req.name, req.extras) + f" @ {url}"
+            if req.marker is not None:
+                # Verbatim, since `str(req.marker)` double-quotes its strings.
+                pinned += " ; " + dep.rsplit(";", 1)[1].strip()
+            if pinned == dep:
+                continue
+            if mode == "check":
+                print(path)
                 break
-            elif block:
-                stale |= any(m[2] != pin for m in url.finditer(line))
-                lines[i] = url.sub(lambda m: m[1] + pin, line)
-        if mode == "write":
-            Path(path).write_text("".join(lines), encoding="utf-8")
-        elif stale:
-            print(path)
+            quoted = f'"{dep}"'
+            if content.count(quoted) != 1:
+                fail(f"{path}: cannot find {quoted} once in the script metadata")
+            content = content.replace(quoted, f'"{pinned}"')
+        if mode == "write" and content != block["content"]:
+            text = (
+                text[: block.start("content")] + content + text[block.end("content") :]
+            )
+            Path(path).write_text(text, encoding="utf-8")
 
 
 def main() -> None:
