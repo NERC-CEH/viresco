@@ -15,7 +15,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
-    "ukceh-catena[cli,viz]>=0.5.0rc1",
+    "ukceh-catena[cli,viz]>=0.5.0",
     "numpy>=2.4.2",
     "xarray>=2026.2.0",
     "xarray-annotated>=0.8.0",
@@ -138,7 +138,7 @@ exclude-newer = "1 week"
 exclude-newer-package = { xarray-annotated = false , ukceh-catena = false , dotdoc = false , sgam = false , rothc-py = false , xharvest = false , zensical-pandoc-citations = false }
 
 [tool.uv.sources]
-rothc-py = { git = "https://github.com/SatTerC/rothc_py.git" }
+rothc-py = { git = "https://github.com/NERC-CEH/RothC_Py.git" }
 sgam = { git = "https://github.com/SatTerC/sgam.git" }
-ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0rc1" }
+ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0" }
 xharvest = { git = "https://github.com/NERC-CEH/xharvest", branch = "main" }

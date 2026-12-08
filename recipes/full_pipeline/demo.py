@@ -8,7 +8,7 @@
 # ]
 #
 # [tool.uv.sources]
-# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0rc1" }
+# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0" }
 # ///
 # ruff: noqa: B018, E501, F841, RUF001, RUF003, RUF100
 
