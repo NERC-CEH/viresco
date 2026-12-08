@@ -1,5 +1,9 @@
-"""Simplified Growth and Allocation Model (SGAM) interface for the Viresco pipeline."""
+"""Simplified Growth and Allocation Model (SGAM) interface for the Viresco pipeline.
 
+Experimental: SGAM will be removed in viresco 0.10. See the SGAM model page.
+"""
+
+import warnings
 from typing import Annotated, TypedDict, cast
 
 import numpy as np
@@ -17,6 +21,13 @@ from ..temporal import DAILY, WEEKLY, time_behaviour, time_index
 
 DOMAIN = "vegetation"
 """The process this model represents; see `viresco.registry.DOMAINS`."""
+
+EXPERIMENTAL_WARNING = (
+    "SGAM is experimental and will be removed in viresco 0.10, replaced by "
+    "DALEC-style vegetation carbon nodes; see the SGAM model page for its known "
+    "problems."
+)
+"""The `FutureWarning` message the `sgam` node emits each time it runs."""
 
 _SGAM_OUTPUT_NAMES: tuple[str, ...] = (
     "leaf_pool_weekly",
@@ -466,6 +477,22 @@ def disturbances(
     )
 
 
+def _step_days(dates: pd.DatetimeIndex) -> NDArray[np.float64]:
+    """Length in days of each step of `dates`, the last repeating the one before.
+
+    SGAM adds one step's growth per step, so it needs carbon per step, not a
+    daily rate. The step after the last date is unknown; a partial final
+    resample bin is therefore scaled by the full step length.
+    """
+    if len(dates) < 2:
+        raise ValueError(
+            f"SGAM needs at least two timesteps to infer the step length, got "
+            f"{len(dates)}."
+        )
+    days = np.diff(dates.values).astype("timedelta64[s]").astype(float) / 86400.0
+    return np.append(days, days[-1])
+
+
 def _sgam(
     plant_type: xr.DataArray,
     pft_params: xr.Dataset,
@@ -499,6 +526,14 @@ def _sgam(
     dask-backed (chunked over space) execution strategy.
     """
     time = sole_time_dim(temperature_weekly, "temperature_weekly")
+    # SGAM treats GPP as the carbon gained in one step, against per-week turnover
+    # rates; `gpp_weekly` is a daily rate.
+    step_days = xr.DataArray(
+        _step_days(pd.DatetimeIndex(dates_weekly)),
+        dims=[time],
+        coords={time: gpp_weekly.coords[time]},
+    )
+    gpp_per_step = gpp_weekly * step_days
     # Week index, from 1-52 — depends only on the date range, so compute once and share.
     # isocalendar() exists on the DatetimeIndex passed at runtime but is missing from
     # pandas Index type stubs, hence the type: ignore.
@@ -524,7 +559,7 @@ def _sgam(
     outputs = xr.apply_ufunc(
         _sgam_1px,
         temperature_weekly,
-        gpp_weekly,
+        gpp_per_step,
         volumetric_water_content_weekly,
         vpd_weekly,
         lue_weekly,
@@ -589,6 +624,9 @@ def sgam(
 ) -> SgamOut:
     """Run the Simplified Growth and Allocation Model (SGAM) vegetation model.
 
+    Experimental: emits a `FutureWarning` each time it runs, and will be removed
+    in viresco 0.10.
+
     Parameters
     ----------
     plant_type
@@ -598,8 +636,10 @@ def sgam(
     temperature_weekly
         Weekly mean air temperature (degrees Celsius).
     gpp_weekly
-        Weekly gross primary productivity (grams of carbon per square metre per
-        day).
+        Weekly mean of daily gross primary productivity (grams of carbon per
+        square metre per day). Multiplied by each step's length in days, from
+        the time coordinate, before it reaches SGAM, which adds one step's
+        growth per step; the last step repeats the length of the one before.
     volumetric_water_content_weekly
         Weekly mean volumetric soil water content: the fraction of soil volume
         occupied by water (cubic metres of water per cubic metre of soil). SGAM
@@ -648,6 +688,7 @@ def sgam(
         disturbance losses), and dimensionless diagnostics. See `SgamOut`
         for the full list of outputs and their units.
     """
+    warnings.warn(EXPERIMENTAL_WARNING, FutureWarning, stacklevel=2)
     return _sgam(
         plant_type=plant_type,
         pft_params=pft_params,

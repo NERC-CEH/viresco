@@ -99,6 +99,8 @@ filterwarnings = [
     "ignore:Setting the shape on a NumPy array:DeprecationWarning",
     "ignore:The 'generic' unit for NumPy timedelta is deprecated:DeprecationWarning",
     "ignore:Class-scoped fixture defined as instance method:DeprecationWarning",
+    # SGAM warns on every run; tests/test_sgam_seam.py checks that it does
+    "ignore:SGAM is experimental:FutureWarning",
 ]
 
 [tool.pyright]
