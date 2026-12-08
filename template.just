@@ -93,7 +93,7 @@ docs: pre-docs
 [private]
 pre-docs:
 
-# Export notebooks into the docs, or all if none given
+# Export notebooks into the docs, or all with a page if none given
 [group('docs')]
 [arg('paths', pattern='\S+\.py')]
 docs-notebooks *paths:

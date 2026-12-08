@@ -8,17 +8,6 @@
 
 import 'template.just'
 
-# Replaces the template's, which given no paths fails on the recipes that have no
-# page (full_pipeline, pft_parameters): given none, this exports only the notebooks
-# that declare one.
-[doc('Export notebooks into the docs, or all with a page if none given')]
-[group('docs')]
-[arg('paths', pattern='\S+\.py')]
-[script]
-docs-notebooks *paths:
-  (( $# )) || set -- $(git grep -l '^# output = "docs/' -- 'recipes/*.py')
-  uv run --quiet --script dev/notebooks.py export "$@"
-
 # Renders the generated docs snippets, which are not committed: rendering takes
 # well under a second, so a committed copy would only go stale silently.
 [private]

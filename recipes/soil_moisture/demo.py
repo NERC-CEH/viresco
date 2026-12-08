@@ -4,7 +4,7 @@
 #     "marimo",
 #     "matplotlib==3.10.9",
 #     "numpy==2.4.4",
-#     "ukceh-viresco @ git+https://github.com/SatTerC/viresco@v0.8.0",
+#     "ukceh-viresco @ git+https://github.com/SatTerC/viresco@v0.9.0rc1",
 #     "ukceh-catena",
 #     "scipy==1.17.1",
 #     "xarray==2026.4.0",

@@ -97,7 +97,7 @@ jobs:
         if: hashFiles('.github/actions/setup/action.yml') != ''
       - uses: astral-sh/setup-uv@v8.1.0
       - run: uv build
-      # The wheel carries no `[tool.uv.sources]`, so its git-only dependencies
-      # come from the lockfile.
-      - run: uv export --frozen --no-dev --no-emit-project --no-hashes -o locked.txt
+      # Users install from git, which uv builds with `[tool.uv.sources]`; the
+      # wheel lacks them, so dependencies come from the lockfile instead.
+      - run: uv export --frozen --no-default-groups --no-emit-project --no-hashes -o locked.txt
       - run: uv run --isolated --no-project --with-requirements locked.txt --with dist/*.whl python -c "import viresco"
