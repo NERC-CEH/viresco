@@ -45,11 +45,12 @@ EXPORTER = Requirement("marimo-md-export>=0.11.0")
 # Indented, so that this file does not itself contain an `app = marimo.App(`
 # line and so is never taken for a notebook.
 #
-# The `# ruff: noqa:` line exempts each notebook from rules that do not fit one;
-# a path pattern in pyproject.toml would also exempt the helpers beside it.
+# A file-level ruff noqa line below the script metadata exempts each notebook
+# from rules that do not fit one; a path pattern in pyproject.toml would also
+# exempt the helpers beside it.
 #   B018     a bare trailing expression is a cell's output.
-#   E501     ruff cannot rewrap prose in mo.md(), and a line-level `# noqa`
-#            flip-flops between marimo and ruff format.
+#   E501     ruff cannot rewrap prose in mo.md(), and a line-level noqa
+#            comment flip-flops between marimo and ruff format.
 #   F841     exploratory cells leave unused variables.
 #   RUF001/3 prose has en dashes and Greek letters.
 #   RUF100   codes a notebook does not trigger yet are neither reported unused
@@ -182,6 +183,11 @@ def sourced(notebook: str, req: Requirement, source: Any) -> str:
     extras and marker of `req`; an editable path becomes `--with-editable`.
     A relative path is resolved against the notebook's directory, as uv does.
     Any other source, such as an index, cannot be written as a requirement.
+
+    A git `tag` becomes `@<tag>`, which uv does not treat as the same source as
+    `tag = ...`: if the project's own `[tool.uv.sources]` names the package
+    with `tag`, uv reports conflicting URLs, listing one URL twice. Use `rev`
+    there instead.
     """
     keys = set(source) if isinstance(source, dict) else set()
     refs = keys & {"rev", "tag", "branch"}
@@ -370,15 +376,22 @@ def declared_page(notebook: str) -> str | None:
 def export(paths: list[str]) -> None:
     """Export notebooks to Markdown with their rendered outputs.
 
-    Each given notebook must declare its page. Every declared page is checked
-    before any is exported, not only the given notebooks', so that two cannot
-    claim one file. A tracked file is never overwritten: it is hand-written.
-    The page is passed to marimo-md-export explicitly, which then ignores the
-    notebook's `output`. A cell that raises fails the export, unless it is
-    marked `# @raises`, and so does a marked cell that does not raise.
+    With no paths, exports every notebook that declares a page and names the
+    rest on stderr: a notebook without a page is run only by hand. A given
+    notebook must declare its page. Every declared page is checked before any
+    is exported, not only the selected notebooks', so that two cannot claim one
+    file. A tracked file is never overwritten: it is hand-written. The page is
+    passed to marimo-md-export explicitly, which then ignores the notebook's
+    `output`. A cell that raises fails the export, unless it is marked
+    `# @raises`, and so does a marked cell that does not raise.
     """
-    selected = notebooks(paths)
     targets = {p: declared_page(p) for p in all_notebooks()}
+    if paths:
+        selected = notebooks(paths)
+    else:
+        selected = [p for p, out in targets.items() if out is not None]
+        if pageless := [p for p, out in targets.items() if out is None]:
+            print(f"not exported, no page: {' '.join(pageless)}", file=sys.stderr)
     for p in selected:
         if targets[p] is None:
             fail(
@@ -461,7 +474,9 @@ def main() -> None:
     p.add_argument("--release", choices=["pypi", "github", "none"], required=True)
     p.add_argument("--repo", required=True, help="OWNER/NAME")
     p.add_argument("--docs", action="store_true", help="declare the page it exports to")
-    p = sub.add_parser("export", help="export notebooks to Markdown, all if none")
+    p = sub.add_parser(
+        "export", help="export notebooks to Markdown, all with a page if none"
+    )
     p.add_argument("paths", nargs="*")
     p = sub.add_parser("pins", help="pin notebooks to a release tag")
     p.add_argument("mode", choices=["check", "write"])

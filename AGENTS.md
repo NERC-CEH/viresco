@@ -30,7 +30,7 @@ the same package.
 viresco is generated from [python-package-template](https://github.com/jmarshrossney/python-package-template), at the version `.copier-answers.yml` records, and `copier update` merges the template's changes.
 The template maintains `template.just`, `dev/notebooks.py`, the workflows and `.pre-commit-config.yaml`: a local edit there conflicts when the template changes the same lines.
 viresco's own recipes are in `justfile`, which imports `template.just`.
-A recipe there with a template recipe's name replaces it, as `docs-notebooks` is replaced; `pre-docs` and `pre-release` add steps to `docs` and `release` instead.
+A recipe there with a template recipe's name replaces it; `pre-docs` and `pre-release` add steps to `docs` and `release` instead.
 CI's system dependencies (Graphviz) are in `.github/actions/setup/action.yml`, and CI tests the Pythons named by the classifiers in `pyproject.toml`.
 
 ## Gotchas
