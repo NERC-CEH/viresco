@@ -13,7 +13,7 @@ icon: lucide/worm
 - Monthly soil organic carbon turnover in non-waterlogged soils [@Jenkinson1990].
 - Decay rates depend on clay content, temperature, moisture and plant cover.
 - Stateful: the pools carry over from month to month, after a spin-up.
-- Wraps [our fork](https://github.com/SatTerC/RothC_Py) of [Rothamsted Research's Python implementation](https://github.com/Rothamsted-Models/RothC_Py/), repackaged for pip and ~20× faster.
+- Wraps [our fork](https://github.com/NERC-CEH/RothC_Py) of [Rothamsted Research's Python implementation](https://github.com/Rothamsted-Models/RothC_Py/), repackaged for pip and ~20× faster.
 
 Five pools, four active:
 
@@ -46,7 +46,7 @@ $$
 
 Full details:
 
-- [SatTerC RothC_Py documentation](https://satterc.github.io/RothC_Py/science.html)
+- [RothC_Py documentation](https://nerc-ceh.github.io/RothC_Py/science.html)
 - [Original model description paper](https://github.com/Rothamsted-Models/RothC_Py/blob/main/RothC_description.pdf) (Coleman, Prout and Milne, Rothamsted Research)
 
 ## Details
