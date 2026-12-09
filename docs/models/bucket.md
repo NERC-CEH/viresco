@@ -45,8 +45,11 @@ The store after infiltration is $S^{+} = S_{t-1} + P - Q$.
 **Evapotranspiration** is the residual demand $E_p$ scaled by relative storage, so a drying store approaches empty gradually:
 
 $$
-E_a = \min\!\left(E_p \left(\frac{S^{+}}{S_{full}}\right)^{\beta},\, S^{+}\right)
+E_a = \min\!\left(E_p \min\!\left(1, \frac{S^{+}}{S_{ref}}\right)^{\beta},\, S^{+}\right)
 $$
+
+By default $S_{ref} = S_{full}$, as in soil-moisture-model: evaporation is rationed as soon as the store falls below full.
+`bucket_stress_reference = "field_capacity"` sets $S_{ref} = S_{fc}$ instead, so evaporation meets demand while water is above field capacity; which fits COSMOS-UK sites better is an open question.
 
 **Drainage** removes a fraction of the water above field capacity:
 

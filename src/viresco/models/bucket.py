@@ -166,6 +166,7 @@ def _step(
     demand: NDArray[np.float64],
     full: NDArray[np.float64],
     field_capacity: NDArray[np.float64],
+    stress_level: NDArray[np.float64],
     *,
     drainage_coefficient: float,
     max_runoff_fraction: float,
@@ -176,7 +177,8 @@ def _step(
     surface = max_runoff_fraction * (s / full) ** runoff_exponent * p
     runoff = surface + np.maximum(s + p - surface - full, 0.0)
     s = s + p - runoff
-    aet = np.minimum(demand * (s / full) ** stress_exponent, s)
+    relative = np.minimum(s / stress_level, 1.0)
+    aet = np.minimum(demand * relative**stress_exponent, s)
     s = s - aet
     drainage = drainage_coefficient * np.maximum(s - field_capacity, 0.0)
     return s - drainage, aet, runoff, drainage
@@ -190,22 +192,36 @@ def _bucket_kernel(
     initial_soil_moisture: NDArray[np.float64],
     *,
     spinup_cycles: int,
+    stress_reference: str,
     **params: float,
 ) -> tuple[NDArray[np.float64], ...]:
     """Step the store along the last axis; every other axis is independent."""
     field_capacity = np.asarray(max_soil_moisture, dtype=float)
     full = field_capacity / field_capacity_fraction
+    stress_level = full if stress_reference == "full" else field_capacity
     s = np.clip(initial_soil_moisture, 0.0, full)
     spinup_days = min(_DAYS_PER_SPINUP_YEAR, throughfall.shape[-1])
     for _ in range(spinup_cycles):
         for t in range(spinup_days):
             s = _step(
-                s, throughfall[..., t], demand[..., t], full, field_capacity, **params
+                s,
+                throughfall[..., t],
+                demand[..., t],
+                full,
+                field_capacity,
+                stress_level,
+                **params,
             )[0]
     store, aet, runoff, drainage = (np.empty(throughfall.shape) for _ in range(4))
     for t in range(throughfall.shape[-1]):
         s, aet[..., t], runoff[..., t], drainage[..., t] = _step(
-            s, throughfall[..., t], demand[..., t], full, field_capacity, **params
+            s,
+            throughfall[..., t],
+            demand[..., t],
+            full,
+            field_capacity,
+            stress_level,
+            **params,
         )
         store[..., t] = s
     return store, aet, runoff, drainage
@@ -227,6 +243,7 @@ def bucket(
     bucket_max_runoff_fraction: float = 0.45,
     bucket_runoff_exponent: float = 2.0,
     bucket_stress_exponent: float = 1.4,
+    bucket_stress_reference: str = "full",
 ) -> BucketOut:
     r"""Run the bucket over the time dimension, independently everywhere else.
 
@@ -234,8 +251,9 @@ def bucket(
     S_{fc} / \phi_{fc}$, where $S_{fc}$ is `max_soil_moisture`. Each day, from
     $S_{t-1}$: surface runoff $Q_s = r_{\max} (S_{t-1}/S_{full})^{\gamma} P$,
     and overflow of what would overfill the store; evapotranspiration
-    $E_a = \min(E_p (S^{+}/S_{full})^{\beta}, S^{+})$ from the store $S^{+}$
-    after infiltration; then drainage $D = k_d \max(S - S_{fc}, 0)$.
+    $E_a = \min(E_p \min(1, S^{+}/S_{ref})^{\beta}, S^{+})$ from the store
+    $S^{+}$ after infiltration, with $S_{ref}$ set by `bucket_stress_reference`;
+    then drainage $D = k_d \max(S - S_{fc}, 0)$.
 
     Parameters
     ----------
@@ -268,6 +286,11 @@ def bucket(
         Exponent of relative storage in the runoff fraction, $\gamma$.
     bucket_stress_exponent
         Exponent of relative storage in the evapotranspiration stress, $\beta$.
+    bucket_stress_reference
+        The store at which stress ends, $S_{ref}$. `"full"`, the default and
+        soil-moisture-model's form, is $S_{full}$: evaporation is rationed as
+        soon as the store falls below full. `"field_capacity"` is $S_{fc}$:
+        evaporation meets demand while water is above field capacity.
 
     Returns
     -------
@@ -279,8 +302,9 @@ def bucket(
     Raises
     ------
     ValueError
-        If a fraction setting is outside 0 to 1, or `bucket_spinup_years` is
-        negative.
+        If a fraction setting is outside 0 to 1, `bucket_spinup_years` is
+        negative, or `bucket_stress_reference` is neither `"full"` nor
+        `"field_capacity"`.
     """
     for name, value in [
         ("bucket_drainage_coefficient", bucket_drainage_coefficient),
@@ -288,6 +312,11 @@ def bucket(
     ]:
         if not 0 <= value <= 1:
             raise ValueError(f"{name} must be between 0 and 1, got {value}")
+    if bucket_stress_reference not in ("full", "field_capacity"):
+        raise ValueError(
+            "bucket_stress_reference must be 'full' or 'field_capacity', "
+            f"got {bucket_stress_reference!r}"
+        )
     if bucket_spinup_years < 0:
         raise ValueError(
             f"bucket_spinup_years must not be negative, got {bucket_spinup_years}"
@@ -309,6 +338,7 @@ def bucket(
             "max_runoff_fraction": bucket_max_runoff_fraction,
             "runoff_exponent": bucket_runoff_exponent,
             "stress_exponent": bucket_stress_exponent,
+            "stress_reference": bucket_stress_reference,
         },
         dask="parallelized",
         keep_attrs=False,

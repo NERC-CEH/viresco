@@ -93,16 +93,18 @@ def bucket_inputs() -> dict:
 def _bucket_scalar(
     rain, demand, field_capacity, initial, *, field_capacity_fraction,
     drainage_coefficient, max_runoff_fraction, runoff_exponent, stress_exponent,
+    stress_reference,
 ):  # fmt: skip
     """The bucket for one cell, as lists over days."""
     full = field_capacity / field_capacity_fraction
+    level = full if stress_reference == "full" else field_capacity
     s = min(max(initial, 0.0), full)
     out = {name: [] for name in OUTPUTS}
     for p, e_p in zip(rain, demand, strict=True):
         q_s = max_runoff_fraction * (s / full) ** runoff_exponent * p
         q_e = max(s + p - q_s - full, 0.0)
         s += p - q_s - q_e
-        e_a = min(e_p * (s / full) ** stress_exponent, s)
+        e_a = min(e_p * min(s / level, 1.0) ** stress_exponent, s)
         s -= e_a
         d = drainage_coefficient * max(s - field_capacity, 0.0)
         s -= d
@@ -111,7 +113,7 @@ def _bucket_scalar(
     return out
 
 
-def _reference_loop(inputs: dict) -> dict[str, np.ndarray]:
+def _reference_loop(inputs: dict, **settings) -> dict[str, np.ndarray]:
     result = {name: np.empty((N_DAYS, N_PIXELS)) for name in OUTPUTS}
     for i in range(N_PIXELS):
         cell = _bucket_scalar(
@@ -120,7 +122,7 @@ def _reference_loop(inputs: dict) -> dict[str, np.ndarray]:
             float(inputs["max_soil_moisture"][i]),
             float(inputs["initial_soil_moisture"][i]),
             field_capacity_fraction=FIELD_CAPACITY_FRACTION,
-            **DEFAULTS,
+            **(DEFAULTS | settings),
         )
         for name in OUTPUTS:
             result[name][:, i] = cell[name]
@@ -197,7 +199,10 @@ def test_reproduces_the_store_sized_by_capacity():
     )
     old = fixture["settings"]
     assert old["field_capacity_fraction"] == FIELD_CAPACITY_FRACTION
-    assert {k: v for k, v in old.items() if k != "field_capacity_fraction"} == DEFAULTS
+    assert DEFAULTS["stress_reference"] == "full"
+    assert {k: v for k, v in old.items() if k != "field_capacity_fraction"} == {
+        k: v for k, v in DEFAULTS.items() if k != "stress_reference"
+    }
     given = fixture["inputs"]
     dates = pd.date_range("2021-01-01", periods=len(given["precipitation"][0]))
     result = run_bucket(
@@ -223,6 +228,34 @@ def test_reproduces_the_store_sized_by_capacity():
 
 def _drop_initial(inputs: dict) -> dict:
     return {k: v for k, v in inputs.items() if k != "initial_soil_moisture"}
+
+
+def test_stress_referred_to_field_capacity_matches_the_scalar_bucket(bucket_inputs):
+    result = run_bucket(
+        **bucket_inputs, **PRESCRIBED, bucket_stress_reference="field_capacity"
+    )
+    reference = _reference_loop(bucket_inputs, stress_reference="field_capacity")
+    for name in OUTPUTS:
+        np.testing.assert_allclose(result[name].values, reference[name])
+
+
+def test_no_stress_above_field_capacity_when_referred_to_it(bucket_inputs):
+    """Evapotranspiration meets demand on days the store stays above S_fc."""
+    result = run_bucket(
+        **bucket_inputs, **PRESCRIBED, bucket_stress_reference="field_capacity"
+    )
+    demand = bucket_inputs["residual_evaporative_demand"]
+    above = result["soil_moisture"] > bucket_inputs["max_soil_moisture"]
+    assert above.any()
+    np.testing.assert_allclose(
+        result["actual_evapotranspiration"].where(above).dropna("time", how="all"),
+        demand.where(above).dropna("time", how="all"),
+    )
+
+
+def test_unknown_stress_reference_raises(bucket_inputs):
+    with pytest.raises(ValueError, match="bucket_stress_reference"):
+        run_bucket(**bucket_inputs, **PRESCRIBED, bucket_stress_reference="wilting")
 
 
 def test_spinup_is_the_default_and_needs_no_initial_state(bucket_inputs):
