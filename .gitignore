@@ -33,6 +33,8 @@ docs/guides/quickstart-python_assets/
 recipes/*/data/
 !recipes/soil_moisture/data/
 !recipes/soil_moisture/data/cosmos.nc
+!recipes/bucket/data/
+!recipes/bucket/data/cosmos.nc
 !recipes/my_first_pipeline/data/
 !recipes/my_first_pipeline/data/cosmos.nc
 !recipes/quickstart/inputs.nc

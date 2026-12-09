@@ -1,0 +1,43 @@
+# The bucket driven by a COSMOS-UK site's own rainfall and Penman-Monteith
+# evaporation, alongside its soil moisture.
+
+[inputs.cosmos]
+path = "data/cosmos.nc"
+suffix = ""
+vars = ["cosmos_vwc", "pe", "precip", "snow"]
+
+[bucket_nodes]
+_import_path = "nodes.py"
+uniform_max_soil_moisture = 105.0
+
+# Registered by xharvest, so it needs no _import_path.
+[cosmos]
+
+# The defaults say what is assumed: the surface is FAO-56's reference grass
+# (crop_coefficient_from = "reference") and the canopy intercepts nothing
+# (interception_from = "none").
+[evapotranspiration]
+crop_coefficient_from = "reference"
+
+[interception]
+interception_from = "none"
+
+[bucket]
+bucket_init_method = "spinup"
+
+[couplings]
+volumetric_water_content_from = "bucket"
+
+[outputs.bucket]
+path = "results/bucket.nc"
+suffix = ""
+vars = [
+    "throughfall",
+    "soil_moisture",
+    "volumetric_water_content",
+    "actual_evapotranspiration",
+    "reference_evapotranspiration",
+    "runoff",
+    "drainage",
+    "cosmos_vwc_snow_masked",
+]

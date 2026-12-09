@@ -24,6 +24,7 @@ nav = [
   { "Recipes" = [
       "recipes/my_first_pipeline.md",
       "recipes/soil_moisture.md",
+      "recipes/bucket.md",
   ]},
   { "Models" = [
       "models/index.md",
