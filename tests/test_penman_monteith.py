@@ -13,10 +13,10 @@ import pytest
 import xarray as xr
 from seam import SeamContract, driver_seam
 
+from viresco.models._fao56 import extraterrestrial_radiation
 from viresco.models.penman_monteith import (
-    _extraterrestrial_radiation,
-    net_radiation,
     reference_evapotranspiration,
+    reference_net_radiation,
     wind_speed__constant,
 )
 
@@ -51,7 +51,9 @@ def _saturation(temperature: float) -> float:
 def test_extraterrestrial_radiation_matches_example_8():
     """Example 8: 20 degrees south on 3 September, Ra = 32.2 MJ m-2 d-1."""
     time = xr.DataArray(pd.to_datetime(["2015-09-03"]), dims=["time"])
-    ra = _extraterrestrial_radiation(xr.DataArray(-20.0), time)
+    ra = extraterrestrial_radiation(
+        xr.DataArray(-20.0, attrs={"units": "degrees"}), time
+    )
     np.testing.assert_allclose(ra, 32.2, atol=0.05)
 
 
@@ -86,16 +88,16 @@ class TestExample18:
 
     @pytest.fixture
     def rn(self, inputs) -> xr.DataArray:
-        return net_radiation(**inputs)
+        return reference_net_radiation(**inputs)
 
-    def test_net_radiation(self, rn):
+    def test_reference_net_radiation(self, rn):
         assert rn.dims == ("time", "pixel")
         assert rn.attrs["units"] == "W m-2"
         np.testing.assert_allclose(rn * MJ_PER_DAY_PER_W, 13.28, atol=0.01)
 
     def test_reference_evapotranspiration(self, inputs, rn):
         et0 = reference_evapotranspiration(
-            net_radiation=rn,
+            reference_net_radiation=rn,
             max_temperature=inputs["max_temperature"],
             min_temperature=inputs["min_temperature"],
             vpd=inputs["vpd"],
@@ -117,7 +119,9 @@ def test_shortwave_above_clear_sky_is_capped():
         "elevation": _static(0.0, "m"),
     }
     high, higher = (
-        net_radiation(shortwave_radiation=_daily(sw, "W m-2", "2015-07-06"), **common)
+        reference_net_radiation(
+            shortwave_radiation=_daily(sw, "W m-2", "2015-07-06"), **common
+        )
         for sw in (400.0, 500.0)
     )
     np.testing.assert_allclose(higher - high, 0.77 * 100.0)
@@ -126,7 +130,7 @@ def test_shortwave_above_clear_sky_is_capped():
 def test_negative_reference_evapotranspiration_is_zero():
     date = "2015-12-21"
     et0 = reference_evapotranspiration(
-        net_radiation=_daily(-40.0, "W m-2", date),
+        reference_net_radiation=_daily(-40.0, "W m-2", date),
         max_temperature=_daily(2.0, "degC", date),
         min_temperature=_daily(0.0, "degC", date),
         vpd=_daily(0.0, "Pa", date),
@@ -152,7 +156,7 @@ SEAM_DATES = pd.date_range("2021-01-01", periods=365, freq="D")
 SEAM_PIXELS = np.arange(3)
 SEAM_LATITUDE = np.array([51.5, -33.0, 10.0])
 SEAM_ELEVATION = np.array([100.0, 600.0, 0.0])
-SEAM_OUTPUTS = ("net_radiation", "reference_evapotranspiration")
+SEAM_OUTPUTS = ("reference_net_radiation", "reference_evapotranspiration")
 
 
 def _reference_cell(
@@ -195,17 +199,17 @@ def _reference_cell(
     ratio = min(rs / ((0.75 + 2e-5 * z) * ra), 1.0)
     rnl = (
         4.903e-9
-        * ((t_max + 273.16) ** 4 + (t_min + 273.16) ** 4)
+        * ((t_max + 273.15) ** 4 + (t_min + 273.15) ** 4)
         / 2
         * (0.34 - 0.14 * math.sqrt(e_a))
         * (1.35 * ratio - 0.35)
     )
     rn = 0.77 * rs - rnl
-    slope = 4098 * e0(t) / (t + 237.3) ** 2
-    gamma = 0.665e-3 * p / 1000
+    slope = 17.27 * 237.3 * e0(t) / (t + 237.3) ** 2
+    gamma = 1.013e-3 * (p / 1000) / (0.622 * 2.45)
     u2 = 2.0
     deficit = (e0(t_max) + e0(t_min)) / 2 - e_a
-    et0 = (0.408 * slope * rn + gamma * 900 / (t + 273) * u2 * deficit) / (
+    et0 = (slope * rn / 2.45 + gamma * 900 / (t + 273.15) * u2 * deficit) / (
         slope + gamma * (1 + 0.34 * u2)
     )
     return rn / 0.0864, max(et0, 0.0)

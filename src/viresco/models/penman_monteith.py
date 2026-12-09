@@ -6,8 +6,8 @@ with a surface resistance of 70 s m-1 and an albedo of 0.23, and gives the
 Penman-Monteith equation for it (its equation 6). This module computes ET0,
 `reference_evapotranspiration`, from daily weather: maximum and minimum
 temperature, vapour pressure deficit, pressure, wind speed at 2 m, and net
-radiation over the reference surface, `net_radiation`, which is a node of its
-own estimated from shortwave radiation.
+radiation over the reference surface, `reference_net_radiation`, which is a node
+of its own estimated from shortwave radiation.
 
 Other estimates of ET0 (Hargreaves, from temperature alone) are alternatives to
 this module, producing the same name; catena will not load two.
@@ -23,7 +23,6 @@ Soil heat flux is taken as zero, as FAO-56 does for daily steps.
 
 from typing import Annotated
 
-import numpy as np
 import xarray as xr
 from catena.io import sole_time_dim
 from hamilton.function_modifiers import config
@@ -31,6 +30,7 @@ from xarray import DataArray
 from xarray_annotated import Unit, check_annotations, stamp_output_units
 
 from ..temporal import DAILY
+from ._fao56 import LATENT_HEAT, MM_PER_MJ, extraterrestrial_radiation, mean_temperature
 
 DOMAIN = "water"
 """The process this model represents; see `viresco.registry.DOMAINS`."""
@@ -38,76 +38,68 @@ DOMAIN = "water"
 _OTHER_WIND_SPEEDS = ["data"]
 """The non-default `wind_speed_from` values."""
 
-_MJ_PER_DAY_PER_W = 0.0864
-"""A mean flux of 1 W m-2 over a day is 0.0864 MJ m-2 d-1."""
+_MJ_PER_DAY_PER_W = 86400 / 1e6
+"""Daily total, MJ m-2 d-1, of a mean flux of 1 W m-2."""
 
-_KPA_PER_PA = 1e-3
+_ZERO_CELSIUS = 273.15
+"""Kelvin. FAO-56 rounds it to 273 in equation 6 and 273.16 in equation 39."""
 
-_SOLAR_CONSTANT = 0.0820
-"""MJ m-2 min-1 (FAO-56 equation 21)."""
+_REFERENCE_ALBEDO = 0.23
+"""Albedo of the grass reference surface, by FAO-56's definition of ET0."""
 
 _STEFAN_BOLTZMANN = 4.903e-9
 """MJ K-4 m-2 d-1 (FAO-56 equation 39)."""
 
-_ALBEDO = 0.23
-"""Of the grass reference surface, by FAO-56's definition of ET0."""
+_SATURATION_AT_ZERO = 0.6108
+"""Saturation vapour pressure at 0 degC, kPa (FAO-56 equation 11)."""
 
-_KELVIN = 273.16
-"""FAO-56 converts to kelvin with 273.16 in equation 39."""
+_MAGNUS_B = 17.27
+"""Dimensionless coefficient of FAO-56's Magnus form of saturation (equation 11)."""
 
-
-def _saturation_vapour_pressure(temperature: DataArray) -> DataArray:
-    """FAO-56 equation 11, in kPa, from temperature in degrees Celsius."""
-    return 0.6108 * xr.ufuncs.exp(17.27 * temperature / (temperature + 237.3))
-
-
-def _mean_temperature(
-    max_temperature: DataArray, min_temperature: DataArray
-) -> DataArray:
-    """FAO-56 equation 9: the mean of the daily extremes."""
-    return (max_temperature + min_temperature) / 2
-
-
-def _actual_vapour_pressure(
-    max_temperature: DataArray, min_temperature: DataArray, vpd: DataArray
-) -> DataArray:
-    """Actual vapour pressure, kPa, recovered from a deficit at mean temperature.
-
-    Daily VPD, as datasets and `viresco.drivers.humidity` give it, is saturation
-    at the daily mean temperature less the actual vapour pressure.
-    """
-    mean = _mean_temperature(max_temperature, min_temperature)
-    actual = _saturation_vapour_pressure(mean) - vpd * _KPA_PER_PA
-    return actual.clip(min=0.0)
-
-
-def _extraterrestrial_radiation(latitude: DataArray, time: DataArray) -> DataArray:
-    """FAO-56 equations 21-25, MJ m-2 d-1, from latitude in degrees.
-
-    NaN where the sun neither rises nor sets (polar day or night), where the
-    sunset hour angle is undefined.
-    """
-    day = time.dt.dayofyear
-    phi = xr.ufuncs.deg2rad(latitude)
-    inverse_distance = 1 + 0.033 * xr.ufuncs.cos(2 * np.pi * day / 365)
-    declination = 0.409 * xr.ufuncs.sin(2 * np.pi * day / 365 - 1.39)
-    sunset = xr.ufuncs.arccos(-xr.ufuncs.tan(phi) * xr.ufuncs.tan(declination))
-    return (
-        24
-        * 60
-        / np.pi
-        * _SOLAR_CONSTANT
-        * inverse_distance
-        * (
-            sunset * xr.ufuncs.sin(phi) * xr.ufuncs.sin(declination)
-            + xr.ufuncs.cos(phi) * xr.ufuncs.cos(declination) * xr.ufuncs.sin(sunset)
-        )
-    )
+_MAGNUS_C = 237.3
+"""Coefficient, degC, of the same form. Equation 13 writes B C as 4098."""
 
 
 @check_annotations
 @stamp_output_units(overwrite=True)
-def net_radiation(
+def _saturation_vapour_pressure(
+    temperature: Annotated[DataArray, Unit("degC")],
+) -> Annotated[DataArray, Unit("kPa")]:
+    """FAO-56 equation 11."""
+    T = temperature
+    return _SATURATION_AT_ZERO * xr.ufuncs.exp(_MAGNUS_B * T / (T + _MAGNUS_C))
+
+
+@check_annotations
+@stamp_output_units(overwrite=True)
+def _saturation_slope(
+    temperature: Annotated[DataArray, Unit("degC")],
+) -> Annotated[DataArray, Unit("kPa K-1")]:
+    """FAO-56 equation 13: the derivative of equation 11 in temperature."""
+    T = temperature
+    return _MAGNUS_B * _MAGNUS_C * _saturation_vapour_pressure(T) / (T + _MAGNUS_C) ** 2
+
+
+@check_annotations
+@stamp_output_units(overwrite=True)
+def _actual_vapour_pressure(
+    max_temperature: Annotated[DataArray, Unit("degC")],
+    min_temperature: Annotated[DataArray, Unit("degC")],
+    vpd: Annotated[DataArray, Unit("Pa")],
+) -> Annotated[DataArray, Unit("kPa")]:
+    """Actual vapour pressure, recovered from a deficit at the mean temperature.
+
+    Daily VPD, as datasets and `viresco.drivers.humidity` give it, is saturation
+    at the daily mean temperature less the actual vapour pressure.
+    """
+    T = mean_temperature(max_temperature, min_temperature)
+    e_a = _saturation_vapour_pressure(T) - vpd / 1000
+    return e_a.clip(min=0.0)
+
+
+@check_annotations
+@stamp_output_units(overwrite=True)
+def reference_net_radiation(
     shortwave_radiation: Annotated[DataArray, Unit("W m-2"), DAILY],
     max_temperature: Annotated[DataArray, Unit("degC"), DAILY],
     min_temperature: Annotated[DataArray, Unit("degC"), DAILY],
@@ -120,8 +112,7 @@ def net_radiation(
     FAO-56 equations 37-40: net shortwave at the reference albedo of 0.23, less
     net longwave from the extreme temperatures, the actual vapour pressure and
     the cloudiness implied by the ratio of shortwave to its clear-sky value. The
-    ratio is capped at 1, as FAO-56 requires. The surface is the reference's,
-    not the site's: measured net radiation over forest or heather is larger.
+    ratio is capped at 1, as FAO-56 requires.
 
     Parameters
     ----------
@@ -135,31 +126,54 @@ def net_radiation(
     vpd
         Daily vapour pressure deficit at the daily mean temperature (pascals).
     latitude
-        Latitude of each cell (degrees north). Beyond the polar circles the
-        clear-sky radiation is undefined on days of polar day or night, and the
-        result there is NaN.
+        Latitude of each cell (degrees north).
     elevation
-        Elevation above sea level (metres), for the clear-sky radiation.
+        Elevation above sea level (metres).
+
+    See Also
+    --------
+    viresco.drivers.humidity : Derives `vpd` from specific or relative humidity.
+
+    Notes
+    -----
+    The surface is the reference's, not the site's: measured net radiation over
+    forest or heather is larger, and is not a substitute for this node.
+
+    Beyond the polar circles the clear-sky radiation is undefined on days of
+    polar day or night, and the result there is NaN.
+
+    References
+    ----------
+    Allen, R. G., Pereira, L. S., Raes, D. and Smith, M. (1998). Crop
+    evapotranspiration: guidelines for computing crop water requirements. FAO
+    Irrigation and Drainage Paper 56. FAO, Rome.
     """
+    # Equation 37: clear-sky transmissivity at sea level, and its rise with
+    # elevation (m-1).
+    clear_sky_transmissivity, transmissivity_per_metre = 0.75, 2e-5
+    # Equation 39: net emissivity of surface and atmosphere from e_a (kPa), and
+    # the cloudiness factor from R_s / R_so.
+    emissivity_offset, emissivity_slope = 0.34, 0.14
+    cloudiness_slope, cloudiness_offset = 1.35, 0.35
+
     time = sole_time_dim(shortwave_radiation, "shortwave_radiation")
-    shortwave = shortwave_radiation * _MJ_PER_DAY_PER_W
-    clear_sky = (0.75 + 2e-5 * elevation) * _extraterrestrial_radiation(
-        latitude, shortwave_radiation[time]
-    )
-    relative_shortwave = (shortwave / clear_sky).clip(max=1.0)
-    actual = _actual_vapour_pressure(max_temperature, min_temperature, vpd)
-    emission = (
+    R_s = shortwave_radiation * _MJ_PER_DAY_PER_W
+    R_a = extraterrestrial_radiation(latitude, shortwave_radiation[time])
+    R_so = (clear_sky_transmissivity + transmissivity_per_metre * elevation) * R_a
+    e_a = _actual_vapour_pressure(max_temperature, min_temperature, vpd)
+    T_max_K = max_temperature + _ZERO_CELSIUS
+    T_min_K = min_temperature + _ZERO_CELSIUS
+
+    R_ns = (1 - _REFERENCE_ALBEDO) * R_s
+    R_nl = (
         _STEFAN_BOLTZMANN
-        * ((max_temperature + _KELVIN) ** 4 + (min_temperature + _KELVIN) ** 4)
+        * (T_max_K**4 + T_min_K**4)
         / 2
+        * (emissivity_offset - emissivity_slope * xr.ufuncs.sqrt(e_a))
+        * (cloudiness_slope * (R_s / R_so).clip(max=1.0) - cloudiness_offset)
     )
-    longwave = (
-        emission
-        * (0.34 - 0.14 * xr.ufuncs.sqrt(actual))
-        * (1.35 * relative_shortwave - 0.35)
-    )
-    net = (1 - _ALBEDO) * shortwave - longwave
-    return (net / _MJ_PER_DAY_PER_W).transpose(time, ...)
+    R_n = R_ns - R_nl
+    return (R_n / _MJ_PER_DAY_PER_W).transpose(time, ...)
 
 
 @config.when_not_in(wind_speed_from=_OTHER_WIND_SPEEDS)
@@ -209,7 +223,7 @@ def wind_speed__constant(
 @check_annotations
 @stamp_output_units(overwrite=True)
 def reference_evapotranspiration(
-    net_radiation: Annotated[DataArray, Unit("W m-2"), DAILY],
+    reference_net_radiation: Annotated[DataArray, Unit("W m-2"), DAILY],
     max_temperature: Annotated[DataArray, Unit("degC"), DAILY],
     min_temperature: Annotated[DataArray, Unit("degC"), DAILY],
     vpd: Annotated[DataArray, Unit("Pa"), DAILY],
@@ -220,14 +234,12 @@ def reference_evapotranspiration(
 
     FAO-56 equation 6, with soil heat flux zero. The saturation vapour pressure
     is the mean of its values at the daily extremes (equation 12), and the
-    actual vapour pressure is recovered from `vpd` at the mean temperature, so
-    the deficit used is larger than `vpd` by the convexity of saturation in
-    temperature, as FAO-56 intends. A negative daily value, possible on a
-    still, humid winter day, is set to zero.
+    actual vapour pressure is recovered from `vpd` at the mean temperature. A
+    negative daily value, possible on a still, humid winter day, is set to zero.
 
     Parameters
     ----------
-    net_radiation
+    reference_net_radiation
         Daily mean net radiation over the reference surface (watts per square
         metre).
     max_temperature
@@ -235,28 +247,54 @@ def reference_evapotranspiration(
     min_temperature
         Daily minimum air temperature (degrees Celsius).
     vpd
-        Daily vapour pressure deficit at the daily mean temperature (pascals),
-        as `viresco.drivers.humidity` derives it. That driver uses pyrealm's
-        saturation vapour pressure, this node FAO-56's equation 11.
+        Daily vapour pressure deficit at the daily mean temperature (pascals).
     pressure
         Daily mean atmospheric pressure (pascals).
     wind_speed
         Daily mean wind speed at 2 m above the surface (metres per second).
-        Convert a 10 m wind, as ERA5 gives, with FAO-56 equation 47 where the
-        data enter: u2 = 0.748 u10.
+
+    See Also
+    --------
+    reference_net_radiation : Estimates the net radiation from shortwave.
+    viresco.drivers.humidity : Derives `vpd` from specific or relative humidity.
+
+    Notes
+    -----
+    The deficit used is larger than `vpd`, by the convexity of saturation in
+    temperature, as FAO-56 intends. `viresco.drivers.humidity` computes
+    saturation with pyrealm's formula rather than equation 11, so `vpd` from it
+    does not recover its actual vapour pressure exactly.
+
+    Convert a 10 m wind, as ERA5 gives, to 2 m where the data enter, with
+    FAO-56 equation 47: u2 = 0.748 u10.
+
+    References
+    ----------
+    Allen, R. G., Pereira, L. S., Raes, D. and Smith, M. (1998). Crop
+    evapotranspiration: guidelines for computing crop water requirements. FAO
+    Irrigation and Drainage Paper 56. FAO, Rome.
     """
-    time = sole_time_dim(net_radiation, "net_radiation")
-    mean = _mean_temperature(max_temperature, min_temperature)
-    saturation = (
+    # Equation 8: specific heat of air at constant pressure (MJ kg-1 K-1), and
+    # the ratio of the molecular weights of water vapour and dry air.
+    c_p, epsilon = 1.013e-3, 0.622
+    # Equation 6 for the grass reference: C_n (K mm s3 Mg-1 d-1) and C_d
+    # (s m-1) fold in its surface resistance of 70 s m-1 and its aerodynamic
+    # resistance of 208 / u2 s m-1.
+    C_n, C_d = 900.0, 0.34
+
+    time = sole_time_dim(reference_net_radiation, "reference_net_radiation")
+    R_n = reference_net_radiation * _MJ_PER_DAY_PER_W
+    u_2 = wind_speed
+    T = mean_temperature(max_temperature, min_temperature)
+    e_s = (
         _saturation_vapour_pressure(max_temperature)
         + _saturation_vapour_pressure(min_temperature)
     ) / 2
-    deficit = saturation - _actual_vapour_pressure(
-        max_temperature, min_temperature, vpd
-    )
-    slope = 4098 * _saturation_vapour_pressure(mean) / (mean + 237.3) ** 2
-    psychrometric = 0.665e-3 * pressure * _KPA_PER_PA
-    radiative = 0.408 * slope * net_radiation * _MJ_PER_DAY_PER_W
-    aerodynamic = psychrometric * 900 / (mean + 273) * wind_speed * deficit
-    et0 = (radiative + aerodynamic) / (slope + psychrometric * (1 + 0.34 * wind_speed))
-    return et0.clip(min=0.0).transpose(time, ...)
+    e_a = _actual_vapour_pressure(max_temperature, min_temperature, vpd)
+    Delta = _saturation_slope(T)
+    gamma = c_p * (pressure / 1000) / (epsilon * LATENT_HEAT)
+
+    radiative = MM_PER_MJ * Delta * R_n
+    aerodynamic = gamma * C_n / (T + _ZERO_CELSIUS) * u_2 * (e_s - e_a)
+    ET_0 = (radiative + aerodynamic) / (Delta + gamma * (1 + C_d * u_2))
+    return ET_0.clip(min=0.0).transpose(time, ...)
