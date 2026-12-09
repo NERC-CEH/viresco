@@ -42,6 +42,11 @@ Open a [model proposal][proposal], or answer its questions on an existing issue,
 - **Alternatives:** a model that computes a quantity another model already produces (Hargreaves beside Penman–Monteith, the bucket beside SPLASH) is a module of its own producing the same name. Nothing is declared: catena loads only one, and `tests/test_alternatives.py` and the models table find the pair by the shared name.
 - **Shared helpers:** code that several models need but that is not a node (FAO-56's extraterrestrial radiation) goes in a private `_<name>.py` in the same package. It needs no entry point, and its functions never become nodes.
 - **Units** on every data input and output; checked, never converted.
+    A private helper taking or returning a DataArray declares units too, with `@check_annotations` and `@stamp_output_units`.
+- **Coefficients:** name every number that is not a unit conversion, and give the equation it comes from (`emissivity_offset, emissivity_slope = 0.34, 0.14` under a comment citing FAO-56 equation 39).
+    A coefficient one function uses is a local there; one several use is a documented module constant, or lives in the shared helper module.
+    Write a published, rounded coefficient as what it rounds where that is known (0.408 as 1 / 2.45), and list the change as a departure.
+- **Symbols:** where the numerics allow, write the expression in the paper's symbols (`R_n`, `e_a`, `Delta`), so it can be read against the equation.
 - **Settings** are keyword-only, after `*`, with defaults in the signature, documented under `Other Parameters`. They share one namespace across sections, so name them specifically (`dpm_rate`, `acm_canopy_height`).
 - **Assumptions are variants** ([ADR 0004](../adr/0004-assumptions-are-variants.md)). Where a model assumes a value for a process it does not model (a grass surface, no interception), make the assumption a node: the default variant, selected by `<quantity>_from`, in the module of the process it stands in for. The default node takes its key as a keyword-only setting defaulting to its own value, and raises on any other. An assumption inside a stateful model's kernel stays a setting whose value says it (`bucket_max_runoff_fraction = 0`, no surface runoff).
     Where the quantity may also come from a file, the value `"data"` of the same key turns the default node off, so the name is read as an input (`wind_speed_from = "data"`).
@@ -50,7 +55,8 @@ Open a [model proposal][proposal], or answer its questions on an existing issue,
 - **Dimensions:** never write a dimension name in the source; take time from `sole_time_dim` and let `apply_ufunc` or xarray broadcast the rest. The calendar is that dimension's coordinate (`da[time].dt.dayofyear`), or `viresco.temporal.time_index` for a `pandas.DatetimeIndex`.
 - **Array maths:** use `xr.ufuncs` (`xr.ufuncs.exp`) and DataArray methods (`.clip`), not `np.exp` or `np.clip`, on annotated arrays; pyright types the numpy versions as returning arrays, not DataArrays.
 - **Inputs outside the method's range** (polar night, T<sub>min</sub> > T<sub>max</sub>, a negative flux): clip or return NaN, and list each as a departure under the page's Details.
-- **Docstrings:** ruff's D401 rejects some noun-phrase first lines (`A constant wind speed …`, `Reference evapotranspiration …`); start with the quantity instead (`Constant wind speed …`).
+- **Docstrings:** a parameter's description says what the input is, its unit and any range; caveats and advice go under `Notes`, other nodes or modules under `See Also`, and the cited works under `References`, in plain author-year text.
+- **D401:** ruff's D401 rejects some noun-phrase first lines (`A constant wind speed …`, `Reference evapotranspiration …`); start with the quantity instead (`Constant wind speed …`).
 
 ## Register it
 
