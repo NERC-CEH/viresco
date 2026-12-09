@@ -147,7 +147,7 @@ def _main_node(entry: Module) -> tuple[str, typing.Any]:
     The node named after the model (`splash`, or a variant such as
     `interception__none`); otherwise the model's one node that none of its
     other nodes consumes, as `reference_evapotranspiration` is
-    for a module that produces only ET0.
+    for `penman_monteith`.
     """
     funcs = dict(find_functions(entry.module))
     for name, func in funcs.items():

@@ -12,7 +12,8 @@ The config key `crop_coefficient_from` chooses how Kc is found. Only
 FAO-56's reference grass. It is a default variant standing for a process not
 yet modelled (`docs/adr/0004-assumptions-are-variants.md`); a crop coefficient
 from observed leaf area index is planned as another value of the same key.
-ET0 itself is an input: read from data, or produced by a model of its own.
+ET0 itself is an input: read from data, or produced by a model of its own such
+as `viresco.models.penman_monteith`.
 """
 
 from typing import Annotated

@@ -34,6 +34,7 @@ nav = [
       { "Water" = [
           "models/splash.md",
           "models/bucket.md",
+          "models/penman_monteith.md",
           "models/crop_coefficient.md",
           "models/interception.md",
       ]},

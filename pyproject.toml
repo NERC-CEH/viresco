@@ -42,6 +42,7 @@ classifiers = [
 acm = "viresco.models.acm"
 bucket = "viresco.models.bucket"
 crop_coefficient = "viresco.models.crop_coefficient"
+penman_monteith = "viresco.models.penman_monteith"
 interception = "viresco.models.interception"
 splash = "viresco.models.splash"
 pmodel = "viresco.models.pmodel"
