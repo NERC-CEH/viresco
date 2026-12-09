@@ -299,3 +299,69 @@ def test_unknown_selector_values_raise():
         bucket_field_capacity_fraction__constant(bucket_field_capacity_from="clay")
     with pytest.raises(ValueError, match="bucket_init_method"):
         bucket_init_inputs__spinup(bucket_init_method="prescibed")
+
+
+PIPELINE = """\
+[evapotranspiration]
+
+[interception]
+
+[bucket]
+
+[couplings]
+volumetric_water_content_from = "bucket"
+
+[inputs.daily]
+path = "inputs/daily.nc"
+suffix = ""
+vars = ["precipitation", "reference_evapotranspiration"]
+
+[inputs.static]
+path = "inputs/static.nc"
+suffix = ""
+vars = ["max_soil_moisture"]
+
+[outputs.daily]
+path = "outputs/daily.nc"
+suffix = ""
+vars = [
+    "soil_moisture", "actual_evapotranspiration", "runoff", "drainage",
+    "volumetric_water_content",
+]
+"""
+
+
+def _run_pipeline(tmp_path, monkeypatch):
+    from catena import load_config
+    from catena.cli.app import app
+    from typer.testing import CliRunner
+
+    from viresco.testing.data_gen import generate_synthetic_data
+
+    config = tmp_path / "config.toml"
+    config.write_text(PIPELINE)
+    (tmp_path / "outputs").mkdir()
+    monkeypatch.chdir(tmp_path)
+    generate_synthetic_data(load_config(config), grid=(2, 2), n_days=730)
+    return CliRunner().invoke(app, ["run", str(config)])
+
+
+def test_reference_evapotranspiration_drives_the_bucket_through_catena(
+    tmp_path, monkeypatch
+):
+    """ET0 from data, crop evapotranspiration, interception, bucket, coupling."""
+    result = _run_pipeline(tmp_path, monkeypatch)
+    assert result.exit_code == 0, result.output
+    outputs = xr.open_dataset(tmp_path / "outputs" / "daily.nc")
+    for name, values in outputs.data_vars.items():
+        assert np.isfinite(values.values).all(), name
+    assert (outputs["actual_evapotranspiration"] > 0).any()
+    assert (outputs["volumetric_water_content"] <= 0.45 + 1e-12).all()
+
+
+def test_the_bucket_and_splash_are_refused_together():
+    """Both define `soil_moisture` and the other outputs, so Hamilton refuses."""
+    from catena import build_driver
+
+    with pytest.raises(ValueError, match="more than once"):
+        build_driver([MODULE, "viresco.models.splash"], {})
