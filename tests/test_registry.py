@@ -8,6 +8,7 @@ adding a module and forgetting one of them fails with a message naming it.
 """
 
 import pkgutil
+import re
 import tomllib
 from importlib import import_module
 from pathlib import Path
@@ -25,6 +26,15 @@ from viresco.registry import (
 
 ROOT = Path(__file__).parent.parent
 DOCS = ROOT / "docs"
+
+GENERATED_PER_MODULE = ("graphs/{name}.html", "guides/{name}.md", "reference/{name}.md")
+"""What a model page includes from `docs_tools/_generated/`, rendered per module
+by `scripts/`."""
+
+_INCLUDE = re.compile(
+    r'^--8<-- "docs_tools/_generated/(graphs|guides|reference)/([^/".]+)\.\w+"',
+    re.MULTILINE,
+)
 
 PAGES = {
     MODELS: "models/{name}.md",
@@ -69,6 +79,25 @@ def test_every_module_in_the_package_is_registered(package):
     )
 
 
+def test_module_names_are_unique_across_packages():
+    """A module's name is its config section, so two packages cannot share one.
+
+    `pyproject.toml` can hold only one entry point per name, so the second
+    module would be unregistered; this says why before that test fails.
+    """
+    seen: dict[str, list[str]] = {}
+    for package in PAGES:
+        for info in pkgutil.iter_modules(import_module(package).__path__):
+            if not info.name.startswith("_"):
+                seen.setdefault(info.name, []).append(package)
+    seen.setdefault(COUPLINGS.rpartition(".")[2], []).append(COUPLINGS)
+    clashes = {name: where for name, where in seen.items() if len(where) > 1}
+    assert not clashes, (
+        "a module's name is its catena config section and must be unique across "
+        f"models, drivers and couplings; these are not: {clashes}"
+    )
+
+
 @pytest.mark.parametrize("package", PAGES)
 def test_package_all_matches_the_registry(package):
     assert sorted(import_module(package).__all__) == list(registered(package))
@@ -86,11 +115,26 @@ def test_module_has_a_docs_page_in_the_nav(package, name):
     page = PAGES[package].format(name=name)
     assert (DOCS / page).is_file(), f"docs/{page} is missing"
     assert page in _nav_pages(), f"{page} is not in the zensical.toml nav"
-    snippet = f'--8<-- "docs_tools/_generated/reference/{name}.md"'
-    assert snippet in (DOCS / page).read_text(), (
-        f"docs/{page} does not include its generated Reference, which holds the "
-        "API entries the DAG links to"
-    )
+
+
+@pytest.mark.parametrize(
+    ("package", "name"), [case for case in _cases() if PAGES[case[0]] is not None]
+)
+def test_module_page_includes_its_own_generated_content(package, name):
+    """The graph, guides and Reference, each named for this module.
+
+    A page copied from another, or left behind by a rename, otherwise shows
+    the wrong model's DAG, or none, without failing the build.
+    """
+    page = PAGES[package].format(name=name)
+    text = (DOCS / page).read_text()
+    for include in GENERATED_PER_MODULE:
+        snippet = f'--8<-- "docs_tools/_generated/{include.format(name=name)}"'
+        assert snippet in text, f"docs/{page} does not include {snippet}"
+    others = {f"{kind}/{module}" for kind, module in _INCLUDE.findall(text)} - {
+        f"{kind}/{name}" for kind in ("graphs", "guides", "reference")
+    }
+    assert not others, f"docs/{page} includes another module's content: {others}"
 
 
 def _models_nav() -> list:

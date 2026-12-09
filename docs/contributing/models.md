@@ -28,6 +28,10 @@ Open a [model proposal][proposal], or answer its questions on an existing issue,
     | Driver | Only the data it starts from | `viresco.drivers.<variable family>` |
     | Coupling | — (one model's output to another's input) | `viresco.couplings`, as `<target>__<source>` |
 
+    The tests treat models and drivers alike; the kind decides where the module is documented.
+    A model has a page of its own, with Theory and Details; a driver is a section of the generated drivers page.
+    With only one method so far, ask what a second would disagree about: a method whose science is worth a page (Penman–Monteith) is a model, a conversion between representations of the same data (VPD from dewpoint) is a driver.
+
 - **Where does the science live?** Wrap a maintained package where one exists (pyrealm, RothC_Py, sgam); otherwise write it here from published equations. Check the licence: viresco is MIT, and unlicensed code cannot be ported.
 
 ## Write it
@@ -38,18 +42,23 @@ Open a [model proposal][proposal], or answer its questions on an existing issue,
 - **Units** on every data input and output; checked, never converted.
 - **Settings** are keyword-only, after `*`, with defaults in the signature, documented under `Other Parameters`. They share one namespace across sections, so name them specifically (`dpm_rate`, `acm_canopy_height`).
 - **Assumptions are variants** ([ADR 0004](../adr/0004-assumptions-are-variants.md)). Where a model assumes a value for a process it does not model (a grass surface, no interception), make the assumption a node: the default variant, selected by `<quantity>_from`, in the module of the process it stands in for. The default node takes its key as a keyword-only setting defaulting to its own value, and raises on any other. An assumption inside a stateful model's kernel stays a setting whose value says it (`bucket_max_runoff_fraction = 0`, no surface runoff).
+    Where the quantity may also come from a file, the value `"data"` of the same key turns the default node off, so the name is read as an input (`wind_speed_from = "data"`).
 - **A setting is one value for the whole domain.** A parameter that varies in space (foliar nitrogen) is better a static input.
 - **Time behaviour:** declare `@time_behaviour("record")` or `("stateful")`; a stateful node takes `<model>_spinup_years` or an `initial_<state>` input.
 - **Dimensions:** never write a dimension name in the source; take time from `sole_time_dim` and let `apply_ufunc` or xarray broadcast the rest.
+- **Docstrings:** ruff's D401 rejects some noun-phrase first lines (`A constant wind speed …`, `Reference evapotranspiration …`); start with the quantity instead (`Constant wind speed …`).
 
 ## Register it
 
 A coupling is a function in `src/viresco/couplings.py`, which is registered already: skip to step 3.
 
 1. Add the module to `[project.entry-points."catena.modules"]` in `pyproject.toml`; run `uv sync`.
+    The module's name is its config section, so it must be unique across models, drivers and couplings.
 2. Add it to `__all__` in `src/viresco/models/__init__.py` or `src/viresco/drivers/__init__.py`.
     A model also sets `DOMAIN` to one of `viresco.registry.DOMAINS`.
 3. Run `just test`; failures name what is missing.
+
+To rename a module, change the file, its entry point, `__all__`, its page and that page's three `--8<--` includes, the nav, and every config section that names it (`recipes/`, `tests/`); `just test` fails on each one missed.
 
 ## Test it
 
@@ -78,6 +87,7 @@ Cutting a corner is fine: say so in the pull request and open an issue.
 A driver or coupling has no page of its own: its docstrings fill the generated drivers and couplings pages, so skip to step 3.
 
 1. `docs/models/<name>.md`, copied from `acm.md`: Overview, Theory, Details, Reference.
+    Rename its three `--8<--` includes from `acm` to your module.
 
     | Section | Holds |
     | --- | --- |
@@ -92,6 +102,7 @@ A driver or coupling has no page of its own: its docstrings fill the generated d
 
 2. The page in the `zensical.toml` nav, under its `DOMAIN`'s section.
 3. `just docs` to build; everything else (Reference tables, API entries, graphs, drivers and couplings pages) is generated.
+    A warning from `docs/recipes/` is a stale notebook export: rerun `just docs-notebooks <path>`.
 
 A recipe in `recipes/<name>/` is welcome but not required.
 
