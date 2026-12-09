@@ -8,7 +8,7 @@ icon: lucide/wind
 ## Overview
 
 - Reference evapotranspiration ET<sub>0</sub>, by the FAO-56 Penman–Monteith equation [@Allen1998], from daily maximum and minimum temperature, vapour pressure deficit, pressure, wind speed and shortwave radiation.
-- Feeds [crop coefficient](crop_coefficient.md), and through it [interception](interception.md) and the [bucket](bucket.md); an alternative to loading ET<sub>0</sub> from data.
+- Feeds [crop coefficient](crop_coefficient.md), and through it [interception](interception.md) and the [bucket](bucket.md); an alternative to loading ET<sub>0</sub> from data, and to [Hargreaves](hargreaves.md), which needs temperature alone.
 - Net radiation over the reference surface is a node of its own, `reference_net_radiation`.
 - **Wind speed defaults to 2 m s<sup>-1</sup>** (`wind_speed_from = "constant"`), FAO-56's value for where no wind data exist: an assumption stated as a node ([ADR 0004](../adr/0004-assumptions-are-variants.md)). `wind_speed_from = "data"` reads `wind_speed` as an input instead.
 - Written here in xarray, from FAO-56's equations, and tested against its worked examples.
