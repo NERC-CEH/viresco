@@ -44,8 +44,11 @@ Open a [model proposal][proposal], or answer its questions on an existing issue,
 
 ## Register it
 
+A coupling is a function in `src/viresco/couplings.py`, which is registered already: skip to step 3.
+
 1. Add the module to `[project.entry-points."catena.modules"]` in `pyproject.toml`; run `uv sync`.
-2. Add it to `__all__` in `src/viresco/models/__init__.py`; set `DOMAIN` to one of `viresco.registry.DOMAINS`.
+2. Add it to `__all__` in `src/viresco/models/__init__.py` or `src/viresco/drivers/__init__.py`.
+    A model also sets `DOMAIN` to one of `viresco.registry.DOMAINS`.
 3. Run `just test`; failures name what is missing.
 
 ## Test it
@@ -58,12 +61,12 @@ Cutting a corner is fine: say so in the pull request and open an issue.
 | --- | --- |
 | `test_model_conformance.py` | Units, docstrings, settings; the model alone on synthetic data, on a grid, on sites, with renamed dimensions, and once per `@config.when` variant |
 | `test_module_frequency.py` | One frequency per module |
-| `test_dims.py` | No dimension names in the source |
+| `test_dims.py` | No dimension names in the source; the example pipeline gives the same numbers on a grid, on sites and with renamed dimensions |
+| `test_time_behaviour.py` | A node that is not pointwise declares it, and a stateful one says how its state starts |
 | `test_registry.py` | Entry points, `__all__`, docs pages, nav |
 | `test_variables.py` | One unit and frequency per name |
 
 - Synthetic data comes from `viresco.testing.data_gen`. Add a `Var` row to `daily.py` or `static.py` only where structure matters (seasonality, derived variables, ordering such as Tmax > Tmin). See [Synthetic data](synthetic-data.md).
-- The conformance run checks the model runs, not that its output is plausible: look at it once.
 
 **Recommended, and asked for in review:**
 
@@ -71,6 +74,8 @@ Cutting a corner is fine: say so in the pull request and open an issue.
 - A test reproducing published or upstream numbers: `tests/test_pyrealm_units.py`, `tests/test_acm.py`.
 
 ## Document it
+
+A driver or coupling has no page of its own: its docstrings fill the generated drivers and couplings pages, so skip to step 3.
 
 1. `docs/models/<name>.md`, copied from `acm.md`: Overview, Theory, Details, Reference.
 
@@ -89,16 +94,5 @@ Cutting a corner is fine: say so in the pull request and open an issue.
 3. `just docs` to build; everything else (Reference tables, API entries, graphs, drivers and couplings pages) is generated.
 
 A recipe in `recipes/<name>/` is welcome but not required.
-
-## What a reviewer looks for
-
-- State stays inside its node.
-- Science upstream or in its own module, cited inline; assumptions in Theory, departures in Details.
-- An assumed value for a process the model does not represent is a default variant, not a constant inside the model.
-- Units declared everywhere.
-- Upstream or published values reproduced, or the pull request says why not.
-- Fitted ranges stated for a fitted model.
-- Each corner cut has an issue.
-- `just` passes.
 
 [proposal]: https://github.com/NERC-CEH/viresco/issues/new?template=model-proposal.yml

@@ -16,17 +16,19 @@ viresco is in alpha: breaking changes to the config schema, the Python API and b
 
 ## Development setup
 
-Needs Python 3.12, [uv](https://docs.astral.sh/uv/getting-started/installation/) and [just](https://github.com/casey/just).
+Needs Python 3.12 or later, [uv](https://docs.astral.sh/uv/getting-started/installation/) and [just](https://github.com/casey/just).
 
 ```sh
 git clone https://github.com/NERC-CEH/viresco.git
 cd viresco
 uv sync
 source .venv/bin/activate
-uv run pre-commit install
+pre-commit install
+just docs-notebooks
 ```
 
 The pre-commit hooks run `uv-lock`, pyright, ruff and desphinx, not the tests.
+`just docs-notebooks` runs and exports the notebooks the docs link to, which takes a few minutes and needs the network; `just docs` refuses to build until they exist.
 
 ## Common tasks
 

@@ -553,13 +553,14 @@ def generate_config(
 
     Parameters
     ----------
-    builtin_models : list[str]
-        List of builtin model names (e.g., ["splash", "pmodel"]).
-    custom_modules : list[str]
-        List of custom module paths.
-    paths : dict[str, str]
-        Dictionary mapping path keys to file paths.
-    settings : Mapping[str, Mapping[str, Any]], optional
+    builtin_models
+        Registered model names, such as `["splash", "pmodel"]`.
+    custom_modules
+        Import paths of modules outside viresco.
+    paths
+        File path for each `inputs_<label>` and `outputs_<label>` key, where
+        `<label>` is `daily`, `weekly` or `monthly`, and for inputs also `static`.
+    settings
         Settings by section, written over the defaults, such as
         `{"pmodel": {"method_kphio": "sandoval"}}`. They select the
         `@config.when` variants whose inputs the config loads, and a `*_from`

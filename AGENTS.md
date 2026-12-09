@@ -1,7 +1,7 @@
 # AGENTS.md
 
-Viresco is in **alpha** with no users outside the core collaboration.
-Backwards compatibility is not a constraint: make breaking changes freely rather than adding shims.
+Read `CONTRIBUTING.md` first.
+Viresco is in alpha: make breaking changes freely rather than adding shims.
 
 ## Architecture
 
@@ -9,7 +9,6 @@ Viresco is a thin domain package on [catena](https://github.com/NERC-CEH/catena)
 Viresco has no CLI or config code of its own; catena finds its modules through the `catena.modules` entry points in `pyproject.toml`.
 Read catena at the tag pinned in `[tool.uv.sources]` (or the local checkout) rather than guessing at its API.
 The pin uses `rev =`, not `tag =`, because uv will not unify a `tag =` source with the `@<ref>` URL `dev/notebooks.py` writes into notebooks.
-Generic behaviour belongs upstream: if a change would help a pipeline that is not about carbon, it probably belongs in catena.
 
 `template.just`, `dev/notebooks.py`, the workflows and `.pre-commit-config.yaml` come from python-package-template via copier; don't edit them here.
 Viresco's own recipes are in `justfile`.
@@ -32,8 +31,7 @@ Traps they do not make obvious:
   A setting shared by two nodes is set in one section only.
 - xarray-annotated checks units but never converts them.
   Convert where data enters; never loosen a declaration to accept a second unit.
-- Write numpydoc parameters as a bare name with no `: type`, or griffe empties the API reference's Annotations column.
-  Docstrings cite as plain author-year text; docs pages cite as `[@key]`.
+- Docstrings cite as plain author-year text; docs pages cite as `[@key]`.
 - Nodes are found with `hamilton.graph_utils.find_functions`, which includes a subpackage's submodules; never filter on `func.__module__`.
 - No dimension name appears in the source.
   `latitude` is an ordinary input read from a file, never a coordinate looked up in code.

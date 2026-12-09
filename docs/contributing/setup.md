@@ -1,5 +1,5 @@
 ---
-title: Development setup
+title: Contributing
 icon: lucide/terminal
 ---
 
