@@ -61,6 +61,15 @@ def volumetric_water_content__splash(
     bucket_porosity
         Volume fraction of the soil that is pore space, the water content of the
         full bucket. 0.45 is a representative value for a mineral soil.
+
+    Notes
+    -----
+    SPLASH's bucket holds plant-available water, so a full bucket is at field
+    capacity, not saturation, and an empty one at the wilting point, not dry
+    soil. Treating it as saturation overstates the water content of a wet soil
+    and puts a dry one at zero. Adding the wilting point to the water over the
+    rooting depth, once soil properties and rooting depth are nodes, removes
+    both.
     """
     return _volume_fraction(soil_moisture, max_soil_moisture, bucket_porosity)
 
@@ -71,36 +80,47 @@ def volumetric_water_content__splash(
 def volumetric_water_content__bucket(
     soil_moisture: Annotated[DataArray, Unit("mm"), DAILY],
     max_soil_moisture: Annotated[DataArray, Unit("mm")],
+    bucket_field_capacity_fraction: Annotated[DataArray, Unit("1")],
     *,
     bucket_porosity: float = 0.45,
 ) -> Annotated[DataArray, Unit("m3 m-3"), DAILY]:
-    """Volumetric water content, from the bucket model's store.
+    r"""Volumetric water content, from the bucket model's store.
 
-    As `volumetric_water_content__splash`: the store over its capacity is the
-    relative saturation, and multiplying by a porosity makes it a volume
-    fraction.
+    The store over the full store, $S / S_{full}$ with $S_{full} = S_{fc} /
+    \phi_{fc}$, is the relative saturation, and multiplying by a porosity makes
+    it a volume fraction.
 
     Parameters
     ----------
     soil_moisture
         Daily soil water held in the bucket's store (millimetres).
     max_soil_moisture
-        The store's capacity (millimetres).
+        Plant-available water at field capacity, $S_{fc}$ (millimetres).
+    bucket_field_capacity_fraction
+        Field capacity as a fraction of the full store, $\phi_{fc}$.
 
     Other Parameters
     ----------------
     bucket_porosity
         Volume fraction of the soil that is pore space, the water content of the
         full store. Shared with `volumetric_water_content__splash`.
+
+    Notes
+    -----
+    The store is measured from the wilting point, so this form takes the
+    wilting point's water content to be zero, and an empty store reads as dry
+    soil. Adding the wilting point to the water over the rooting depth, once
+    soil properties and rooting depth are nodes, removes that.
     """
-    return _volume_fraction(soil_moisture, max_soil_moisture, bucket_porosity)
+    full = max_soil_moisture / bucket_field_capacity_fraction
+    return _volume_fraction(soil_moisture, full, bucket_porosity)
 
 
 def _volume_fraction(
-    soil_moisture: DataArray, max_soil_moisture: DataArray, porosity: float
+    soil_moisture: DataArray, full: DataArray, porosity: float
 ) -> DataArray:
     """Relative saturation of a bucket times porosity, for either source."""
-    return soil_moisture / max_soil_moisture * porosity
+    return soil_moisture / full * porosity
 
 
 @config.when(aridity_index_from="splash")
