@@ -76,5 +76,5 @@ A model whose store holds water above field capacity, as the bucket's does, size
 - `viresco.models.evapotranspiration` and `viresco.models.interception` exist holding only their default variants, each with a model page that says so.
 - The bucket consumes `throughfall` and `residual_evaporative_demand`, so a bucket pipeline loads both modules and ET₀ from data or a driver.
 - The planned K_c from LAI, interception from LAI and the ET₀ driver each add a variant and change no consumer.
-- `AGENTS.md` and `docs/contributing/models.md` name the rule; a reviewer asks of a new model which of its inputs carry an unstated assumption.
+- A reviewer asks of a new model which of its inputs carry an unstated assumption.
 - The water-content couplings' porosity form is the default for pipelines without soil data; with pedotransfer outputs, θ = θ_wp + S / z replaces it.

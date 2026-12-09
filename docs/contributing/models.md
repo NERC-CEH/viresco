@@ -8,7 +8,7 @@ icon: lucide/hammer
 <!-- stub: who this page is for, and the deal: the tests enforce the conventions, this page covers the decisions they can't. -->
 
 - Read alongside a real model: `src/viresco/models/rothc.py` (one node around an upstream package) or `src/viresco/models/acm.py` (stateless nodes written here, in xarray).
-- `AGENTS.md` lists every convention in one place.
+- `AGENTS.md` lists the traps the tests do not make obvious.
 
 ## Before you start
 
@@ -37,7 +37,7 @@ Open a [model proposal][proposal], or answer its questions on an existing issue,
 - **Names:** parameters and outputs are node names, shared with every other module. Reuse an existing name only for the same quantity in the same unit; check the [variable catalogue](../models/variables.md).
 - **Units** on every data input and output; checked, never converted.
 - **Settings** are keyword-only, after `*`, with defaults in the signature, documented under `Other Parameters`. They share one namespace across sections, so name them specifically (`dpm_rate`, `acm_canopy_height`).
-- **Assumptions are variants** ([ADR 0004](../adr/0004-assumptions-are-variants.md)). Where a model assumes a value for a process it does not model (a grass surface, no interception), make the assumption a node: the default variant, selected by `<quantity>_from`, in the module of the process it stands in for. The default node takes its key as a keyword-only setting defaulting to its own value, and raises on any other.
+- **Assumptions are variants** ([ADR 0004](../adr/0004-assumptions-are-variants.md)). Where a model assumes a value for a process it does not model (a grass surface, no interception), make the assumption a node: the default variant, selected by `<quantity>_from`, in the module of the process it stands in for. The default node takes its key as a keyword-only setting defaulting to its own value, and raises on any other. An assumption inside a stateful model's kernel stays a setting whose value says it (`bucket_max_runoff_fraction = 0`, no surface runoff).
 - **A setting is one value for the whole domain.** A parameter that varies in space (foliar nitrogen) is better a static input.
 - **Time behaviour:** declare `@time_behaviour("record")` or `("stateful")`; a stateful node takes `<model>_spinup_years` or an `initial_<state>` input.
 - **Dimensions:** never write a dimension name in the source; take time from `sole_time_dim` and let `apply_ufunc` or xarray broadcast the rest.

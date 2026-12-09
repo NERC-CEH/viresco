@@ -13,7 +13,7 @@ check:
   pipeline, or only on `(time, y, x)`, fails here. Each `@config.when*` variant
   also runs alone, on a grid, with the setting that selects it.
 
-The conventions themselves are in `AGENTS.md`; the frequency rule has its own
+The conventions are in `docs/contributing/models.md`; the frequency rule has its own
 test, `test_module_frequency`.
 """
 
