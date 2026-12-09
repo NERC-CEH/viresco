@@ -24,13 +24,19 @@ nav = [
   { "Recipes" = [
       "recipes/my_first_pipeline.md",
       "recipes/soil_moisture.md",
+      "recipes/bucket.md",
   ]},
   { "Models" = [
       "models/index.md",
       "models/drivers.md",
       "models/couplings.md",
       "models/variables.md",
-      { "Water" = ["models/splash.md"] },
+      { "Water" = [
+          "models/splash.md",
+          "models/bucket.md",
+          "models/evapotranspiration.md",
+          "models/interception.md",
+      ]},
       { "Photosynthesis" = ["models/pmodel.md", "models/acm.md"] },
       { "Vegetation" = ["models/sgam.md"] },
       { "Soil carbon" = ["models/rothc.md"] },
@@ -43,6 +49,7 @@ nav = [
           "adr/0001-node-names-and-module-frequency.md",
           "adr/0002-driven-pipelines.md",
           "adr/0003-component-kinds.md",
+          "adr/0004-assumptions-are-variants.md",
       ]},
   ]},
 ]

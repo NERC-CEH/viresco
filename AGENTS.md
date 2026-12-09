@@ -152,6 +152,18 @@ CI's system dependencies (Graphviz) are in `.github/actions/setup/action.yml`, a
   goes in `viresco.couplings`, named `<target>__<source>` and selected by
   `@config.when(<target>_from="<source>")` with no default. Never copy a
   conversion into a recipe's `nodes.py`.
+- An assumption about a process a model does not represent is a variant, not
+  a constant inside the model (`docs/adr/0004-assumptions-are-variants.md`):
+  the default variant of a node in the module of the process it stands in for,
+  selected by `<quantity>_from` (`crop_coefficient_from = "reference"`, K_c =
+  1, a grass surface; `interception_from = "none"`). It is the default with
+  `@config.when_not_in(<key>=[...the other values])`, and takes `<key>` itself
+  as a keyword-only setting defaulting to its own value, raising on any other,
+  so generated configs write the key and a misspelt value is not silently the
+  default. A constant variant's setting cannot share the node's name
+  (`bucket_constant_field_capacity_fraction` for
+  `bucket_field_capacity_fraction`). An assumption inside a state kernel stays
+  a setting whose value says it (`bucket_max_runoff_fraction = 0`).
 - Every node that is not `pointwise` declares its time behaviour with
   `@time_behaviour("record")` or `@time_behaviour("stateful")` from
   `viresco.temporal`; `tests/test_time_behaviour.py` checks the declarations. A

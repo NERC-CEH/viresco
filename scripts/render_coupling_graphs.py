@@ -33,6 +33,7 @@ from render_catalogue import _title
 from render_model_graph import PATHS, link
 
 from viresco.registry import MODELS, registered
+from viresco.testing._alternatives import alternatives, defined_nodes
 from viresco.testing.config_gen import generate_config
 
 SETTINGS: dict[tuple[str, str], dict[str, dict[str, Any]]] = {
@@ -58,17 +59,42 @@ def _config(source: str, target: str) -> Config:
     return Config.loads(tomli_w.dumps(sections))
 
 
+def _anchor(model: str, dr: Any) -> str:
+    """The node a model's paths are drawn to and from.
+
+    The node named after the model where there is one (`splash`, `acm`);
+    otherwise the model's one node that none of its other nodes consumes, as
+    `crop_evapotranspiration` is for `evapotranspiration`.
+    """
+    own = defined_nodes(model)
+    if model in own:
+        return model
+    nodes = dr.graph.nodes
+    ends = [
+        name
+        for name in own
+        if not any(d.name in own for d in nodes[name].depended_on_by)
+    ]
+    if len(ends) != 1:
+        raise ValueError(
+            f"{model!r} has no node named after it and {len(ends)} output nodes "
+            f"({sorted(ends)}); name one after the model, or extend _anchor"
+        )
+    return ends[0]
+
+
 def digraph(source: str, target: str) -> graphviz.Digraph | None:
     """Draw the path from `source` to `target`, or `None` if there is none."""
     parsed, _ = prepare_config(_config(source, target).parse())
     dr = build_driver_from_config(parsed)
-    if not dr.what_is_the_path_between(source, target):
+    upstream, downstream = _anchor(source, dr), _anchor(target, dr)
+    if not dr.what_is_the_path_between(upstream, downstream):
         return None
     style = GraphStyle.from_driver(dr, link=link)
     return style.apply(
         dr.visualize_path_between(
-            source,
-            target,
+            upstream,
+            downstream,
             strict_path_visualization=True,
             hide_inputs=True,
             **style.hamilton_kwargs(),
@@ -77,8 +103,18 @@ def digraph(source: str, target: str) -> graphviz.Digraph | None:
 
 
 def pairs() -> dict[tuple[str, str], graphviz.Digraph]:
-    """Every ordered pair of registered models with a path between, drawn."""
-    drawn = {pair: digraph(*pair) for pair in permutations(registered(MODELS), 2)}
+    """Every ordered pair of registered models with a path between, drawn.
+
+    Alternatives, which define the same node, cannot share a pipeline, so
+    they are never a pair.
+    """
+    models = registered(MODELS)
+    clashes = alternatives(models)
+    drawn = {
+        pair: digraph(*pair)
+        for pair in permutations(models, 2)
+        if frozenset(pair) not in clashes
+    }
     return {pair: graph for pair, graph in drawn.items() if graph is not None}
 
 

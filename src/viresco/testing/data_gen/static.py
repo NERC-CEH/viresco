@@ -92,6 +92,17 @@ max_soil_moisture = Var(
 )
 """Bucket capacity, falling with elevation."""
 
+initial_soil_moisture = Var(
+    "mm",
+    "initial soil moisture",
+    lambda g: 0.8 * g.static("max_soil_moisture"),
+    bounds=(0.0, None),
+)
+"""Most of the way to capacity, as a temperate soil is in winter.
+
+Derived from `max_soil_moisture` so the store never starts above capacity.
+"""
+
 clay_content = Var(
     "percent",
     "clay content",

@@ -21,6 +21,7 @@ from xarray_annotated.temporal import FreqError, check_freq
 
 from viresco import temporal as _time
 from viresco.registry import MODELS, registered
+from viresco.testing._alternatives import together
 
 MODULES = registered(MODELS)
 
@@ -76,10 +77,18 @@ class TestModelContractsAgainstPipelineData:
                 pipeline_config.driver_config,
             )
 
-    def test_all_models_together_pass_contract_check(self, pipeline_config):
+    @pytest.mark.parametrize(
+        "group", together(sorted(MODULES)), ids=lambda group: "+".join(group)
+    )
+    def test_models_together_pass_contract_check(self, group, pipeline_config):
+        """Every model that can share a pipeline with the others, together.
+
+        Alternatives, which define the same node, are never loaded together, so
+        each group holds one of them.
+        """
         with xra.enabled(True):
             build_driver(
-                list(MODULES.values()),
+                [MODULES[name] for name in group],
                 pipeline_config.driver_config,
             )
 
