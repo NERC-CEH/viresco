@@ -187,7 +187,10 @@ def test_reproduces_the_store_sized_by_capacity():
 
     The fixture holds the outputs of the bucket before it was measured from
     field capacity (commit 77ad6d6), when `max_soil_moisture` was the whole
-    store and drainage began at 0.7 of it.
+    store and drainage began at 0.7 of it. That bucket was not verified
+    scientifically: this checks only that nothing changed unintentionally.
+    Delete the test and the fixture with the first deliberate change to the
+    bucket's numbers.
     """
     fixture = json.loads(
         (Path(__file__).parent / "data" / "bucket_77ad6d6.json").read_text()
