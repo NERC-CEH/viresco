@@ -4,10 +4,14 @@ Example numbers are from Allen et al. (1998), FAO Irrigation and Drainage
 Paper 56, chapter 3 and annex 2, as printed there.
 """
 
+import math
+from typing import ClassVar
+
 import numpy as np
 import pandas as pd
 import pytest
 import xarray as xr
+from seam import SeamContract, driver_seam
 
 from viresco.models.penman_monteith import (
     _extraterrestrial_radiation,
@@ -16,6 +20,7 @@ from viresco.models.penman_monteith import (
     wind_speed__constant,
 )
 
+MODULE = "viresco.models.penman_monteith"
 MJ_PER_DAY_PER_W = 0.0864
 
 
@@ -141,3 +146,150 @@ def test_constant_wind_speed():
 def test_unknown_wind_speed_variant_raises():
     with pytest.raises(ValueError, match="wind_speed_from"):
         wind_speed__constant(_daily(20.0, "degC", "2015-07-06"), wind_speed_from="dta")
+
+
+SEAM_DATES = pd.date_range("2021-01-01", periods=365, freq="D")
+SEAM_PIXELS = np.arange(3)
+SEAM_LATITUDE = np.array([51.5, -33.0, 10.0])
+SEAM_ELEVATION = np.array([100.0, 600.0, 0.0])
+SEAM_OUTPUTS = ("net_radiation", "reference_evapotranspiration")
+
+
+def _reference_cell(
+    sw: float,
+    t_max: float,
+    t_min: float,
+    vpd: float,
+    p: float,
+    lat: float,
+    z: float,
+    day: int,
+) -> tuple[float, float]:
+    """FAO-56 equations 6-13 and 21-40 for one cell and day, with `math`.
+
+    Wind is the default constant, 2 m s-1. Returns net radiation (W m-2) and
+    ET0 (mm d-1).
+    """
+
+    def e0(t: float) -> float:
+        return 0.6108 * math.exp(17.27 * t / (t + 237.3))
+
+    t = (t_max + t_min) / 2
+    e_a = max(e0(t) - vpd / 1000, 0.0)
+    phi = math.radians(lat)
+    dr = 1 + 0.033 * math.cos(2 * math.pi * day / 365)
+    delta = 0.409 * math.sin(2 * math.pi * day / 365 - 1.39)
+    ws = math.acos(-math.tan(phi) * math.tan(delta))
+    ra = (
+        24
+        * 60
+        / math.pi
+        * 0.0820
+        * dr
+        * (
+            ws * math.sin(phi) * math.sin(delta)
+            + math.cos(phi) * math.cos(delta) * math.sin(ws)
+        )
+    )
+    rs = sw * 0.0864
+    ratio = min(rs / ((0.75 + 2e-5 * z) * ra), 1.0)
+    rnl = (
+        4.903e-9
+        * ((t_max + 273.16) ** 4 + (t_min + 273.16) ** 4)
+        / 2
+        * (0.34 - 0.14 * math.sqrt(e_a))
+        * (1.35 * ratio - 0.35)
+    )
+    rn = 0.77 * rs - rnl
+    slope = 4098 * e0(t) / (t + 237.3) ** 2
+    gamma = 0.665e-3 * p / 1000
+    u2 = 2.0
+    deficit = (e0(t_max) + e0(t_min)) / 2 - e_a
+    et0 = (0.408 * slope * rn + gamma * 900 / (t + 273) * u2 * deficit) / (
+        slope + gamma * (1 + 0.34 * u2)
+    )
+    return rn / 0.0864, max(et0, 0.0)
+
+
+@pytest.fixture(scope="module")
+def penman_monteith_inputs() -> dict[str, xr.DataArray]:
+    rng = np.random.default_rng(0)
+    n = (len(SEAM_DATES), len(SEAM_PIXELS))
+    season = np.cos(2 * np.pi * (np.asarray(SEAM_DATES.dayofyear) - 200) / 365)
+    summer = season[:, None] * np.sign(SEAM_LATITUDE)[None, :]
+    t_min = 5.0 + 8.0 * summer + rng.normal(0, 2, n)
+    t_max = t_min + 4.0 + 8.0 * rng.random(n)
+
+    def temporal(values: np.ndarray, units: str) -> xr.DataArray:
+        return xr.DataArray(
+            values,
+            dims=["time", "pixel"],
+            coords={"time": SEAM_DATES, "pixel": SEAM_PIXELS},
+            attrs={"units": units},
+        )
+
+    def static(values: np.ndarray, units: str) -> xr.DataArray:
+        return xr.DataArray(
+            values,
+            dims=["pixel"],
+            coords={"pixel": SEAM_PIXELS},
+            attrs={"units": units},
+        )
+
+    return {
+        "shortwave_radiation": temporal(
+            130 + 90 * summer + rng.normal(0, 20, n), "W m-2"
+        ),
+        "max_temperature": temporal(t_max, "degC"),
+        "min_temperature": temporal(t_min, "degC"),
+        "vpd": temporal(200 + 600 * rng.random(n), "Pa"),
+        "pressure": temporal(
+            101325 - 11 * SEAM_ELEVATION + rng.normal(0, 300, n), "Pa"
+        ),
+        "latitude": static(SEAM_LATITUDE, "degrees"),
+        "elevation": static(SEAM_ELEVATION, "m"),
+    }
+
+
+class TestPenmanMonteithSeam(SeamContract):
+    """The module's nodes, composed by catena, against a scalar transcription."""
+
+    seam = staticmethod(driver_seam(MODULE, SEAM_OUTPUTS))
+    outputs = SEAM_OUTPUTS
+    dates = SEAM_DATES
+    differs = "reference_evapotranspiration"
+    module = MODULE
+    node_config: ClassVar = {}
+    cached_output = "reference_evapotranspiration"
+
+    @pytest.fixture(scope="class")
+    def seam_inputs(self, penman_monteith_inputs):
+        return penman_monteith_inputs
+
+    @pytest.fixture(scope="class")
+    def reference(self, penman_monteith_inputs):
+        v = {k: a.values for k, a in penman_monteith_inputs.items()}
+        days = np.asarray(SEAM_DATES.dayofyear)
+        cells = np.array(
+            [
+                [
+                    _reference_cell(
+                        v["shortwave_radiation"][i, j],
+                        v["max_temperature"][i, j],
+                        v["min_temperature"][i, j],
+                        v["vpd"][i, j],
+                        v["pressure"][i, j],
+                        SEAM_LATITUDE[j],
+                        SEAM_ELEVATION[j],
+                        days[i],
+                    )
+                    for j in range(len(SEAM_PIXELS))
+                ]
+                for i in range(len(SEAM_DATES))
+            ]
+        )
+        return {name: cells[..., k] for k, name in enumerate(SEAM_OUTPUTS)}
+
+    @pytest.fixture
+    def node_inputs(self, penman_monteith_inputs):
+        return penman_monteith_inputs
