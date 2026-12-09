@@ -1,9 +1,9 @@
 ---
-title: Evapotranspiration
+title: Crop coefficient
 icon: lucide/sun
 ---
 
-# Evapotranspiration
+# Crop coefficient
 
 ## Overview
 
@@ -13,9 +13,9 @@ icon: lucide/sun
 - ET<sub>0</sub> is an input, read from data; COSMOS-UK's `pe` is one source (see [Details](#details)).
 - Stateless and daily.
 
---8<-- "docs_tools/_generated/graphs/evapotranspiration.html"
+--8<-- "docs_tools/_generated/graphs/crop_coefficient.html"
 
---8<-- "docs_tools/_generated/guides/evapotranspiration.md"
+--8<-- "docs_tools/_generated/guides/crop_coefficient.md"
 
 ## Theory
 
@@ -44,4 +44,4 @@ K<sub>c</sub> above 1 means a surface that loses more water than the reference g
 
 ## Reference
 
---8<-- "docs_tools/_generated/reference/evapotranspiration.md"
+--8<-- "docs_tools/_generated/reference/crop_coefficient.md"

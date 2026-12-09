@@ -9,7 +9,7 @@ icon: lucide/cylinder
 
 - Daily single-layer water balance: soil moisture, actual evapotranspiration, runoff and drainage.
 - The simplest alternative to [SPLASH](splash.md): it has SPLASH's output names and units, so one replaces the other in a pipeline.
-- Computes no evaporative demand of its own: it takes `throughfall` and `residual_evaporative_demand` from [interception](interception.md), which takes crop evapotranspiration from [evapotranspiration](evapotranspiration.md), which takes FAO-56 reference evapotranspiration [@Allen1998] from data such as COSMOS-UK's `pe`.
+- Computes no evaporative demand of its own: it takes `throughfall` and `residual_evaporative_demand` from [interception](interception.md), which takes crop evapotranspiration from [crop coefficient](crop_coefficient.md), which takes FAO-56 reference evapotranspiration [@Allen1998] from data such as COSMOS-UK's `pe`.
   Their defaults state the assumptions a plain bucket makes silently: the surface is reference grass, and the canopy intercepts nothing ([ADR 0004](../adr/0004-assumptions-are-variants.md)).
 - The water balance of SatTerC's weekly [soil-moisture-model](https://github.com/SatTerC/soil-moisture-model), run daily, without its own evaporation, biomass, interception and frozen-week terms.
 - Stateful: the store carries from one day to the next, from a spin-up by default or from an `initial_soil_moisture` input.

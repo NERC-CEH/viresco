@@ -13,16 +13,16 @@ group, so a config names one by its section alone and needs no
 rothc_spinup_years = 1
 ```
 
-The section name is the module name: `acm`, `bucket`, `evapotranspiration`,
+The section name is the module name: `acm`, `bucket`, `crop_coefficient`,
 `interception`, `splash`, `pmodel`, `sgam` and `rothc`.
 """
 
-from . import acm, bucket, evapotranspiration, interception, pmodel, rothc, sgam, splash
+from . import acm, bucket, crop_coefficient, interception, pmodel, rothc, sgam, splash
 
 __all__ = [
     "acm",
     "bucket",
-    "evapotranspiration",
+    "crop_coefficient",
     "interception",
     "pmodel",
     "rothc",

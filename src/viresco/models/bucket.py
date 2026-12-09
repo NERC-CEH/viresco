@@ -4,7 +4,7 @@ The water balance of SatTerC's weekly soil-moisture-model, run daily, and the
 simplest alternative to `viresco.models.splash`: it shares SPLASH's output
 names, so one replaces the other in a pipeline. It computes no evaporative
 demand of its own. Demand and the water reaching the soil come from
-`viresco.models.evapotranspiration` and `viresco.models.interception`, whose
+`viresco.models.crop_coefficient` and `viresco.models.interception`, whose
 default variants make the grass-reference and no-interception assumptions
 explicit (ADR 0004).
 
@@ -16,7 +16,7 @@ the water above field capacity drains.
 Dropped from soil-moisture-model, each left to another module or not modelled:
 
 - its degree-day potential evapotranspiration, replaced by FAO-56 reference
-  evapotranspiration (`viresco.models.evapotranspiration`);
+  evapotranspiration (`viresco.models.crop_coefficient`);
 - interception and the biomass terms, which scale evaporation with vegetation
   (`viresco.models.interception` and the crop coefficient, with observed leaf
   area in later variants);

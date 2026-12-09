@@ -8,7 +8,7 @@ icon: lucide/umbrella
 ## Overview
 
 - Precipitation held by the canopy and evaporated before it reaches the soil, and the evaporative demand that leaves for the soil and plants.
-- Takes crop evapotranspiration from [evapotranspiration](evapotranspiration.md); feeds `throughfall` and `residual_evaporative_demand` to the [bucket](bucket.md).
+- Takes crop evapotranspiration from [crop coefficient](crop_coefficient.md); feeds `throughfall` and `residual_evaporative_demand` to the [bucket](bucket.md).
 - **Assumes no interception.** The only variant so far is `interception_from = "none"`: a default that states an assumption rather than modelling the canopy ([ADR 0004](../adr/0004-assumptions-are-variants.md)).
 - Stateless and daily.
 

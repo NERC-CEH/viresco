@@ -73,7 +73,7 @@ A model whose store holds water above field capacity, as the bucket's does, size
 
 ## Consequences
 
-- `viresco.models.evapotranspiration` and `viresco.models.interception` exist holding only their default variants, each with a model page that says so.
+- `viresco.models.crop_coefficient` and `viresco.models.interception` exist holding only their default variants, each with a model page that says so.
 - The bucket consumes `throughfall` and `residual_evaporative_demand`, so a bucket pipeline loads both modules and ET₀ from data or a driver.
 - The planned K_c from LAI, interception from LAI and the ET₀ driver each add a variant and change no consumer.
 - A reviewer asks of a new model which of its inputs carry an unstated assumption.

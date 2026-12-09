@@ -1,4 +1,4 @@
-"""Tests for the crop evapotranspiration nodes (`viresco.models.evapotranspiration`).
+"""Tests for the crop evapotranspiration nodes (`viresco.models.crop_coefficient`).
 
 The default variant is the grass-reference assumption, K_c = 1, so crop
 evapotranspiration is reference evapotranspiration unchanged.
@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 import xarray as xr
 
-from viresco.models.evapotranspiration import (
+from viresco.models.crop_coefficient import (
     crop_coefficient__reference,
     crop_evapotranspiration,
 )

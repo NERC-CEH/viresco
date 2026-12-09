@@ -49,7 +49,7 @@ def _(mo):
     # The bucket at a COSMOS-UK site
 
     - Runs the [bucket](../models/bucket.md) at a [COSMOS-UK](https://cosmos.ceh.ac.uk) site, driven by the site's own rainfall and its Penman–Monteith potential evaporation, `pe`, as reference evapotranspiration.
-    - Every assumption the bucket makes about the surface is a section of the config: [evapotranspiration](../models/evapotranspiration.md) takes the surface to be reference grass, and [interception](../models/interception.md) takes the canopy to intercept nothing.
+    - Every assumption the bucket makes about the surface is a section of the config: [crop_coefficient](../models/crop_coefficient.md) takes the surface to be reference grass, and [interception](../models/interception.md) takes the canopy to intercept nothing.
     - Compares the bucket's water content with the site's neutron-sensor soil moisture.
     - The [soil moisture recipe](soil_moisture.md) does the same for SPLASH, and calibrates its capacity.
 
@@ -103,7 +103,7 @@ def _(config_path, mo):
     - `[inputs.cosmos]`: the file's variable names, with `suffix = ""`.
     - `[bucket_nodes]`: imports `nodes.py`, and sets `max_soil_moisture`, the plant-available water at field capacity.
     - `[cosmos]`: no `_import_path`, since xharvest registers its nodes under that name. Its [`cosmos_vwc_snow_masked`](https://nerc-ceh.github.io/xharvest/providers/cosmos-uk/#xharvest.cosmos.nodes.cosmos_vwc_snow_masked) drops days when snow corrupts the COSMOS signal.
-    - `[evapotranspiration]` and `[interception]`: each key is its default, written out because it is an assumption.
+    - `[crop_coefficient]` and `[interception]`: each key is its default, written out because it is an assumption.
     - `[bucket]`: the store starts from a year's spin-up, so no initial state is needed.
     - `[couplings]`: `volumetric_water_content_from = "bucket"` turns the store into a water content, comparable with the probe's.
 

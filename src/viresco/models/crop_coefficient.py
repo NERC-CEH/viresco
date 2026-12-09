@@ -11,9 +11,8 @@ The config key `crop_coefficient_from` chooses how Kc is found. Only
 `"reference"` exists so far, which sets Kc to 1: the surface is assumed to be
 FAO-56's reference grass. It is a default variant standing for a process not
 yet modelled (`docs/adr/0004-assumptions-are-variants.md`); a crop coefficient
-from observed leaf area index is planned as another value of the same key, and
-methods of estimating ET0 itself will join this module once there is more than
-one.
+from observed leaf area index is planned as another value of the same key.
+ET0 itself is an input: read from data, or produced by a model of its own.
 """
 
 from typing import Annotated
