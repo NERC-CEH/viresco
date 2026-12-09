@@ -1,21 +1,21 @@
 ---
-title: Evapotranspiration
+title: Crop coefficient
 icon: lucide/sun
 ---
 
-# Evapotranspiration
+# Crop coefficient
 
 ## Overview
 
 - The surface's evaporative demand, crop evapotranspiration ET<sub>c</sub>, from reference evapotranspiration ET<sub>0</sub> and a crop coefficient K<sub>c</sub>.
 - Feeds [interception](interception.md), and through it the [bucket](bucket.md).
 - **Assumes the surface is reference grass.** The only crop coefficient so far is K<sub>c</sub> = 1 (`crop_coefficient_from = "reference"`): a default that states an assumption rather than modelling the surface ([ADR 0004](../adr/0004-assumptions-are-variants.md)).
-- ET<sub>0</sub> is an input, read from data; COSMOS-UK's `pe` is one source (see [Details](#details)).
+- ET<sub>0</sub> is an input: from [Penman–Monteith](penman_monteith.md), or from data such as COSMOS-UK's `pe` (see [Details](#details)).
 - Stateless and daily.
 
---8<-- "docs_tools/_generated/graphs/evapotranspiration.html"
+--8<-- "docs_tools/_generated/graphs/crop_coefficient.html"
 
---8<-- "docs_tools/_generated/guides/evapotranspiration.md"
+--8<-- "docs_tools/_generated/guides/crop_coefficient.md"
 
 ## Theory
 
@@ -44,4 +44,4 @@ K<sub>c</sub> above 1 means a surface that loses more water than the reference g
 
 ## Reference
 
---8<-- "docs_tools/_generated/reference/evapotranspiration.md"
+--8<-- "docs_tools/_generated/reference/crop_coefficient.md"

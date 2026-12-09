@@ -305,7 +305,7 @@ def test_unknown_selector_values_raise():
 
 
 PIPELINE = """\
-[evapotranspiration]
+[crop_coefficient]
 
 [interception]
 

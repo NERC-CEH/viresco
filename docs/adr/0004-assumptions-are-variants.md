@@ -55,7 +55,7 @@ A node and a setting cannot share a name in Hamilton, so a constant variant's se
 | `potential_evapotranspiration` | `mm d-1` | SPLASH's Priestley–Taylor demand, as before |
 
 A soil water model consumes `throughfall` and `residual_evaporative_demand`, so it sits downstream of any choice of ET₀, K_c and interception.
-Another estimate of ET₀ (Hargreaves) is a variant of `reference_evapotranspiration`; a demand that is not ET₀ (Priestley–Taylor outside SPLASH) gets a name of its own.
+Another estimate of ET₀ (Hargreaves) is a model producing `reference_evapotranspiration`, an alternative to `viresco.models.penman_monteith`; a demand that is not ET₀ (Priestley–Taylor outside SPLASH) gets a name of its own.
 Data loaded under one of these names says how it differs from the definition: COSMOS-UK's `pe` is FAO-56 Penman–Monteith on the site's measured net radiation, so it is ET₀ at grassland sites and higher over darker surfaces.
 
 ### The soil store is measured from the wilting point
@@ -73,8 +73,8 @@ A model whose store holds water above field capacity, as the bucket's does, size
 
 ## Consequences
 
-- `viresco.models.evapotranspiration` and `viresco.models.interception` exist holding only their default variants, each with a model page that says so.
-- The bucket consumes `throughfall` and `residual_evaporative_demand`, so a bucket pipeline loads both modules and ET₀ from data or a driver.
-- The planned K_c from LAI, interception from LAI and the ET₀ driver each add a variant and change no consumer.
+- `viresco.models.crop_coefficient` and `viresco.models.interception` exist holding only their default variants, each with a model page that says so.
+- The bucket consumes `throughfall` and `residual_evaporative_demand`, so a bucket pipeline loads both modules and ET₀ from data or from `penman_monteith`.
+- The planned K_c from LAI and interception from LAI each add a variant, and `penman_monteith` adds an ET₀ model; none changes a consumer.
 - A reviewer asks of a new model which of its inputs carry an unstated assumption.
 - The water-content couplings' porosity form is the default for pipelines without soil data; with pedotransfer outputs, θ = θ_wp + S / z replaces it.

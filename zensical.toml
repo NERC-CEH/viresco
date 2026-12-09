@@ -34,7 +34,8 @@ nav = [
       { "Water" = [
           "models/splash.md",
           "models/bucket.md",
-          "models/evapotranspiration.md",
+          "models/penman_monteith.md",
+          "models/crop_coefficient.md",
           "models/interception.md",
       ]},
       { "Photosynthesis" = ["models/pmodel.md", "models/acm.md"] },

@@ -16,7 +16,7 @@ uniform_max_soil_moisture = 105.0
 # The defaults say what is assumed: the surface is FAO-56's reference grass
 # (crop_coefficient_from = "reference") and the canopy intercepts nothing
 # (interception_from = "none").
-[evapotranspiration]
+[crop_coefficient]
 crop_coefficient_from = "reference"
 
 [interception]

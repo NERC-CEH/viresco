@@ -64,7 +64,7 @@ def _anchor(model: str, dr: Any) -> str:
 
     The node named after the model where there is one (`splash`, `acm`);
     otherwise the model's one node that none of its other nodes consumes, as
-    `crop_evapotranspiration` is for `evapotranspiration`.
+    `reference_evapotranspiration` is for `penman_monteith`.
     """
     own = defined_nodes(model)
     if model in own:
