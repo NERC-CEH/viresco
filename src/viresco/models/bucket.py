@@ -96,7 +96,7 @@ def bucket_field_capacity_fraction__constant(
     Returns
     -------
     DataArray
-        The fraction, with no dimensions.
+        Field capacity as a fraction of the full store, with no dimensions.
 
     Raises
     ------
