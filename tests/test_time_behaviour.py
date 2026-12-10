@@ -194,8 +194,13 @@ def _synthetic(func, n_steps: int = 120) -> dict[str, xr.DataArray]:
     """Positive random inputs for `func`, shaped by its declared frequencies."""
     rng = np.random.default_rng(3)
     inputs = {}
+    settings = {
+        name
+        for name, p in inspect.signature(func).parameters.items()
+        if p.kind is inspect.Parameter.KEYWORD_ONLY
+    }
     for param, hint in typing.get_type_hints(func, include_extras=True).items():
-        if param == "return":
+        if param == "return" or param in settings:
             continue
         declared = xra.declaration_from_hint(hint)
         units = "1" if declared is None or declared.unit is None else declared.unit

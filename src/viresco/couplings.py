@@ -38,40 +38,76 @@ from .temporal import DAILY, MONTHLY, WEEKLY, offset, time_behaviour
 def volumetric_water_content__splash(
     soil_moisture: Annotated[DataArray, Unit("mm"), DAILY],
     max_soil_moisture: Annotated[DataArray, Unit("mm")],
+    field_capacity: Annotated[DataArray, Unit("m3 m-3")] | None = None,
+    wilting_point: Annotated[DataArray, Unit("m3 m-3")] | None = None,
     *,
+    volumetric_water_content_form: str = "porosity",
     bucket_porosity: float = 0.45,
 ) -> Annotated[DataArray, Unit("m3 m-3"), DAILY]:
-    """Volumetric water content, from SPLASH's depth of water in a bucket.
+    r"""Volumetric water content, from SPLASH's depth of water in a bucket.
 
     The P-model, as pyrealm's `theta` with a `lavergne20` optimal chi, and
     SGAM, against each plant type's wilting point and field capacity, want the
-    fraction of the soil's volume that is water. SPLASH holds a depth of water in
-    a bucket of capacity `max_soil_moisture`, so their ratio is the relative
-    saturation, and multiplying by a porosity makes it a volume fraction.
+    fraction of the soil's volume that is water. SPLASH holds a depth of water
+    $S$ above the wilting point, in a bucket of capacity `max_soil_moisture`,
+    $S_{fc}$.
+
+    `volumetric_water_content_form` chooses how that becomes a volume fraction:
+
+    - `"porosity"`, the default, for a pipeline with no soil properties: the
+      relative saturation $S / S_{fc}$ times a porosity, `bucket_porosity`.
+    - `"soil"`: $\theta_{wp} + (\theta_{fc} - \theta_{wp}) \, S / S_{fc}$,
+      from the soil's `field_capacity` and `wilting_point`, as
+      `viresco.models.pedotransfer` gives them.
 
     Parameters
     ----------
     soil_moisture
         Daily soil water held in SPLASH's bucket (millimetres).
     max_soil_moisture
-        The bucket's capacity (millimetres).
+        The bucket's capacity, plant-available water at field capacity
+        (millimetres).
+    field_capacity
+        Volumetric water content at field capacity (cubic metres per cubic
+        metre); read only by the `"soil"` form.
+    wilting_point
+        Volumetric water content at the wilting point (cubic metres per cubic
+        metre); read only by the `"soil"` form.
 
     Other Parameters
     ----------------
+    volumetric_water_content_form
+        `"porosity"` or `"soil"`, as above. Shared with
+        `volumetric_water_content__bucket`.
     bucket_porosity
         Volume fraction of the soil that is pore space, the water content of the
-        full bucket. 0.45 is a representative value for a mineral soil.
+        full bucket in the `"porosity"` form. 0.45 is a representative value
+        for a mineral soil.
+
+    Raises
+    ------
+    ValueError
+        If `volumetric_water_content_form` names no form, or is `"soil"` with
+        no `field_capacity` or `wilting_point` in the pipeline.
 
     Notes
     -----
     SPLASH's bucket holds plant-available water, so a full bucket is at field
     capacity, not saturation, and an empty one at the wilting point, not dry
-    soil. Treating it as saturation overstates the water content of a wet soil
-    and puts a dry one at zero. Adding the wilting point to the water over the
-    rooting depth, once soil properties and rooting depth are nodes, removes
-    both.
+    soil. The `"porosity"` form treats it as saturation, so it overstates the
+    water content of a wet soil and puts a dry one at zero; the `"soil"` form
+    removes both. Scaling by $S_{fc}$ rather than a rooting depth keeps the
+    `"soil"` form consistent with a capacity read from a file.
     """
-    return _volume_fraction(soil_moisture, max_soil_moisture, bucket_porosity)
+    return _water_content(
+        soil_moisture,
+        max_soil_moisture,
+        max_soil_moisture,
+        field_capacity,
+        wilting_point,
+        volumetric_water_content_form,
+        bucket_porosity,
+    )
 
 
 @config.when(volumetric_water_content_from="bucket")
@@ -81,14 +117,26 @@ def volumetric_water_content__bucket(
     soil_moisture: Annotated[DataArray, Unit("mm"), DAILY],
     max_soil_moisture: Annotated[DataArray, Unit("mm")],
     bucket_field_capacity_fraction: Annotated[DataArray, Unit("1")],
+    field_capacity: Annotated[DataArray, Unit("m3 m-3")] | None = None,
+    wilting_point: Annotated[DataArray, Unit("m3 m-3")] | None = None,
     *,
+    volumetric_water_content_form: str = "porosity",
     bucket_porosity: float = 0.45,
 ) -> Annotated[DataArray, Unit("m3 m-3"), DAILY]:
     r"""Volumetric water content, from the bucket model's store.
 
-    The store over the full store, $S / S_{full}$ with $S_{full} = S_{fc} /
-    \phi_{fc}$, is the relative saturation, and multiplying by a porosity makes
-    it a volume fraction.
+    The bucket holds a depth of water $S$ above the wilting point, up to the
+    full store $S_{full} = S_{fc} / \phi_{fc}$, with $S_{fc}$ the
+    plant-available water at field capacity, `max_soil_moisture`.
+
+    `volumetric_water_content_form` chooses how that becomes a volume fraction:
+
+    - `"porosity"`, the default, for a pipeline with no soil properties: the
+      relative saturation $S / S_{full}$ times a porosity, `bucket_porosity`.
+    - `"soil"`: $\theta_{wp} + (\theta_{fc} - \theta_{wp}) \, S / S_{fc}$,
+      from the soil's `field_capacity` and `wilting_point`, as
+      `viresco.models.pedotransfer` gives them. With the field-capacity
+      fraction from the same soil, a full store reads as saturation.
 
     Parameters
     ----------
@@ -98,29 +146,72 @@ def volumetric_water_content__bucket(
         Plant-available water at field capacity, $S_{fc}$ (millimetres).
     bucket_field_capacity_fraction
         Field capacity as a fraction of the full store, $\phi_{fc}$.
+    field_capacity
+        Volumetric water content at field capacity (cubic metres per cubic
+        metre); read only by the `"soil"` form.
+    wilting_point
+        Volumetric water content at the wilting point (cubic metres per cubic
+        metre); read only by the `"soil"` form.
 
     Other Parameters
     ----------------
+    volumetric_water_content_form
+        `"porosity"` or `"soil"`, as above. Shared with
+        `volumetric_water_content__splash`.
     bucket_porosity
         Volume fraction of the soil that is pore space, the water content of the
-        full store. Shared with `volumetric_water_content__splash`.
+        full store in the `"porosity"` form. Shared with
+        `volumetric_water_content__splash`.
+
+    Raises
+    ------
+    ValueError
+        If `volumetric_water_content_form` names no form, or is `"soil"` with
+        no `field_capacity` or `wilting_point` in the pipeline.
 
     Notes
     -----
-    The store is measured from the wilting point, so this form takes the
-    wilting point's water content to be zero, and an empty store reads as dry
-    soil. Adding the wilting point to the water over the rooting depth, once
-    soil properties and rooting depth are nodes, removes that.
+    The store is measured from the wilting point, so the `"porosity"` form
+    takes the wilting point's water content to be zero, and an empty store
+    reads as dry soil; the `"soil"` form removes that.
     """
     full = max_soil_moisture / bucket_field_capacity_fraction
-    return _volume_fraction(soil_moisture, full, bucket_porosity)
+    return _water_content(
+        soil_moisture,
+        full,
+        max_soil_moisture,
+        field_capacity,
+        wilting_point,
+        volumetric_water_content_form,
+        bucket_porosity,
+    )
 
 
-def _volume_fraction(
-    soil_moisture: DataArray, full: DataArray, porosity: float
+def _water_content(
+    soil_moisture: DataArray,
+    full: DataArray,
+    at_field_capacity: DataArray,
+    field_capacity: DataArray | None,
+    wilting_point: DataArray | None,
+    form: str,
+    porosity: float,
 ) -> DataArray:
-    """Relative saturation of a bucket times porosity, for either source."""
-    return soil_moisture / full * porosity
+    """Volume fraction of a store measured from the wilting point, either form."""
+    if form == "porosity":
+        return soil_moisture / full * porosity
+    if form != "soil":
+        raise ValueError(
+            f"volumetric_water_content_form = {form!r} is not a form; "
+            "the forms are 'porosity' and 'soil'"
+        )
+    if field_capacity is None or wilting_point is None:
+        raise ValueError(
+            "volumetric_water_content_form = 'soil' needs field_capacity and "
+            "wilting_point; load viresco.models.pedotransfer or read them as inputs"
+        )
+    return wilting_point + (field_capacity - wilting_point) * (
+        soil_moisture / at_field_capacity
+    )
 
 
 @config.when(aridity_index_from="splash")

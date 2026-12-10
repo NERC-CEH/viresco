@@ -77,4 +77,5 @@ A model whose store holds water above field capacity, as the bucket's does, size
 - The bucket consumes `throughfall` and `residual_evaporative_demand`, so a bucket pipeline loads both modules and ET₀ from data or from `penman_monteith`.
 - The planned K_c from LAI and interception from LAI each add a variant, and `penman_monteith` adds an ET₀ model; none changes a consumer.
 - A reviewer asks of a new model which of its inputs carry an unstated assumption.
-- The water-content couplings' porosity form is the default for pipelines without soil data; with pedotransfer outputs, θ = θ_wp + S / z replaces it.
+- The water-content couplings' porosity form is the default for pipelines without soil data; `volumetric_water_content_form = "soil"` replaces it with θ = θ_wp + (θ_fc − θ_wp) S / S_fc, from pedotransfer's outputs.
+  Scaling by S_fc rather than a rooting depth keeps it consistent with a capacity read from a file.
