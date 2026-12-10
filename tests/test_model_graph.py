@@ -101,8 +101,8 @@ def test_coupling_snippet_has_a_section_and_a_preview_per_link(coupling_script, 
     snippet = coupling_script["render"]()
     links = sum(source.count('URL="autoref:') for source in pairs.values())
     assert snippet.count("<autoref ") == links
-    for source, target in pairs:
-        assert f"{{ #{source}--{target} }}" in snippet
+    for key in pairs:
+        assert f"{{ #{'--'.join(key)} }}" in snippet
     for block in snippet.split("### ")[1:]:
         graph = block[block.index('<div class="dotdoc-graph"') :]
         assert "\n\n" not in graph.strip()

@@ -86,66 +86,41 @@ def _theta(value: float) -> xr.DataArray:
     return _static(value, "m3 m-3")
 
 
-def test_soil_form_adds_the_wilting_point_to_plant_available_water():
+def test_relative_available_water_is_the_store_over_field_capacity():
+    for coupling in (
+        couplings.relative_available_water__splash,
+        couplings.relative_available_water__bucket,
+    ):
+        f = coupling(_series(75.0, "mm"), _static(150.0, "mm"))
+        np.testing.assert_allclose(f.values, 0.5)
+
+
+def test_pedotransfer_water_content_starts_at_the_wilting_point():
     """Half of the plant-available water is halfway from 0.1 to 0.3."""
-    soil = {"volumetric_water_content_form": "soil"}
-    splash = couplings.volumetric_water_content__splash(
-        _series(75.0, "mm"), _static(150.0, "mm"), _theta(0.3), _theta(0.1), **soil
+    vwc = couplings.volumetric_water_content__pedotransfer(
+        _series(0.5, "1"), _theta(0.3), _theta(0.1)
     )
-    np.testing.assert_allclose(splash.values, 0.2)
-    fraction = xr.DataArray(0.5, attrs={"units": "1"})
-    bucket = couplings.volumetric_water_content__bucket(
-        _series(75.0, "mm"),
-        _static(150.0, "mm"),
-        fraction,
-        _theta(0.3),
-        _theta(0.1),
-        **soil,
-    )
-    np.testing.assert_allclose(bucket.values, 0.2)
+    np.testing.assert_allclose(vwc.values, 0.2)
 
 
-def test_soil_form_reads_saturation_from_a_full_store():
+def test_pedotransfer_water_content_of_a_full_bucket_store_is_saturation():
     """With the fraction from the same soil, the full bucket store is at theta_s."""
     theta_s, fc, wp = 0.45, 0.3, 0.1
-    fraction = xr.DataArray((fc - wp) / (theta_s - wp), attrs={"units": "1"})
-    full = 100.0 / fraction.item()
-    vwc = couplings.volumetric_water_content__bucket(
-        _series(full, "mm"),
-        _static(100.0, "mm"),
-        fraction,
-        _theta(fc),
-        _theta(wp),
-        volumetric_water_content_form="soil",
+    full = 100.0 * (theta_s - wp) / (fc - wp)
+    f = couplings.relative_available_water__bucket(
+        _series(full, "mm"), _static(100.0, "mm")
     )
+    vwc = couplings.volumetric_water_content__pedotransfer(f, _theta(fc), _theta(wp))
     np.testing.assert_allclose(vwc.values, theta_s)
 
 
-def test_soil_form_without_soil_properties_raises():
-    with pytest.raises(ValueError, match="pedotransfer"):
-        couplings.volumetric_water_content__splash(
-            _series(75.0, "mm"),
-            _static(150.0, "mm"),
-            volumetric_water_content_form="soil",
-        )
-
-
-def test_unknown_water_content_form_raises():
-    with pytest.raises(ValueError, match="volumetric_water_content_form"):
-        couplings.volumetric_water_content__splash(
-            _series(75.0, "mm"),
-            _static(150.0, "mm"),
-            volumetric_water_content_form="soils",
-        )
-
-
-def test_soil_form_through_catena_with_pedotransfer():
-    """An empty bucket reads as pedotransfer's wilting point."""
+def test_pedotransfer_water_content_through_catena():
+    """An empty SPLASH bucket reads as pedotransfer's wilting point."""
     from catena import build_driver
 
     config = {
-        "volumetric_water_content_from": "splash",
-        "volumetric_water_content_form": "soil",
+        "volumetric_water_content_from": "pedotransfer",
+        "relative_available_water_from": "splash",
     }
     inputs = {
         "sand_content": _static(40.0, "percent"),

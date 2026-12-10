@@ -280,6 +280,12 @@ sunshine fraction, which measured radiation outdoes. A config can still set
 the key by hand.
 """
 
+_PREFERRED_SOURCES = ("pedotransfer",)
+"""Sources whose couplings `generate_config` tries before any other for the same
+target. A water content from the soil's own water contents outranks one from a
+fixed porosity whenever the config loads soil properties.
+"""
+
 
 def _coupling_targets() -> dict[str, tuple[str, str, Freq | None]]:
     """Return each coupling function's target node, source and frequency.
@@ -410,7 +416,10 @@ def _infer_required_data(
             if not _unmet(name):
                 continue
             base, label = _base(name), _label(name)
-            for target, source, freq in coupling_targets.values():
+            for target, source, freq in sorted(
+                coupling_targets.values(),
+                key=lambda t: t[1] not in _PREFERRED_SOURCES,
+            ):
                 key = f"{target}_from"
                 target_label = _label_of(freq)
                 if (
