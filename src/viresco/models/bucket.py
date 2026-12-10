@@ -22,8 +22,9 @@ Dropped from soil-moisture-model, each left to another module or not modelled:
   (`viresco.models.interception` and the crop coefficient, with observed leaf
   area in later variants);
 - the root-uptake factor, which the crop coefficient replaces;
-- the clay adjustment to capacity, which belongs to a pedotransfer model that
-  sets `max_soil_moisture` and the field-capacity fraction;
+- the clay adjustment to capacity, replaced by `viresco.models.pedotransfer`,
+  which sets `max_soil_moisture` and, with `bucket_field_capacity_from =
+  "pedotransfer"`, the field-capacity fraction;
 - frozen weeks, which need a snow and soil-frost model.
 
 The defaults of the runoff fraction, its exponent and the stress exponent are
@@ -48,7 +49,7 @@ DOMAIN = "water"
 
 _DAYS_PER_SPINUP_YEAR = 365
 
-_OTHER_FIELD_CAPACITIES: list[str] = []
+_OTHER_FIELD_CAPACITIES = ["pedotransfer"]
 _OTHER_INITS = ["prescribed"]
 
 
@@ -83,14 +84,15 @@ def bucket_field_capacity_fraction__constant(
     r"""Field capacity as one fraction of the full store, the same everywhere.
 
     The fraction $\phi_{fc}$ of the full store's plant-available water that
-    the soil holds against drainage. soil-moisture-model's 0.7 stands in for a
-    pedotransfer estimate, $(\theta_{fc} - \theta_{wp}) / (\theta_{sat} -
-    \theta_{wp})$, until one is available.
+    the soil holds against drainage. soil-moisture-model's 0.7 stands in for
+    the soil's own, which `bucket_field_capacity_fraction__pedotransfer`
+    estimates from its retention curve.
 
     Other Parameters
     ----------------
     bucket_field_capacity_from
-        The variant computing the fraction; `"constant"` is this one.
+        The variant computing the fraction; `"constant"` is this one, and
+        `"pedotransfer"` the other.
     bucket_constant_field_capacity_fraction
         The fraction, $\phi_{fc}$, greater than 0 and at most 1.
 
@@ -108,7 +110,7 @@ def bucket_field_capacity_fraction__constant(
     if bucket_field_capacity_from != "constant":
         raise ValueError(
             f"Unknown bucket_field_capacity_from {bucket_field_capacity_from!r}; "
-            "expected 'constant'."
+            "expected 'constant' or 'pedotransfer'."
         )
     if not 0 < bucket_constant_field_capacity_fraction <= 1:
         raise ValueError(
@@ -116,6 +118,38 @@ def bucket_field_capacity_fraction__constant(
             f"most 1, got {bucket_constant_field_capacity_fraction}"
         )
     return xr.DataArray(float(bucket_constant_field_capacity_fraction))
+
+
+@config.when(bucket_field_capacity_from="pedotransfer")
+@check_annotations
+@stamp_output_units(overwrite=True)
+def bucket_field_capacity_fraction__pedotransfer(
+    field_capacity: Annotated[DataArray, Unit("m3 m-3")],
+    wilting_point: Annotated[DataArray, Unit("m3 m-3")],
+    saturated_water_content: Annotated[DataArray, Unit("m3 m-3")],
+) -> Annotated[DataArray, Unit("1")]:
+    r"""Field capacity as a fraction of the full store, from the soil's curve.
+
+    $\phi_{fc} = (\theta_{fc} - \theta_{wp}) / (\theta_s - \theta_{wp})$:
+    the plant-available water at field capacity over that at saturation, so
+    the full store is the soil's saturated plant-available water.
+
+    Parameters
+    ----------
+    field_capacity
+        Volumetric water content at field capacity (cubic metres per cubic
+        metre).
+    wilting_point
+        Volumetric water content at the wilting point (cubic metres per cubic
+        metre).
+    saturated_water_content
+        Volumetric water content at saturation (cubic metres per cubic metre).
+
+    See Also
+    --------
+    viresco.models.pedotransfer : Produces all three inputs.
+    """
+    return (field_capacity - wilting_point) / (saturated_water_content - wilting_point)
 
 
 @config.when_not_in(bucket_init_method=_OTHER_INITS)

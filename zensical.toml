@@ -42,6 +42,7 @@ nav = [
       { "Photosynthesis" = ["models/pmodel.md", "models/acm.md"] },
       { "Vegetation" = ["models/sgam.md"] },
       { "Soil carbon" = ["models/rothc.md"] },
+      { "Soil properties" = ["models/pedotransfer.md"] },
   ]},
   { "Contributing" = [
       "contributing/setup.md",

@@ -68,12 +68,12 @@ Drainage keeps the store from sitting full through a wet season.
     - its degree-day potential evapotranspiration, replaced by FAO-56 reference evapotranspiration;
     - interception and the biomass terms, replaced by [interception](interception.md) and the crop coefficient, which later variants take from observed leaf area;
     - the root-uptake factor, which the crop coefficient replaces;
-    - the clay adjustment to capacity, which belongs to a pedotransfer model that sets `max_soil_moisture` and `bucket_field_capacity_fraction`;
+    - the clay adjustment to capacity, replaced by [pedotransfer](pedotransfer.md), which sets `max_soil_moisture` and `bucket_field_capacity_fraction`;
     - frozen weeks: there is no snow or soil frost, so a frozen or snow-covered soil takes up throughfall and evaporates as if it were not.
 - The defaults are soil-moisture-model's.
   Its weekly drainage fraction, 0.10, is made daily as $1 - 0.9^{1/7} = 0.015$.
   The runoff fraction $r_{\max}$, its exponent $\gamma$ and the stress exponent $\beta$ are its weekly calibrations, untested at a daily step.
-- `bucket_field_capacity_from = "constant"`, the only variant so far, gives $\phi_{fc} = 0.7$ everywhere; a pedotransfer variant is planned.
+- `bucket_field_capacity_from = "constant"`, the default, gives $\phi_{fc} = 0.7$ everywhere; `"pedotransfer"` takes it from the soil's retention curve ([pedotransfer](pedotransfer.md)).
 - `bucket_max_runoff_fraction = 0` turns surface runoff off, leaving only overflow, for a pipeline whose runoff comes from elsewhere.
 - The initial store, `bucket_init_method`:
     - `"spinup"`, the default, starts at field capacity and runs the first 365 days `bucket_spinup_years` times, so a grid runs without an initial-state file;
