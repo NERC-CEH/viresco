@@ -17,7 +17,10 @@ requires-python = ">=3.12"
 dependencies = [
     "ukceh-catena[cli,viz]>=0.5.0",
     "numpy>=2.4.2",
-    "xarray>=2026.2.0",
+    # xarray 2026.12.0 makes DataArray generic, and Hamilton then rejects an edge
+    # between two DataArrays annotated differently; drop the cap once catena
+    # compares edge types without their Annotated metadata.
+    "xarray>=2026.2.0,<2026.12",
     "xarray-annotated>=0.8.0",
     # pyrealm is capped below 3 in case their units change
     "pyrealm>=2.0.0,<3",
