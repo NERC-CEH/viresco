@@ -110,6 +110,20 @@ clay_content = Var(
 )
 """Typical topsoil clay fractions. RothC consumes percent, not a fraction."""
 
+sand_content = Var(
+    "percent",
+    "sand content",
+    lambda g: g.uniform(10.0, 50.0),
+)
+"""Typical topsoil sand fractions; with `clay_content`, never above 100 percent."""
+
+rooting_depth = Var(
+    "m",
+    "rooting depth",
+    lambda g: g.uniform(0.5, 1.5),
+)
+"""FAO-56's range for grass."""
+
 soil_depth = Var(
     "cm",
     "soil depth",

@@ -42,7 +42,7 @@ R_{[t]} = \max\left(W_{n[t]} - W_m,\; 0\right), \qquad W_{n[t]} \leftarrow \min\
 $$
 
 - Supply rate for evaporation: $S_w = S_c W_{n[t-1]} / W_m$, with $S_c = 1.05$ mm·h⁻¹.
-- $W_m$ is the `max_soil_moisture` input, so it can vary per cell.
+- $W_m$ is the `max_soil_moisture` input, so it can vary per cell; [pedotransfer](pedotransfer.md) can derive it from soil texture.
 
 ## Details
 
