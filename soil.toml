@@ -1,4 +1,4 @@
-# SPLASH's store as a volumetric water content, by the "soil" form.
+# SPLASH's store as a volumetric water content, from the soil's own water contents.
 
 [splash]
 sunshine_fraction_method = "input"
@@ -6,8 +6,8 @@ sunshine_fraction_method = "input"
 [pedotransfer]
 
 [couplings]
-volumetric_water_content_from = "splash"
-volumetric_water_content_form = "soil"
+volumetric_water_content_from = "pedotransfer"
+relative_available_water_from = "splash"
 
 [inputs.daily]
 path = "inputs/daily.nc"

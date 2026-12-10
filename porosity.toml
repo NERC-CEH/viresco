@@ -1,11 +1,10 @@
-# SPLASH's store as a volumetric water content, by the "porosity" form.
+# SPLASH's store as a volumetric water content, with a fixed porosity.
 
 [splash]
 sunshine_fraction_method = "input"
 
 [couplings]
 volumetric_water_content_from = "splash"
-volumetric_water_content_form = "porosity"
 
 [inputs.daily]
 path = "inputs/daily.nc"
