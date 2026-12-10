@@ -1,0 +1,25 @@
+# SPLASH's store as a volumetric water content, by the "soil" form.
+
+[splash]
+sunshine_fraction_method = "input"
+
+[pedotransfer]
+
+[couplings]
+volumetric_water_content_from = "splash"
+volumetric_water_content_form = "soil"
+
+[inputs.daily]
+path = "inputs/daily.nc"
+suffix = ""
+vars = ["precipitation", "sunshine_fraction", "temperature"]
+
+[inputs.static]
+path = "inputs/static.nc"
+suffix = ""
+vars = ["clay_content", "elevation", "latitude", "max_soil_moisture", "sand_content"]
+
+[outputs.daily]
+path = "outputs/daily.nc"
+suffix = ""
+vars = ["volumetric_water_content"]
