@@ -13,7 +13,7 @@
 # ]
 #
 # [tool.uv.sources]
-# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0" }
+# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.1" }
 # xharvest = { git = "https://github.com/NERC-CEH/xharvest", branch = "main" }
 #
 # [tool.marimo-md-export]

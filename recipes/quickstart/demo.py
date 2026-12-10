@@ -7,7 +7,7 @@
 # ]
 #
 # [tool.uv.sources]
-# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.0" }
+# ukceh-catena = { git = "https://github.com/NERC-CEH/catena", rev = "v0.5.1" }
 #
 # [tool.marimo-md-export]
 # output = "docs/guides/quickstart.md"
