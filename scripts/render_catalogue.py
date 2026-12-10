@@ -198,7 +198,13 @@ def _frequency(entry: Module) -> str:
 
 def _title(name: str, *, short: bool = False) -> str:
     """A model page's heading, or with `short` its front-matter title."""
-    text = (DOCS / "models" / f"{name}.md").read_text()
+    page = DOCS / "models" / f"{name}.md"
+    if not page.is_file():
+        raise FileNotFoundError(
+            f"model {name!r} has no docs page: write docs/models/{name}.md "
+            "(see docs/contributing/models.md, 'Document it')"
+        )
+    text = page.read_text()
     pattern = r"^title: (.+)$" if short else r"^# (.+)$"
     match = re.search(pattern, text, re.MULTILINE)
     return match.group(1) if match else name
