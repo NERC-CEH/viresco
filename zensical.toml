@@ -35,6 +35,7 @@ nav = [
           "models/splash.md",
           "models/bucket.md",
           "models/penman_monteith.md",
+          "models/hargreaves.md",
           "models/crop_coefficient.md",
           "models/interception.md",
       ]},

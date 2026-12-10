@@ -9,8 +9,8 @@ temperature, vapour pressure deficit, pressure, wind speed at 2 m, and net
 radiation over the reference surface, `reference_net_radiation`, which is a node
 of its own estimated from shortwave radiation.
 
-Other estimates of ET0 (Hargreaves, from temperature alone) are alternatives to
-this module, producing the same name; catena will not load two.
+`viresco.models.hargreaves` estimates ET0 from temperature alone. It is an
+alternative to this module, producing the same name; catena will not load two.
 
 The config key `wind_speed_from` chooses where wind speed comes from.
 `"constant"`, the default, is FAO-56's 2 m s-1 for where no wind data exist

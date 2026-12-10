@@ -14,13 +14,14 @@ rothc_spinup_years = 1
 ```
 
 The section name is the module name: `acm`, `bucket`, `crop_coefficient`,
-`interception`, `penman_monteith`, `splash`, `pmodel`, `sgam` and `rothc`.
+`interception`, `penman_monteith`, `hargreaves`, `splash`, `pmodel`, `sgam` and `rothc`.
 """
 
 from . import (
     acm,
     bucket,
     crop_coefficient,
+    hargreaves,
     interception,
     penman_monteith,
     pmodel,
@@ -33,6 +34,7 @@ __all__ = [
     "acm",
     "bucket",
     "crop_coefficient",
+    "hargreaves",
     "interception",
     "penman_monteith",
     "pmodel",

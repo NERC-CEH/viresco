@@ -16,7 +16,8 @@ the water above field capacity drains.
 Dropped from soil-moisture-model, each left to another module or not modelled:
 
 - its degree-day potential evapotranspiration, replaced by FAO-56 reference
-  evapotranspiration, from data or `viresco.models.penman_monteith`;
+  evapotranspiration, from data, `viresco.models.penman_monteith` or
+  `viresco.models.hargreaves`;
 - interception and the biomass terms, which scale evaporation with vegetation
   (`viresco.models.interception` and the crop coefficient, with observed leaf
   area in later variants);
