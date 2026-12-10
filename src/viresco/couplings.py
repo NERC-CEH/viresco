@@ -47,7 +47,9 @@ def volumetric_water_content__splash(
     SGAM, against each plant type's wilting point and field capacity, want the
     fraction of the soil's volume that is water. SPLASH holds a depth of water in
     a bucket of capacity `max_soil_moisture`, so their ratio is the relative
-    saturation, and multiplying by a porosity makes it a volume fraction.
+    saturation, and multiplying by a porosity makes it a volume fraction. For a
+    pipeline with soil properties, `volumetric_water_content__pedotransfer`
+    takes the place of this coupling.
 
     Parameters
     ----------
@@ -67,11 +69,10 @@ def volumetric_water_content__splash(
     SPLASH's bucket holds plant-available water, so a full bucket is at field
     capacity, not saturation, and an empty one at the wilting point, not dry
     soil. Treating it as saturation overstates the water content of a wet soil
-    and puts a dry one at zero. Adding the wilting point to the water over the
-    rooting depth, once soil properties and rooting depth are nodes, removes
-    both.
+    and puts a dry one at zero; `volumetric_water_content__pedotransfer` does
+    neither.
     """
-    return _volume_fraction(soil_moisture, max_soil_moisture, bucket_porosity)
+    return soil_moisture / max_soil_moisture * bucket_porosity
 
 
 @config.when(volumetric_water_content_from="bucket")
@@ -88,7 +89,8 @@ def volumetric_water_content__bucket(
 
     The store over the full store, $S / S_{full}$ with $S_{full} = S_{fc} /
     \phi_{fc}$, is the relative saturation, and multiplying by a porosity makes
-    it a volume fraction.
+    it a volume fraction. For a pipeline with soil properties,
+    `volumetric_water_content__pedotransfer` takes the place of this coupling.
 
     Parameters
     ----------
@@ -107,20 +109,90 @@ def volumetric_water_content__bucket(
 
     Notes
     -----
-    The store is measured from the wilting point, so this form takes the
+    The store is measured from the wilting point, so this coupling takes the
     wilting point's water content to be zero, and an empty store reads as dry
-    soil. Adding the wilting point to the water over the rooting depth, once
-    soil properties and rooting depth are nodes, removes that.
+    soil; `volumetric_water_content__pedotransfer` does not.
     """
     full = max_soil_moisture / bucket_field_capacity_fraction
-    return _volume_fraction(soil_moisture, full, bucket_porosity)
+    return soil_moisture / full * bucket_porosity
 
 
-def _volume_fraction(
-    soil_moisture: DataArray, full: DataArray, porosity: float
-) -> DataArray:
-    """Relative saturation of a bucket times porosity, for either source."""
-    return soil_moisture / full * porosity
+@config.when(volumetric_water_content_from="pedotransfer")
+@check_annotations
+@stamp_output_units(overwrite=True)
+def volumetric_water_content__pedotransfer(
+    relative_available_water: Annotated[DataArray, Unit("1"), DAILY],
+    field_capacity: Annotated[DataArray, Unit("m3 m-3")],
+    wilting_point: Annotated[DataArray, Unit("m3 m-3")],
+) -> Annotated[DataArray, Unit("m3 m-3"), DAILY]:
+    r"""Volumetric water content, from a store and the soil's water contents.
+
+    A store measured from the wilting point, as a fraction $f$ of its
+    plant-available water at field capacity, is the water content
+
+    $$ \theta = \theta_{wp} + (\theta_{fc} - \theta_{wp}) \, f , $$
+
+    so an empty store reads as the wilting point and a store at field capacity
+    as field capacity. `relative_available_water_from` chooses the store.
+
+    Parameters
+    ----------
+    relative_available_water
+        Daily store over its plant-available water at field capacity, $f$.
+    field_capacity
+        Volumetric water content at field capacity, $\theta_{fc}$ (cubic
+        metres per cubic metre), as `viresco.models.pedotransfer` gives it.
+    wilting_point
+        Volumetric water content at the wilting point, $\theta_{wp}$ (cubic
+        metres per cubic metre).
+
+    Notes
+    -----
+    The bucket's store can exceed field capacity, up to its full store, so $f$
+    can exceed 1. With the bucket's field-capacity fraction from the same soil,
+    a full store reads as saturation.
+    """
+    return wilting_point + (field_capacity - wilting_point) * relative_available_water
+
+
+@config.when(relative_available_water_from="splash")
+@check_annotations
+@stamp_output_units(overwrite=True)
+def relative_available_water__splash(
+    soil_moisture: Annotated[DataArray, Unit("mm"), DAILY],
+    max_soil_moisture: Annotated[DataArray, Unit("mm")],
+) -> Annotated[DataArray, Unit("1"), DAILY]:
+    """SPLASH's store as a fraction of its plant-available water.
+
+    Parameters
+    ----------
+    soil_moisture
+        Daily soil water held in SPLASH's bucket (millimetres).
+    max_soil_moisture
+        The bucket's capacity, plant-available water at field capacity
+        (millimetres).
+    """
+    return soil_moisture / max_soil_moisture
+
+
+@config.when(relative_available_water_from="bucket")
+@check_annotations
+@stamp_output_units(overwrite=True)
+def relative_available_water__bucket(
+    soil_moisture: Annotated[DataArray, Unit("mm"), DAILY],
+    max_soil_moisture: Annotated[DataArray, Unit("mm")],
+) -> Annotated[DataArray, Unit("1"), DAILY]:
+    """Bucket store as a fraction of its plant-available water.
+
+    Parameters
+    ----------
+    soil_moisture
+        Daily soil water held in the bucket's store (millimetres).
+    max_soil_moisture
+        Plant-available water at field capacity (millimetres); the store can
+        exceed it, up to the full store.
+    """
+    return soil_moisture / max_soil_moisture
 
 
 @config.when(aridity_index_from="splash")

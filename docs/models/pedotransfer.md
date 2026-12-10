@@ -52,6 +52,7 @@ Organic soils lie outside it.
   The coefficients were checked against the transcription of Table 4 in NicheMapR's `Cosby1984Tbl4` dataset, with $|\psi_s|$ in cm and $K_s$ in inches per hour as NicheMapR converts them.
 - `max_soil_moisture` is $(\theta_{fc} - \theta_{wp}) \, z$ over the rooting depth $z$, in mm, the meaning [ADR 0004](../adr/0004-assumptions-are-variants.md) gives it everywhere.
 - The bucket's field-capacity fraction is $(\theta_{fc} - \theta_{wp}) / (\theta_s - \theta_{wp})$, so its full store is the soil's plant-available water at saturation.
+- `volumetric_water_content_from = "pedotransfer"` in `[couplings]`, with `relative_available_water_from` naming SPLASH or the bucket, turns the store into a water content from the same soil, $\theta_{wp} + (\theta_{fc} - \theta_{wp}) \, S / S_{fc}$, so it can be compared with a measured one ([couplings](couplings.md)).
 - Potentials are converted to a head of water with the density of water, 1000 kg m<sup>-3</sup>, and standard gravity.
   The field-capacity and wilting-point potentials are settings, `field_capacity_potential` and `wilting_point_potential`, in kPa; −10 kPa is also used for field capacity in sandy soils.
 - `saturated_matric_potential` is negative, a potential, where Cosby et al. tabulate its magnitude.

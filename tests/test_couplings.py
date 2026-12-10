@@ -82,6 +82,58 @@ def test_bucket_water_content_is_relative_to_the_full_store():
     np.testing.assert_allclose(vwc.values, 0.2)
 
 
+def _theta(value: float) -> xr.DataArray:
+    return _static(value, "m3 m-3")
+
+
+def test_relative_available_water_is_the_store_over_field_capacity():
+    for coupling in (
+        couplings.relative_available_water__splash,
+        couplings.relative_available_water__bucket,
+    ):
+        f = coupling(_series(75.0, "mm"), _static(150.0, "mm"))
+        np.testing.assert_allclose(f.values, 0.5)
+
+
+def test_pedotransfer_water_content_starts_at_the_wilting_point():
+    """Half of the plant-available water is halfway from 0.1 to 0.3."""
+    vwc = couplings.volumetric_water_content__pedotransfer(
+        _series(0.5, "1"), _theta(0.3), _theta(0.1)
+    )
+    np.testing.assert_allclose(vwc.values, 0.2)
+
+
+def test_pedotransfer_water_content_of_a_full_bucket_store_is_saturation():
+    """With the fraction from the same soil, the full bucket store is at theta_s."""
+    theta_s, fc, wp = 0.45, 0.3, 0.1
+    full = 100.0 * (theta_s - wp) / (fc - wp)
+    f = couplings.relative_available_water__bucket(
+        _series(full, "mm"), _static(100.0, "mm")
+    )
+    vwc = couplings.volumetric_water_content__pedotransfer(f, _theta(fc), _theta(wp))
+    np.testing.assert_allclose(vwc.values, theta_s)
+
+
+def test_pedotransfer_water_content_through_catena():
+    """An empty SPLASH bucket reads as pedotransfer's wilting point."""
+    from catena import build_driver
+
+    config = {
+        "volumetric_water_content_from": "pedotransfer",
+        "relative_available_water_from": "splash",
+    }
+    inputs = {
+        "sand_content": _static(40.0, "percent"),
+        "clay_content": _static(25.0, "percent"),
+        "soil_moisture": _series(0.0, "mm"),
+        "max_soil_moisture": _static(150.0, "mm"),
+    }
+    dr = build_driver(["viresco.models.pedotransfer", "viresco.couplings"], config)
+    out = dr.execute(["volumetric_water_content", "wilting_point"], inputs=inputs)
+    difference = out["volumetric_water_content"] - out["wilting_point"]
+    np.testing.assert_allclose(difference.values, 0.0, atol=1e-12)
+
+
 def test_aridity_index_is_the_ratio_of_totals():
     pet = _series(np.linspace(1.0, 3.0, len(DAYS))[:, None], "mm d-1")
     rain = _series(4.0, "mm d-1")

@@ -8,7 +8,8 @@ no input or config tables: the models, the couplings and the nodes passed
 between them, each linked to its API reference entry as on the model pages.
 
 A coupling that only a non-default setting brings into play is drawn by giving
-its pair those settings in `SETTINGS`.
+its pair those settings in `SETTINGS`. One that only a third model brings into
+play is drawn by drawing the pair again with that model, from `VIA`.
 
 Run through `just graph-couplings`, which writes one snippet,
 `docs_tools/_generated/coupling_graphs.md`, for
@@ -47,11 +48,23 @@ the defaults leave out. SPLASH's aridity index feeds only the P-model's
 `sandoval` quantum yield, and `ppfd_from` is never selected on its own.
 """
 
+VIA: dict[tuple[str, str], str] = {
+    ("splash", "sgam"): "pedotransfer",
+    ("bucket", "sgam"): "pedotransfer",
+}
+"""A third model each pair is drawn with a second time. With pedotransfer loaded,
+a store reaches SGAM's water content through `relative_available_water` and the
+soil's own water contents instead of a porosity.
+"""
 
-def _config(source: str, target: str) -> Config:
-    """The generated config for two models, with the pair's `SETTINGS`."""
+Key = tuple[str, str] | tuple[str, str, str]
+"""A drawn graph: a pair of models, and the model it passes through if any."""
+
+
+def _config(source: str, target: str, *via: str) -> Config:
+    """The generated config for two models, any `via`, and the pair's `SETTINGS`."""
     config = generate_config(
-        builtin_models=[source, target], custom_modules=[], paths=PATHS
+        builtin_models=[source, *via, target], custom_modules=[], paths=PATHS
     )
     sections = tomllib.loads(config.dumps())
     for section, settings in SETTINGS.get((source, target), {}).items():
@@ -83,9 +96,9 @@ def _anchor(model: str, dr: Any) -> str:
     return ends[0]
 
 
-def digraph(source: str, target: str) -> graphviz.Digraph | None:
+def digraph(source: str, target: str, *via: str) -> graphviz.Digraph | None:
     """Draw the path from `source` to `target`, or `None` if there is none."""
-    parsed, _ = prepare_config(_config(source, target).parse())
+    parsed, _ = prepare_config(_config(source, target, *via).parse())
     dr = build_driver_from_config(parsed)
     upstream, downstream = _anchor(source, dr), _anchor(target, dr)
     if not dr.what_is_the_path_between(upstream, downstream):
@@ -102,20 +115,22 @@ def digraph(source: str, target: str) -> graphviz.Digraph | None:
     )
 
 
-def pairs() -> dict[tuple[str, str], graphviz.Digraph]:
+def pairs() -> dict[Key, graphviz.Digraph]:
     """Every ordered pair of registered models with a path between, drawn.
 
     Alternatives, which define the same node, cannot share a pipeline, so
-    they are never a pair.
+    they are never a pair. A pair in `VIA` follows, drawn again with its model.
     """
     models = registered(MODELS)
     clashes = alternatives(models)
-    drawn = {
-        pair: digraph(*pair)
-        for pair in permutations(models, 2)
-        if frozenset(pair) not in clashes
-    }
-    return {pair: graph for pair, graph in drawn.items() if graph is not None}
+    drawn: dict[Key, graphviz.Digraph | None] = {}
+    for pair in permutations(models, 2):
+        if frozenset(pair) in clashes:
+            continue
+        drawn[pair] = digraph(*pair)
+        if pair in VIA:
+            drawn[(*pair, VIA[pair])] = digraph(*pair, VIA[pair])
+    return {key: graph for key, graph in drawn.items() if graph is not None}
 
 
 def _settings_note(pair: tuple[str, str]) -> str:
@@ -130,13 +145,15 @@ def _settings_note(pair: tuple[str, str]) -> str:
 def render() -> str:
     """The snippet: a heading, any settings, and the graph for each pair."""
     blocks = []
-    for (source, target), graph in pairs().items():
+    for (source, target, *via), graph in pairs().items():
+        through = "".join(f", through {_title(v, short=True)}" for v in via)
         heading = (
             f"### {_title(source, short=True)} → {_title(target, short=True)}"
-            f" {{ #{source}--{target} }}"
+            f"{through} {{ #{'--'.join([source, target, *via])} }}"
         )
         html = graph_html(graph, controls=True, dark="auto")
-        blocks.append(f"{heading}\n\n{_settings_note((source, target))}{html}\n")
+        note = "" if via else _settings_note((source, target))
+        blocks.append(f"{heading}\n\n{note}{html}\n")
     return "\n".join(blocks)
 
 
