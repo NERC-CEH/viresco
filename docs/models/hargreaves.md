@@ -36,16 +36,15 @@ It notes that Hargreaves tends to underpredict in high winds ($u_2$ > 3 m s<sup>
 
 ## Details
 
-- FAO-56 equations 52 (ET<sub>0</sub>), 9 ($T$), 20 (conversion of $R_a$ from MJ m<sup>-2</sup> d<sup>-1</sup> to mm d<sup>-1</sup> by 0.408) and 21–25 ($R_a$).
+- FAO-56 equations 52 (ET<sub>0</sub>), 9 ($T$), 20 (conversion of $R_a$ from MJ m<sup>-2</sup> d<sup>-1</sup> to mm d<sup>-1</sup>) and 21–25 ($R_a$).
   $R_a$ is computed exactly as in [Penman–Monteith](penman_monteith.md), from the same code.
 - The coefficients are FAO-56's, uncalibrated.
   FAO-56's regional calibration, a linear regression of Penman–Monteith ET<sub>0</sub> on Hargreaves ET<sub>0</sub>, is not offered.
 - The equation is taken from FAO-56; the original paper [@Hargreaves1985] was not consulted for this implementation.
 - **Departures:** a negative ET<sub>0</sub>, below a mean temperature of −17.8 °C, is set to zero, as is ET<sub>0</sub> on a day whose minimum temperature exceeds its maximum.
   FAO-56 does neither.
+  The conversion of $R_a$ divides by the latent heat, 2.45 MJ kg<sup>-1</sup>, where FAO-56 multiplies by its rounded inverse, 0.408.
 - Beyond the polar circles $R_a$, and so ET<sub>0</sub>, are NaN on days of polar day or night.
-- FAO-56 has no worked example of equation 52.
-  `tests/test_hargreaves.py` checks the node against a hand calculation that uses FAO-56's Example 8 value of $R_a$, 32.2 MJ m<sup>-2</sup> d<sup>-1</sup> at 20° S on 3 September.
 
 ## Bibliography
 

@@ -15,7 +15,6 @@ catena will not load both.
 
 from typing import Annotated
 
-import xarray as xr
 from catena.io import sole_time_dim
 from xarray import DataArray
 from xarray_annotated import Unit, check_annotations, stamp_output_units
@@ -34,14 +33,20 @@ def reference_evapotranspiration(
     min_temperature: Annotated[DataArray, Unit("degC"), DAILY],
     latitude: Annotated[DataArray, Unit("degrees")],
 ) -> Annotated[DataArray, Unit("mm d-1"), DAILY]:
-    """Hargreaves reference evapotranspiration, ET0.
+    r"""Hargreaves reference evapotranspiration, ET0.
 
-    FAO-56 equation 52, ET0 = 0.0023 (T + 17.8) (Tmax - Tmin)^0.5 Ra, with T
-    the mean of the daily extremes (equation 9) and Ra the extraterrestrial
-    radiation (equations 21-25) as equivalent evaporation (equation 20). The
-    coefficients are FAO-56's, uncalibrated. A negative value, below a mean
-    temperature of -17.8 degrees Celsius, is set to zero, as is the value on a
-    day whose minimum exceeds its maximum.
+    FAO-56 equation 52,
+
+    $$
+    ET_0 = C_H \, (T + T_H) \, (T_{max} - T_{min})^{0.5} \, R_a ,
+    $$
+
+    with $T$ the mean of the daily extremes (equation 9) and $R_a$ the
+    extraterrestrial radiation (equations 21-25) as equivalent evaporation
+    (equation 20). The coefficients $C_H = 0.0023$ and $T_H = 17.8$ degC are
+    FAO-56's, uncalibrated. A negative value, below a mean temperature of
+    $-T_H$, is set to zero, as is the value on a day whose minimum exceeds its
+    maximum.
 
     Parameters
     ----------
@@ -67,15 +72,17 @@ def reference_evapotranspiration(
     evapotranspiration from temperature. Applied Engineering in Agriculture
     1(2), 96-99.
     """
-    # Equation 52: Hargreaves and Samani's empirical coefficient (degC-1.5),
-    # and the offset (degC) of the mean temperature.
-    coefficient, temperature_offset = 0.0023, 17.8
+    # C_H: Hargreaves and Samani's empirical coefficient (degC-1.5).
+    # T_H: the offset (degC) added to the mean temperature.
+    C_H, T_H = 0.0023, 17.8
 
     time = sole_time_dim(max_temperature, "max_temperature")
-    R_a = MM_PER_MJ * extraterrestrial_radiation(latitude, max_temperature[time])
+    # Daily extremes and their mean (degC); a minimum above the maximum gives
+    # a range of zero.
+    T_max, T_min = max_temperature, min_temperature.clip(max=max_temperature)
     T = mean_temperature(max_temperature, min_temperature)
-    temperature_range = (max_temperature - min_temperature).clip(min=0.0)
-    ET_0 = (
-        coefficient * (T + temperature_offset) * xr.ufuncs.sqrt(temperature_range) * R_a
-    )
+    # Extraterrestrial radiation as equivalent evaporation (mm d-1).
+    R_a = MM_PER_MJ * extraterrestrial_radiation(latitude, max_temperature[time])
+
+    ET_0 = C_H * (T + T_H) * (T_max - T_min) ** 0.5 * R_a
     return ET_0.clip(min=0.0).transpose(time, ...)
