@@ -20,6 +20,7 @@ Viresco's own recipes are in `justfile`.
 - Docs use zensical, not Sphinx.
   Traps: `pymdownx.snippets` acts on a `--8<--` line even inside a code fence (escape as `;--8<--`); inline code starting with `::: ` loses that prefix; list continuations need four spaces.
 - Everything under `docs_tools/_generated/` is rendered by `scripts/` (`just catalogue`, `just graph-all`, `just graph-couplings`); edit the script, not the output.
+  A model with no node named after it is anchored on the module's one node that no other node consumes (`_main_node`, `_anchor`); a module with two such nodes needs one named after it, or the scripts extending.
 
 ## Models, drivers and couplings
 
@@ -40,6 +41,7 @@ Traps they do not make obvious:
 
 - A recipe is `recipes/<name>/`, laid out as catena's recipes are; see an existing one.
   `recipes/quickstart/` holds the two quickstart guides instead.
+- `recipes/*/data/` is gitignored; a recipe that commits its data needs `!recipes/<name>/data/` and `!recipes/<name>/data/<file>` exceptions in `.gitignore`.
 - Plain config files directly under `recipes/` are checked by nothing.
   Check `recipes/config.toml` by filling its inputs with `viresco.testing.data_gen.generate_synthetic_data` and running `catena run --dry-run`.
 
